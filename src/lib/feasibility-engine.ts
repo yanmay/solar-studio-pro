@@ -1,4 +1,4 @@
-import { getRegionalPSH } from "./india-grid";
+import { getRegionalPSH } from "./india-grid.js";
 import { 
   calcSubsidyInr, 
   ELECTRICITY_RATE_INR,
@@ -6,15 +6,15 @@ import {
   SYSTEM_LOSSES, 
   SYSTEM_LIFETIME_YRS,
   SYSTEM_COST_PER_KW_INR_TIERS 
-} from "./solar-defaults";
+} from "./solar-defaults.js";
 import { 
   calculateWindZoneDetails, 
   calculateAltitudeAdjustment, 
   calculateTemperatureCoefficientLoss 
-} from "./accuracy-modules";
-import { detectBuildingAt, nearbyBuildings } from "./osm-buildings";
-import { getDiscomTariff } from "./india-grid";
-import { calcStateBoosterInr } from "./state-subsidies";
+} from "./accuracy-modules.js";
+import { detectBuildingAt, nearbyBuildings } from "./osm-buildings.js";
+import { getDiscomTariff } from "./india-grid.js";
+import { calcStateBoosterInr } from "./state-subsidies.js";
 import { createClient } from "@supabase/supabase-js";
 
 // Database state & Mocking hooks

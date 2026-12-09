@@ -2,12 +2,12 @@ import * as Sentry from "@sentry/node";
 import { checkRateLimit } from "./_utils/rate-limit.js";
 import { getSupabaseAdmin } from "./_utils/supabase.js";
 import { toNodeHandler } from "./_utils/vercel-node.js";
-import { augmentPayloadWithGoogleSolar } from "../src/lib/google-solar";
+import { augmentPayloadWithGoogleSolar } from "../src/lib/google-solar.js";
 import {
   fetchNsrdbIodc,
   isNsrdbEnabled,
   isWithinIodcCoverage,
-} from "../src/lib/nsrdb-iodc";
+} from "../src/lib/nsrdb-iodc.js";
 
 interface NASAPowerResponse {
   properties: {

@@ -3,8 +3,10 @@
 
 import * as Sentry from "@sentry/react";
 
-const DSN = import.meta.env.VITE_SENTRY_DSN;
-const ENV = import.meta.env.MODE;
+// Optional chaining: this module is also imported server-side (api/feasibility
+// via osm-buildings), where import.meta.env is undefined outside Vite.
+const DSN = import.meta.env?.VITE_SENTRY_DSN;
+const ENV = import.meta.env?.MODE;
 
 let initialized = false;
 

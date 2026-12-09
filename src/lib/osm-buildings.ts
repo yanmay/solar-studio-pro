@@ -1,4 +1,4 @@
-import { captureApiError } from "./sentry";
+import { captureApiError } from "./sentry.js";
 // Auto-detect rooftop polygon from OSM Overpass API
 // Free, no API key, India coverage. Returns the smallest building polygon
 // that contains the tap point — typically the user's actual house.

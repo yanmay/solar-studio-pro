@@ -22,7 +22,7 @@
 // to `null`; the caller then falls back to NASA POWER. This client NEVER throws.
 // ─────────────────────────────────────────────────────────────────────────
 
-import { getRegionalPSH } from "./india-grid";
+import { getRegionalPSH } from "./india-grid.js";
 
 const NSRDB_IODC_ENDPOINT =
   "https://developer.nlr.gov/api/nsrdb/v2/solar/msg-iodc-download.csv";

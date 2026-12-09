@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/node";
 import { checkRateLimit } from "./_utils/rate-limit.js";
 import { toNodeHandler } from "./_utils/vercel-node.js";
-import { runAutomatedFeasibility } from "../src/lib/feasibility-engine";
+import { runAutomatedFeasibility } from "../src/lib/feasibility-engine.js";
 
 if (process.env.VITE_SENTRY_DSN) {
   Sentry.init({
