@@ -51,6 +51,7 @@ function RouteMotion({ children }: { children: ReactNode }) {
 
   useLayoutEffect(() => {
     if (!rootRef.current) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const animation = gsap.fromTo(
       rootRef.current,
       { opacity: 0, y: 10 },
@@ -65,7 +66,7 @@ function RouteMotion({ children }: { children: ReactNode }) {
     };
   }, [location.pathname]);
 
-  return <div id="app-content" ref={rootRef} className="min-h-screen w-full max-w-full overflow-x-hidden" tabIndex={-1}>{children}</div>;
+  return <div id="app-content" ref={rootRef} className="min-h-[100dvh] w-full max-w-full overflow-x-clip" tabIndex={-1}>{children}</div>;
 }
 
 // Code-split the heavy routes
@@ -91,10 +92,18 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const queryClient = new QueryClient();
 
 const RouteFallback = () => (
-  <div className="min-h-screen flex items-center justify-center bg-background" role="status" aria-label="Loading">
-    <div className="flex flex-col items-center gap-3">
-      <Loader2 className="w-8 h-8 text-sunpower-accent animate-spin" />
-      <span className="text-sm text-sunpower-text-muted">Loading…</span>
+  <div className="min-h-[100dvh] flex flex-col bg-[#050505] p-6" role="status" aria-label="Loading">
+    <div className="mx-auto w-full max-w-6xl space-y-6 pt-16 animate-pulse">
+      <div className="h-8 w-48 rounded-lg bg-white/[0.06]" />
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="h-32 rounded-2xl bg-white/[0.04] border border-white/[0.06]" />
+        <div className="h-32 rounded-2xl bg-white/[0.04] border border-white/[0.06]" />
+        <div className="h-32 rounded-2xl bg-white/[0.04] border border-white/[0.06]" />
+      </div>
+      <div className="flex items-center gap-2 text-xs text-white/60">
+        <Loader2 className="w-4 h-4 text-[#FF6600] animate-spin" />
+        <span>Loading workspace…</span>
+      </div>
     </div>
   </div>
 );
@@ -106,6 +115,12 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <a
+            href="#app-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-xl focus:bg-[#FF6600] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-black focus:shadow-lg"
+          >
+            Skip to main content
+          </a>
           <RouteTracker />
           <RouteMotion>
             <Suspense fallback={<RouteFallback />}>

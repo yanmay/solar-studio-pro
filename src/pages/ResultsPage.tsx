@@ -28,6 +28,9 @@ import {
   Calendar,
   BadgePercent,
   HelpCircle,
+  CreditCard,
+  Smartphone,
+  MessageSquare,
 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { SnappySlider } from "@/components/ui/snappy-slider";
@@ -1004,7 +1007,7 @@ const ResultsPage = () => {
     <div style={{ background: C.background }} className="min-h-screen flex items-center justify-center px-4">
       <div style={{ background: C.charcoal, border: `1px solid ${C.outlineVariant}` }} className="text-center max-w-md p-8 rounded-3xl sp-fade-up">
         <MapPin className="w-12 h-12 mx-auto mb-4" style={{ color: C.primary }} />
-        <h1 style={{ fontFamily: "Sora, sans-serif", color: C.onSurface }} className="text-2xl font-semibold mb-2">No Analysis Found</h1>
+        <h1 className="text-2xl font-semibold mb-2" style={{ color: C.onSurface }}>No Analysis Found</h1>
         <p style={{ color: C.mutedSand }} className="text-sm mb-6">Draw your rooftop on the map first to generate a solar potential analysis report.</p>
         <button onClick={() => navigate("/map")} style={{ background: C.primaryContainer, color: C.onPrimary }} className="px-6 py-2.5 text-xs font-bold uppercase tracking-wider rounded-xl cursor-pointer">Go to Map →</button>
       </div>
@@ -2741,13 +2744,13 @@ const ResultsPage = () => {
                 <div className="flex rounded-xl overflow-hidden" style={{ border: `1px solid ${C.outlineVariant}`, background: C.background }}>
                   {(["card", "upi"] as const).map((m, i) => (
                     <button key={m} onClick={() => setPaymentMethod(m)}
-                      className="flex-1 py-2.5 text-xs font-semibold transition-all cursor-pointer border-none outline-none"
+                      className="flex-1 py-2.5 text-xs font-semibold transition-all cursor-pointer border-none outline-none flex items-center justify-center gap-1.5"
                       style={{
                         background: paymentMethod === m ? C.primaryContainer : "transparent",
                         color: paymentMethod === m ? C.onPrimary : C.mutedSand,
                         borderRight: i === 0 ? `1px solid ${C.outlineVariant}` : "none"
                       }}>
-                      {m === "card" ? "💳 Card" : "📱 UPI / QR"}
+                      {m === "card" ? <><CreditCard className="w-3.5 h-3.5" /> Card</> : <><Smartphone className="w-3.5 h-3.5" /> UPI / QR</>}
                     </button>
                   ))}
                 </div>
@@ -2807,8 +2810,8 @@ const ResultsPage = () => {
                 style={{ background: C.primary, color: C.onPrimary, boxShadow: `0 6px 20px ${C.primary}40` }}>
                 {isPaymentGatewayLoading ? <><RefreshCw className="w-4 h-4 animate-spin" /> Processing demo payment...</> : `Pay ₹${paymentPlan === "pro_monthly" ? "999" : payPerScanPrice} & Unlock (Demo)`}
               </button>
-              <div className="flex justify-center items-center gap-3 text-[10px]" style={{ color: C.mutedSand }}>
-                <span>🔒 256-bit SSL</span>
+              <div className="flex justify-center items-center gap-3 text-[11px]" style={{ color: C.mutedSand }}>
+                <span className="inline-flex items-center gap-1"><Lock className="w-3 h-3" /> 256-bit SSL</span>
                 <span>·</span>
                 <span>RBI-compliant</span>
                 <span>·</span>
@@ -2823,7 +2826,7 @@ const ResultsPage = () => {
           <DialogContent style={{ background: C.charcoal, border: `1px solid ${C.outlineVariant}`, color: C.onSurface }} className="sm:max-w-[400px] rounded-[4px] shadow-2xl p-6 focus:outline-none border">
             <DialogHeader className="space-y-1.5 text-left">
               <DialogTitle className="text-xs font-bold flex items-center gap-2 font-mono uppercase tracking-wider" style={{ color: C.secondary }}>
-                <span>📱</span>
+                <MessageSquare className="w-3.5 h-3.5" />
                 Share Proposal via WhatsApp
               </DialogTitle>
               <DialogDescription className="text-[10px]" style={{ color: C.mutedSand }}>

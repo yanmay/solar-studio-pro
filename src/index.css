@@ -12,17 +12,13 @@
 
 @layer base {
   :root {
-    /* Ease Health / Editorial Palette */
-    --color-forest-ink: #0f3e17;
-    --color-sage-wash: #b1dbb8;
-    --color-mist-blue: #b6ced5;
-    --color-mint-veil: #cfe7d3;
-    --color-linen: #e1f4df;
-    --color-linen-white: #fffefc;
-    --color-hairline-gray: #e5e7eb;
-    --color-charcoal: #222222;
-    --color-graphite: #333333;
-    --color-true-black: #000000;
+    /* Systemic Z-Index Scale */
+    --z-map: 10;
+    --z-sticky: 20;
+    --z-controls: 40;
+    --z-drawer: 50;
+    --z-modal: 60;
+    --z-toast: 70;
 
     --font-editorial-serif: 'Outfit', system-ui, sans-serif;
     --font-editorial-sans: 'Outfit', system-ui, sans-serif;
@@ -1915,4 +1911,21 @@
     visibility: hidden !important;
     opacity: 0 !important;
     pointer-events: none !important;
+  }
+
+  /* WCAG 2.1 AA keyboard focus ring fallback across all interactive controls */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #FF6600 !important;
+    outline-offset: 2px !important;
+  }
+
+  /* Tabular numerals for data-heavy financial/kWh tables and mono readouts */
+  table,
+  .font-mono {
+    font-variant-numeric: tabular-nums;
   }

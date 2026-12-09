@@ -21,6 +21,7 @@ export function GisGuide({ currentStep, onOpenWorkspace, compact = false }: GisG
 
   useLayoutEffect(() => {
     if (!rootRef.current) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     gsap.fromTo(rootRef.current.querySelectorAll("[data-guide-item]"), { y: 10, opacity: 0 }, {
       y: 0, opacity: 1, duration: 0.55, stagger: 0.07, ease: "power3.out",
     });
@@ -45,7 +46,7 @@ export function GisGuide({ currentStep, onOpenWorkspace, compact = false }: GisG
               <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-lg border text-[11px] font-mono", active ? "border-[#ff6600] text-[#ff9a55]" : complete ? "border-emerald-400/50 text-emerald-300" : "border-white/12 text-white/45")}>
                 {complete ? <Check className="h-3.5 w-3.5" /> : <Icon className="h-3.5 w-3.5" />}
               </span>
-              <span className="min-w-0"><span className={cn("block text-xs font-semibold", active ? "text-white" : "text-white/70")}>{label}</span><span className="mt-0.5 block truncate text-[10px] text-white/40">{detail}</span></span>
+              <span className="min-w-0"><span className={cn("block text-xs font-semibold", active ? "text-white" : "text-white/80")}>{label}</span><span className="mt-0.5 block truncate text-[11px] text-white/65">{detail}</span></span>
             </div>
           );
         })}

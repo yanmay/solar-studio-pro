@@ -24,7 +24,7 @@ const productLinks: LinkItem[] = [
   { title: "Rooftop Analyzer", href: "/map", icon: Layers3, description: "Trace your roof and calculate solar potential." },
   { title: "Market Insights", href: "/market-insights", icon: BarChart3, description: "Compare capacity, cost and payback benchmarks." },
   { title: "Policy Tracker", href: "/policy-tracker", icon: ShieldCheck, description: "Follow subsidies, tariffs and state regulations." },
-  { title: "API Docs", href: "/developers/docs", icon: Code2, description: "Connect solar intelligence to your own workflow." },
+  { title: "API Docs", href: "/api/docs", icon: Code2, description: "Connect solar intelligence to your own workflow." },
 ];
 
 const companyLinks: LinkItem[] = [
@@ -59,7 +59,7 @@ function ListItem({ title, href, icon: Icon, description }: LinkItem) {
       </span>
       <span className="min-w-0">
         <span className="block text-sm font-semibold text-white">{title}</span>
-        {description && <span className="mt-1 block text-xs leading-relaxed text-white/45">{description}</span>}
+        {description && <span className="mt-1 block text-xs leading-relaxed text-white/65">{description}</span>}
       </span>
     </>
   );
@@ -87,9 +87,9 @@ function MobileMenu({ open, onClose, className, ...props }: MobileMenuProps) {
         </button>
       </div>
       <div className="flex flex-col gap-1">
-        <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-[.16em] text-white/35">Product</p>
+        <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-[.16em] text-white/60">Product</p>
         {productLinks.map((link) => <MobileLink key={link.title} item={link} onClose={onClose} />)}
-        <p className="mt-5 px-3 pb-1 text-xs font-semibold uppercase tracking-[.16em] text-white/35">Company</p>
+        <p className="mt-5 px-3 pb-1 text-xs font-semibold uppercase tracking-[.16em] text-white/60">Company</p>
         {companyLinks.map((link) => <MobileLink key={link.title} item={link} onClose={onClose} />)}
         {companyLinks2.map((link) => <MobileLink key={link.title} item={link} onClose={onClose} />)}
       </div>
@@ -121,9 +121,9 @@ export function Header() {
   return (
     <header className={cn("fixed inset-x-0 top-0 z-[100] px-3 pt-3", scrolled && "pt-3")}>
       <nav className={cn("mx-auto flex h-14 w-full max-w-[1240px] items-center justify-between rounded-2xl border px-4 transition-[background-color,border-color,box-shadow] duration-200 md:px-6", scrolled ? "border-white/10 bg-[#070707]/92 shadow-[0_12px_40px_rgba(0,0,0,.35)] backdrop-blur-xl" : "border-transparent bg-black/20")} aria-label="Landing navigation">
-        <Link to="/" className="flex items-center gap-2.5" aria-label="SUNPOWER LINK home">
+        <Link to="/" className="flex items-center gap-2.5" aria-label="SolarScan AI home">
           <img src="/logo.png" alt="" className="size-8 object-contain" />
-          <span className="text-[15px] font-bold text-white">SUNPOWER <span className="font-light italic text-[#ff6600]">LINK</span></span>
+          <span className="text-[15px] font-bold tracking-tight text-white">SolarScan <span className="font-semibold text-[#ff6600]">AI</span></span>
         </Link>
 
         <NavigationMenu className="hidden md:flex">
