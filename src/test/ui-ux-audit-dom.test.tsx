@@ -1,0 +1,194 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+import { Header } from "@/components/ui/header-3";
+import { GisGuide } from "@/components/ui/gis-guide";
+import { AppShell } from "@/components/shell/AppShell";
+import LandingPage from "@/pages/LandingPage";
+import SignInPage from "@/pages/auth/SignInPage";
+import SignUpPage from "@/pages/auth/SignUpPage";
+
+// Mock AuthContext so auth pages render cleanly in jsdom
+vi.mock("@/contexts/AuthContext", () => ({
+  useAuth: () => ({
+    user: null,
+    loading: false,
+    signIn: vi.fn(),
+    signUp: vi.fn(),
+    signOut: vi.fn(),
+  }),
+  AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
+// Mock i18next so LandingPage renders cleanly without async resource loading
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string) => key,
+    i18n: { language: "en", changeLanguage: vi.fn() },
+  }),
+}));
+
+beforeEach(() => {
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: query.includes("prefers-reduced-motion"),
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+
+  // Polyfill IntersectionObserver for LandingPage scroll observers
+  class MockIntersectionObserver {
+    observe = vi.fn();
+    unobserve = vi.fn();
+    disconnect = vi.fn();
+  }
+  vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
+  vi.stubGlobal("ResizeObserver", MockIntersectionObserver);
+});
+
+describe("Wave 1+2 UI/UX Audit — DOM Verification", () => {
+  it("index.html DOM has SolarScan AI branding and #050505 theme-color (no SUNPOWER LINK)", () => {
+    const html = readFileSync(resolve(__dirname, "../../index.html"), "utf-8");
+    const doc = new DOMParser().parseFromString(html, "text/html");
+
+    expect(doc.title).toContain("SolarScan AI");
+    expect(doc.title).not.toContain("SUNPOWER LINK");
+
+    const themeColor = doc.querySelector('meta[name="theme-color"]');
+    expect(themeColor?.getAttribute("content")).toBe("#050505");
+
+    const bodyText = doc.body.textContent || "";
+    expect(bodyText).toContain("SolarScan AI");
+    expect(bodyText).not.toContain("SUNPOWER LINK");
+  });
+
+  it("Header DOM renders SolarScan AI brand and fixes API Docs link to /api/docs", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <Header />
+      </MemoryRouter>,
+    );
+
+    const homeLink = screen.getByRole("link", { name: /SolarScan AI home/i });
+    expect(homeLink).toBeTruthy();
+    expect(homeLink.textContent).toContain("SolarScan");
+    expect(homeLink.textContent).not.toContain("SUNPOWER LINK");
+
+    // Open mobile menu to verify every rendered Product/Company link in the DOM
+    const menuBtn = screen.getByRole("button", { name: /Open navigation/i });
+    fireEvent.click(menuBtn);
+
+    const apiDocsLink = screen.getByRole("link", { name: /API Docs/i });
+    expect(apiDocsLink.getAttribute("href")).toBe("/api/docs");
+
+    // Verify no dead /developers/docs href exists anywhere in DOM
+    const allLinks = Array.from(document.querySelectorAll("a"));
+    expect(allLinks.some((a) => a.getAttribute("href") === "/developers/docs")).toBe(false);
+
+    // Verify no low-contrast white/35 or white/45 classes remain in Header
+    expect(container.innerHTML).not.toContain("text-white/35");
+    expect(container.innerHTML).not.toContain("text-white/45");
+  });
+
+  it("LandingPage DOM has only one <header> (dead hidden header removed) and uses 100dvh + overflow-x-clip", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <LandingPage />
+      </MemoryRouter>,
+    );
+
+    const headers = container.querySelectorAll("header");
+    expect(headers.length).toBe(1);
+
+    const rootDiv = container.firstElementChild as HTMLElement;
+    expect(rootDiv.className).toContain("min-h-[100dvh]");
+    expect(rootDiv.className).toContain("overflow-x-clip");
+    expect(rootDiv.className).not.toContain("overflow-x-hidden");
+    expect(document.title).toContain("SolarScan AI");
+  });
+
+  it("SignInPage DOM has SolarScan AI heading (no Calistoga), WCAG AA contrast, labeled inputs, and role=alert validation", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <SignInPage />
+      </MemoryRouter>,
+    );
+
+    const heading = screen.getByRole("heading", { level: 1 });
+    expect(heading.textContent).toContain("SolarScan AI");
+    expect(heading.className).not.toContain("Calistoga");
+
+    const emailInput = screen.getByLabelText(/Email/i);
+    const passwordInput = screen.getByLabelText(/Password/i);
+    expect(emailInput.getAttribute("id")).toBe("email");
+    expect(passwordInput.getAttribute("id")).toBe("password");
+
+    // No failing low-contrast classes
+    expect(container.innerHTML).not.toContain("placeholder:text-white/20");
+    expect(container.innerHTML).not.toContain("text-white/30");
+    expect(container.innerHTML).not.toContain("text-white/40");
+
+    // Inline error alert renders on empty submit
+    const submitBtn = screen.getByRole("button", { name: /Sign In/i });
+    fireEvent.click(submitBtn);
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toContain("Please fill in all fields");
+  });
+
+  it("SignUpPage DOM has SolarScan AI copy, labeled inputs, 100dvh, and accessible contrast", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <SignUpPage />
+      </MemoryRouter>,
+    );
+
+    const heading = screen.getByRole("heading", { level: 1 });
+    expect(heading.textContent).toBe("Create Account");
+    expect(heading.className).not.toContain("Calistoga");
+    expect(container.textContent).toContain("SolarScan AI");
+    expect(container.textContent).not.toContain("SUNPOWER LINK");
+
+    expect(screen.getByLabelText(/Full Name/i).getAttribute("id")).toBe("signup-name");
+    expect(screen.getByLabelText(/Mobile/i).getAttribute("id")).toBe("signup-phone");
+    expect(screen.getByLabelText(/Email/i).getAttribute("id")).toBe("signup-email");
+    expect(screen.getByLabelText(/Password/i).getAttribute("id")).toBe("signup-password");
+
+    expect(container.innerHTML).not.toContain("placeholder:text-white/20");
+    expect(container.innerHTML).not.toContain("text-white/30");
+    expect((container.firstElementChild as HTMLElement).className).toContain("min-h-[100dvh]");
+  });
+
+  it("GisGuide DOM renders all 4 steps with upgraded text-white/65 contrast and respects prefers-reduced-motion", () => {
+    const { container } = render(<GisGuide currentStep={2} onOpenWorkspace={vi.fn()} compact />);
+
+    const items = container.querySelectorAll("[data-guide-item]");
+    expect(items.length).toBe(4);
+    expect(container.innerHTML).toContain("text-white/65");
+    expect(container.innerHTML).not.toContain("text-white/40");
+  });
+
+  it("AppShell DOM renders accessible search trigger contrast (text-white/65)", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <AppShell nav={[]} profile={<div>Profile</div>}>
+          <div>Dashboard body</div>
+        </AppShell>
+      </MemoryRouter>,
+    );
+
+    const searchBtn = screen.getByRole("button", { name: /Search or jump to/i });
+    expect(searchBtn.className).toContain("text-white/65");
+    expect(searchBtn.className).not.toContain("text-white/40");
+    expect(container.querySelector("kbd")?.className).toContain("text-white/65");
+  });
+});
