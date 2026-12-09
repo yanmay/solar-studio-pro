@@ -290,7 +290,7 @@ const MapPage = () => {
   const { toast } = useToast();
   const { t, i18n } = useTranslation();
   const { user, signOut } = useAuth();
-  
+
   const mapRef = useRef<L.Map | null>(null);
   const basemapLayersRef = useRef<Record<BasemapId, L.TileLayer> | null>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -346,7 +346,7 @@ const MapPage = () => {
     const intervalId = setInterval(() => {
       setLoaderProgress((prev) => {
         const isDone = calculationDoneRef.current;
-        
+
         if (prev >= 100) {
           clearInterval(intervalId);
           return 100;
@@ -478,8 +478,8 @@ const MapPage = () => {
 
   const guideStep =
     drawState === "COMPLETE" ? 4 :
-    drawState === "DRAWING" ? 3 :
-    hasSearched ? 2 : 1;
+      drawState === "DRAWING" ? 3 :
+        hasSearched ? 2 : 1;
 
   const startTour = useCallback((phase: RooftopTourPhase, force = false) => {
     if (!force && touredPhasesRef.current.has(phase)) return;
@@ -522,20 +522,8 @@ const MapPage = () => {
     requestAnimationFrame(() => tour.drive());
   }, []);
 
-  useEffect(() => {
-    const phase = getRooftopTourPhase({ hasSearched, drawState });
-    if (phase === "intro") {
-      const tourSeen = window.sessionStorage.getItem("solar-rooftop-tour-seen") === "1";
-      if (!tourSeen) {
-        window.sessionStorage.setItem("solar-rooftop-tour-seen", "1");
-        startTour("intro");
-      }
-      return;
-    }
-    const timer = window.setTimeout(() => startTour(phase), 450);
-    return () => window.clearTimeout(timer);
-  }, [drawState, hasSearched, startTour]);
-
+  // Guided tour is launched on-demand via the bottom-right Help (?) button
+  // so first-time visitors land directly on an unobstructed, interactive map.
   useEffect(() => () => tourRef.current?.destroy(), []);
 
   // â”€â”€ Close suggestions on outside click â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -786,7 +774,7 @@ const MapPage = () => {
         const bounds = mapRef.current?.getBounds();
         const fallbackRes = await geocodeAddress(query, bounds);
         flyToLocation(fallbackRes.lat, fallbackRes.lng, fallbackRes.label);
-        
+
         // Reverse geocode fallback state detection
         const fullGeo = await reverseGeocode(fallbackRes.lat, fallbackRes.lng);
         if (fullGeo) {
@@ -807,7 +795,7 @@ const MapPage = () => {
     const lat = parseFloat(s.lat);
     const lng = parseFloat(s.lon);
     setQuery(s.display_name.split(", ").slice(0, 3).join(", "));
-    
+
     // Attempt state extraction from address
     if (s.address?.state) {
       setDetectedState(s.address.state);
@@ -911,9 +899,9 @@ const MapPage = () => {
           const lerp = (
             a: [number, number], b: [number, number], t: number,
           ): [number, number] => [
-            a[0] + (b[0] - a[0]) * t,
-            a[1] + (b[1] - a[1]) * t,
-          ];
+              a[0] + (b[0] - a[0]) * t,
+              a[1] + (b[1] - a[1]) * t,
+            ];
 
           // Vertical lines
           for (let c = 1; c < COLS; c++) {
@@ -928,7 +916,7 @@ const MapPage = () => {
           // Horizontal lines
           for (let r = 1; r < ROWS; r++) {
             const t = r / ROWS;
-            const left  = lerp(tl, bl, t);
+            const left = lerp(tl, bl, t);
             const right = lerp(tr, br, t);
             panelGroup.addLayer(L.polyline([left, right], {
               color: "#5b8fc9", weight: 0.5, opacity: 0.6,
@@ -943,7 +931,7 @@ const MapPage = () => {
               color: "#a8c8f0", weight: 1, opacity: 0.8,
             }));
           } else {
-            const midLeft  = lerp(tl, bl, 0.5);
+            const midLeft = lerp(tl, bl, 0.5);
             const midRight = lerp(tr, br, 0.5);
             panelGroup.addLayer(L.polyline([midLeft, midRight], {
               color: "#a8c8f0", weight: 1, opacity: 0.8,
@@ -994,7 +982,7 @@ const MapPage = () => {
     // Clear completed polygons
     polygons.forEach((p) => p.polygonLayer.remove());
     setPolygons([]);
-    
+
     // Clear exclusion zones
     exclusionZones.forEach((ez) => ez.polygonLayer.remove());
     setExclusionZones([]);
@@ -1052,7 +1040,7 @@ const MapPage = () => {
       }).addTo(m);
 
       const calculatedArea = calcAreaM2(verticesRef.current);
-      
+
       const newPoly = {
         id: `poly_${Date.now()}`,
         vertices: [...verticesRef.current],
@@ -1163,10 +1151,10 @@ const MapPage = () => {
           };
           const roofAzimuthDeg = AZIMUTH_DEGREES[azimuth] ?? 180;
           const loss = calcHorizonShadingLoss(centroid.lat, centroid.lng, others, roofAzimuthDeg);
-          
+
           useScanStore.getState().setComputedShadingLoss(loss);
           useScanStore.getState().setNearbyStructuresCount(others.length);
-          
+
           const pct = (loss * 100).toFixed(1);
           if (others.length === 0) {
             setShadingNote("Open exposure — no nearby buildings detected.");
@@ -1227,7 +1215,7 @@ const MapPage = () => {
 
     reverseGeocode(centroid.lat, centroid.lng).then((label) => {
       setLocationLabel(label);
-      
+
       // Auto-detect shading from nearby buildings when confirming manual/other drawings
       nearbyOsmBuildings(centroid.lat, centroid.lng, 50)
         .then((others) => {
@@ -1236,10 +1224,10 @@ const MapPage = () => {
           };
           const roofAzimuthDeg = AZIMUTH_DEGREES[azimuth] ?? 180;
           const loss = calcHorizonShadingLoss(centroid.lat, centroid.lng, others, roofAzimuthDeg);
-          
+
           useScanStore.getState().setComputedShadingLoss(loss);
           useScanStore.getState().setNearbyStructuresCount(others.length);
-          
+
           const pct = (loss * 100).toFixed(1);
           if (others.length === 0) {
             setShadingNote("Open exposure â€” no nearby buildings detected.");
@@ -1371,9 +1359,9 @@ const MapPage = () => {
       clearDrawing();
       setFootprintSource("osm");
       const ring = result.polygon[0].lat === result.polygon[result.polygon.length - 1].lat
-                 && result.polygon[0].lng === result.polygon[result.polygon.length - 1].lng
-                 ? result.polygon.slice(0, -1)
-                 : result.polygon;
+        && result.polygon[0].lng === result.polygon[result.polygon.length - 1].lng
+        ? result.polygon.slice(0, -1)
+        : result.polygon;
       verticesRef.current = ring.map((p) => ({ lat: p.lat, lng: p.lng }));
       setVertexCount(verticesRef.current.length);
       verticesRef.current.forEach((v, i) => {
@@ -1381,7 +1369,7 @@ const MapPage = () => {
         markersRef.current.push(marker);
       });
       finishPolygon(map);
-      
+
       nearbyOsmBuildings(center.lat, center.lng, 50)
         .then((others) => {
           const AZIMUTH_DEGREES: Record<Azimuth, number> = {
@@ -1403,7 +1391,7 @@ const MapPage = () => {
             setShadingNote("Open exposure â€” no nearby buildings detected.");
             return;
           }
-          
+
           const pct = (loss * 100).toFixed(1);
           if (loss > 0) {
             setShadingNote(`Computed Shading Loss: ${pct}% based on ${others.length} nearby structures.`);
@@ -1411,8 +1399,8 @@ const MapPage = () => {
             setShadingNote(`Minimal shading expected (0.0% calculated) from ${others.length} nearby structures.`);
           }
         })
-        .catch(() => {});
-      
+        .catch(() => { });
+
       toast({
         title: "Roof detected",
         description: `${ring.length}-vertex outline from OpenStreetMap.`,
@@ -1436,12 +1424,12 @@ const MapPage = () => {
     }
     setLocating(true);
     setLocationError("");
-    
+
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const { latitude: lat, longitude: lng } = pos.coords;
         let label = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-        
+
         const map = mapRef.current;
         if (map) {
           if (locationDotMarker) locationDotMarker.remove();
@@ -1450,7 +1438,7 @@ const MapPage = () => {
         }
 
         try { label = await reverseGeocode(lat, lng); } catch { /* ignore */ }
-        
+
         // Detect state for discom rates
         const stateMatch = label.split(", ").find(s => !s.toLowerCase().includes("india") && s.match(/^[a-zA-Z\s]+$/));
         if (stateMatch) setDetectedState(stateMatch);
@@ -1464,8 +1452,8 @@ const MapPage = () => {
         const msg = err.code === 1
           ? "Permission denied. Allow location access in browser settings."
           : err.code === 2
-          ? "Location unavailable. Search for your address instead."
-          : "Location request timed out.";
+            ? "Location unavailable. Search for your address instead."
+            : "Location request timed out.";
         setLocationError(msg);
         toast({ title: "Geolocation Failed", description: msg, variant: "destructive" });
       },
@@ -1518,8 +1506,8 @@ const MapPage = () => {
       const correctedPsh = irradiance.peakSunHours * tiltFactor;
 
       const panelWattage = panelType === "premium" ? 550 : 450;
-      const customCapacityKw = panelCount > 0 
-        ? Math.round((panelCount * panelWattage / 1000) * 100) / 100 
+      const customCapacityKw = panelCount > 0
+        ? Math.round((panelCount * panelWattage / 1000) * 100) / 100
         : undefined;
 
       const totalExclusionArea = exclusionZones.reduce((sum, p) => sum + p.area, 0);
@@ -1689,7 +1677,7 @@ const MapPage = () => {
         <div className="relative flex-1 w-full h-full overflow-hidden">
 
 
-          
+
           {/* â”€â”€ Floating Controls Bar (Home & Logo Branding) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           <div className="absolute top-6 left-4 z-[1000] flex items-center gap-2">
             <button
@@ -1697,15 +1685,15 @@ const MapPage = () => {
               className="flex items-center justify-center w-10 h-10 rounded-xl bg-black/80 backdrop-blur-2xl border border-white/10 shadow-lg hover:border-[#FF6600]/80 hover:scale-105 active:scale-95 transition-all cursor-pointer text-white"
               aria-label="Back to Home"
             >
-              <img src="/logo.png" alt="SUNPOWER LINK logo" className="w-6 h-6 object-contain" />
+              <img src="/logo.png" alt="SolarScan AI logo" className="w-6 h-6 object-contain" />
             </button>
-            <div className="hidden sm:flex items-center h-10 px-3.5 rounded-xl bg-black/80 backdrop-blur-2xl border border-white/10 shadow-lg text-sm font-bold text-white">
-              SUNPOWER <span className="font-serif italic font-light text-[#FF6600] ml-1">LINK</span>
+            <div className="hidden sm:flex items-center h-10 px-3.5 rounded-xl bg-black/80 backdrop-blur-2xl border border-white/10 shadow-lg text-sm font-bold tracking-tight text-white">
+              SolarScan <span className="font-semibold text-[#FF6600] ml-1">AI</span>
             </div>
           </div>
 
-          {/* â”€â”€ Floating Auth Controls â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-          <div className="absolute top-6 right-4 z-[1000] flex items-center gap-2">
+          {/* ── Floating Auth Controls ─── */}
+          <div className="hidden sm:flex absolute top-6 right-4 z-[1000] items-center gap-2">
             {user ? (
               <div className="flex items-center gap-2 bg-card/65 backdrop-blur-2xl border border-border/80 p-1.5 rounded-2xl shadow-[0_4px_30px_rgba(0,0,0,0.2)]">
                 <button
@@ -1767,10 +1755,10 @@ const MapPage = () => {
               (polygons.length > 0
                 ? calcCentroid(polygons.flatMap((p) => p.vertices))
                 : verticesRef.current.length > 0
-                ? calcCentroid(verticesRef.current)
-                : mapRef.current
-                ? { lat: mapRef.current.getCenter().lat, lng: mapRef.current.getCenter().lng }
-                : null)
+                  ? calcCentroid(verticesRef.current)
+                  : mapRef.current
+                    ? { lat: mapRef.current.getCenter().lat, lng: mapRef.current.getCenter().lng }
+                    : null)
             }
             zoom={zoom > 3 ? zoom : 19}
             roofVertices={
@@ -1781,8 +1769,8 @@ const MapPage = () => {
               polygons.length > 0
                 ? polygons.map((p) => p.vertices)
                 : verticesRef.current.length >= 3
-                ? [verticesRef.current]
-                : []
+                  ? [verticesRef.current]
+                  : []
             }
             exclusionZones={exclusionZones.map((ez) => ez.vertices)}
             className={viewMode === "3d" ? "absolute inset-0 z-[3]" : "hidden"}
@@ -1802,9 +1790,8 @@ const MapPage = () => {
             className="absolute top-[max(1rem,env(safe-area-inset-top))] sm:top-6 left-14 sm:left-1/2 right-3 sm:right-auto sm:-translate-x-1/2 sm:w-[560px] z-[1000]"
           >
             <div
-              className={`flex items-center transition-all duration-200 ease-out rounded-2xl border border-white/20 bg-neutral-950/85 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.4)] focus-within:border-[#FF6600]/80 focus-within:ring-2 focus-within:ring-[#FF6600]/25 overflow-hidden ${
-                searchError ? "ring-2 ring-destructive" : ""
-              } ${showSuggestions && suggestions.length > 0 ? "rounded-b-none" : ""}`}
+              className={`flex items-center transition-all duration-200 ease-out rounded-2xl border border-white/20 bg-neutral-950/85 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.4)] focus-within:border-[#FF6600]/80 focus-within:ring-2 focus-within:ring-[#FF6600]/25 overflow-hidden ${searchError ? "ring-2 ring-destructive" : ""
+                } ${showSuggestions && suggestions.length > 0 ? "rounded-b-none" : ""}`}
               role="search"
               aria-label="Location search"
             >
@@ -1834,18 +1821,17 @@ const MapPage = () => {
                     if (voice.listening) voice.stop();
                     else {
                       const lang = i18n.language.startsWith("hi") ? "hi-IN"
-                                 : i18n.language.startsWith("mr") ? "mr-IN"
-                                 : i18n.language.startsWith("ta") ? "ta-IN"
-                                 : i18n.language.startsWith("bn") ? "bn-IN"
-                                 : "en-IN";
+                        : i18n.language.startsWith("mr") ? "mr-IN"
+                          : i18n.language.startsWith("ta") ? "ta-IN"
+                            : i18n.language.startsWith("bn") ? "bn-IN"
+                              : "en-IN";
                       voice.start(lang);
                     }
                   }}
-                  className={`w-9 h-9 rounded-xl mr-1 flex items-center justify-center shrink-0 transition-colors ${
-                    voice.listening
+                  className={`w-9 h-9 rounded-xl mr-1 flex items-center justify-center shrink-0 transition-colors ${voice.listening
                       ? "text-red-500 bg-red-500/10 animate-pulse"
                       : "text-white/50 hover:text-white hover:bg-white/10"
-                  }`}
+                    }`}
                   aria-label={voice.listening ? "Stop voice input" : "Start voice input"}
                   title={voice.listening ? "Listening… tap to stop" : "Voice search"}
                 >
@@ -1885,9 +1871,8 @@ const MapPage = () => {
                       key={s.place_id}
                       id={`suggestion-${index}`}
                       onClick={() => handleSuggestionClick(s)}
-                      className={`w-full text-left px-4 py-3 border-b flex items-start gap-3 transition-colors border-white/5 hover:bg-white/10 text-white/95 ${
-                        activeSuggestion === index ? "bg-white/10" : ""
-                      }`}
+                      className={`w-full text-left px-4 py-3 border-b flex items-start gap-3 transition-colors border-white/5 hover:bg-white/10 text-white/95 ${activeSuggestion === index ? "bg-white/10" : ""
+                        }`}
                       role="option"
                       aria-selected={activeSuggestion === index}
                     >
@@ -1923,7 +1908,7 @@ const MapPage = () => {
           </div>
 
           {/* ── Bottom-right floating controls bar (Help, Controls toggle, GPS locator) ── */}
-          <div className="absolute bottom-6 right-4 z-[1005] flex items-center gap-2">
+          <div className="absolute bottom-20 right-3 sm:bottom-6 sm:right-4 z-[1005] flex flex-col sm:flex-row items-center gap-2">
             <button
               type="button"
               onClick={() => startTour(getRooftopTourPhase({ hasSearched, drawState }), true)}
@@ -1973,9 +1958,8 @@ const MapPage = () => {
 
           <Card
             data-tour="drawing-workspace"
-            className={`absolute top-[100px] bottom-20 right-4 w-[360px] z-[1000] border border-white/10 shadow-2xl flex flex-col overflow-hidden rounded-3xl transition-[opacity,transform] duration-240 ease-out bg-[#0A0A0A]/90 backdrop-blur-2xl ${
-              sidebarExpanded ? "opacity-100 translate-x-0" : "opacity-0 translate-x-[40px] pointer-events-none"
-            }`}
+            className={`absolute top-[100px] bottom-20 right-4 w-[360px] z-[1000] border border-white/10 shadow-2xl flex flex-col overflow-hidden rounded-3xl transition-[opacity,transform] duration-240 ease-out bg-[#0A0A0A]/90 backdrop-blur-2xl ${sidebarExpanded ? "opacity-100 translate-x-0" : "opacity-0 translate-x-[40px] pointer-events-none"
+              }`}
             onMouseDown={(e) => e.stopPropagation()}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
@@ -1991,8 +1975,8 @@ const MapPage = () => {
                     {drawState === "COMPLETE"
                       ? `Configure Potential`
                       : drawState === "EXCLUSION_IDLE" || drawState === "EXCLUSION_DRAWING"
-                      ? `Mark Obstacles (Optional)`
-                      : `Trace Rooftop Boundary`}
+                        ? `Mark Obstacles (Optional)`
+                        : `Trace Rooftop Boundary`}
                   </CardTitle>
                 </div>
                 {drawState === "COMPLETE" && (
@@ -2005,8 +1989,8 @@ const MapPage = () => {
                 {drawState === "COMPLETE"
                   ? `Adjust panel orientation, mounting angles, and localized rates to simulate your yield.`
                   : drawState === "EXCLUSION_IDLE" || drawState === "EXCLUSION_DRAWING"
-                  ? `Mark chimneys, staircase rooms, AC units, or water tanks to subtract them from usable solar area.`
-                  : `Draw the unshaded borders of your roof. Double-click the map or close the shape to finish.`}
+                    ? `Mark chimneys, staircase rooms, AC units, or water tanks to subtract them from usable solar area.`
+                    : `Draw the unshaded borders of your roof. Double-click the map or close the shape to finish.`}
               </p>
             </CardHeader>
 
@@ -2183,9 +2167,8 @@ const MapPage = () => {
               )}
 
               {/* Stepper Header — unlocked when rooftop is mapped */}
-              <div className={`border-t border-border mt-3 pt-4 pb-2 transition-all duration-300 ${
-                polygons.length === 0 ? "opacity-40 pointer-events-none" : ""
-              }`}>
+              <div className={`border-t border-border mt-3 pt-4 pb-2 transition-all duration-300 ${polygons.length === 0 ? "opacity-40 pointer-events-none" : ""
+                }`}>
                 {polygons.length === 0 && (
                   <p className="text-[9px] text-muted-foreground text-center mb-3 font-medium">
                     🔒 Map your rooftop to unlock configuration
@@ -2214,21 +2197,19 @@ const MapPage = () => {
                             backgroundColor: isCompleted ? '#22C55E' : 'rgba(120, 120, 120, 0.2)'
                           }} />
                           <div
-                            className={`w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-bold transition-all duration-300 relative z-10 ${
-                              isActive && polygons.length > 0
+                            className={`w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-bold transition-all duration-300 relative z-10 ${isActive && polygons.length > 0
                                 ? "bg-gradient-to-br from-primary to-amber-500 text-black shadow-[0_0_12px_rgba(255,107,0,0.4)] ring-4 ring-primary/25 scale-110"
                                 : isCompleted
-                                ? "bg-emerald-500 text-white shadow-[0_0_10px_rgba(34,197,94,0.3)]"
-                                : "bg-muted text-muted-foreground group-hover:bg-muted/80"
-                            }`}
+                                  ? "bg-emerald-500 text-white shadow-[0_0_10px_rgba(34,197,94,0.3)]"
+                                  : "bg-muted text-muted-foreground group-hover:bg-muted/80"
+                              }`}
                           >
                             {isCompleted ? <Check className="w-3.5 h-3.5" /> : step.num}
                           </div>
                         </div>
                         <span
-                          className={`text-[9px] font-extrabold uppercase tracking-wider transition-colors duration-300 mt-1.5 ${
-                            isActive && polygons.length > 0 ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
-                          }`}
+                          className={`text-[9px] font-extrabold uppercase tracking-wider transition-colors duration-300 mt-1.5 ${isActive && polygons.length > 0 ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                            }`}
                         >
                           {step.label}
                         </span>
@@ -2491,11 +2472,10 @@ const MapPage = () => {
                             key={a}
                             type="button"
                             onClick={() => setAzimuth(a)}
-                            className={`py-1 text-[10px] font-bold rounded-lg transition-all ${
-                              azimuth === a
+                            className={`py-1 text-[10px] font-bold rounded-lg transition-all ${azimuth === a
                                 ? "bg-primary text-black shadow-sm"
                                 : "bg-muted text-muted-foreground hover:bg-muted/80"
-                            }`}
+                              }`}
                           >
                             {AZIMUTH_LABELS[a]}
                           </button>
@@ -2525,11 +2505,10 @@ const MapPage = () => {
                             key={o.v}
                             type="button"
                             onClick={() => setBackupMode(o.v)}
-                            className={`py-1.5 px-1 rounded-lg text-[10px] font-bold transition-all flex flex-col items-center justify-center ${
-                              backupMode === o.v
+                            className={`py-1.5 px-1 rounded-lg text-[10px] font-bold transition-all flex flex-col items-center justify-center ${backupMode === o.v
                                 ? "bg-primary text-black shadow-sm"
                                 : "bg-muted text-muted-foreground hover:bg-muted/80"
-                            }`}
+                              }`}
                           >
                             <span>{o.label}</span>
                             <span className="text-[8px] opacity-75 font-normal">{o.sub}</span>
@@ -2556,7 +2535,7 @@ const MapPage = () => {
                       </Tooltip>
                       <span className="font-mono font-bold text-primary">₹{electricityRate}/kWh</span>
                     </div>
-                    
+
                     <div className="flex items-center gap-3">
                       <Slider
                         value={[electricityRate]}
@@ -2770,9 +2749,8 @@ const MapPage = () => {
                       </Button>
                     ) : (
                       <button
-                        className={`btn-primary flex-1 h-11 rounded-xl text-sm font-bold relative overflow-hidden hover:scale-[1.02] active:scale-[0.98] transition-all bg-primary text-black ${
-                          (!!areaWarning || calculating) ? "opacity-50 cursor-not-allowed" : ""
-                        }`}
+                        className={`btn-primary flex-1 h-11 rounded-xl text-sm font-bold relative overflow-hidden hover:scale-[1.02] active:scale-[0.98] transition-all bg-primary text-black ${(!!areaWarning || calculating) ? "opacity-50 cursor-not-allowed" : ""
+                          }`}
                         onClick={handleCalculate}
                         disabled={!!areaWarning || calculating}
                         aria-label={calcError ? "Retry" : "Calculate potential"}
@@ -2806,11 +2784,10 @@ const MapPage = () => {
                   e.stopPropagation();
                   setBasemap(option.id);
                 }}
-                className={`h-8 px-2.5 text-[11px] font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97] sm:px-3 ${
-                  basemap === option.id
+                className={`h-8 px-2.5 text-[11px] font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97] sm:px-3 ${basemap === option.id
                     ? "rounded-lg bg-[#FF6600] text-black"
                     : "text-white/65 hover:text-white"
-                }`}
+                  }`}
                 aria-pressed={basemap === option.id}
               >
                 {option.label}
@@ -2824,11 +2801,10 @@ const MapPage = () => {
                 e.stopPropagation();
                 setViewMode("2d");
               }}
-              className={`h-8 px-2.5 text-[11px] font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97] sm:px-3 ${
-                viewMode === "2d"
+              className={`h-8 px-2.5 text-[11px] font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97] sm:px-3 ${viewMode === "2d"
                   ? "rounded-lg bg-white/25 text-white font-bold"
                   : "text-white/65 hover:text-white"
-              }`}
+                }`}
               title="Switch to 2D Drawing Canvas"
             >
               2D Map
@@ -2841,11 +2817,10 @@ const MapPage = () => {
                 e.stopPropagation();
                 handleSwitchTo3D();
               }}
-              className={`h-8 px-2.5 text-[11px] font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97] sm:px-3 ${
-                viewMode === "3d"
+              className={`h-8 px-2.5 text-[11px] font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97] sm:px-3 ${viewMode === "3d"
                   ? "rounded-lg bg-[#38bdf8] text-black font-bold shadow-sm"
                   : "text-white/65 hover:text-white"
-              }`}
+                }`}
               title="Switch to Interactive 3D Model"
             >
               3D View
@@ -2887,11 +2862,11 @@ const MapPage = () => {
 
           {/* â”€â”€ GIS loading scanner overlay â”€â”€ */}
           {showLegacyCalculationOverlay && calculating && (() => {
-            const centroid = polygons.length > 0 
+            const centroid = polygons.length > 0
               ? calcCentroid(polygons.flatMap((p) => p.vertices))
               : { lat: 0, lng: 0 };
-            const capacityKw = panelCount > 0 
-              ? (panelCount * (panelType === "premium" ? 550 : 450) / 1000) 
+            const capacityKw = panelCount > 0
+              ? (panelCount * (panelType === "premium" ? 550 : 450) / 1000)
               : 0;
             return (
               <div className="absolute inset-0 z-[2000] bg-black/65 backdrop-blur-[3px] flex items-center justify-center animate-in fade-in duration-300" role="progressbar" aria-label="Analyzing solar potential">
@@ -2927,7 +2902,7 @@ const MapPage = () => {
                 {/* HUD scan card */}
                 <div className="bg-zinc-950/90 border border-white/10 rounded-3xl shadow-2xl p-10 text-center max-w-sm w-[calc(100vw-32px)] space-y-6 relative overflow-hidden animate-fade-slide-up z-20">
                   <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-primary via-orange-500 to-amber-500 animate-pulse"></div>
-                  
+
                   {/* Compass */}
                   <div className="flex justify-center relative">
                     <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-primary/10 via-orange-400/5 to-transparent flex items-center justify-center animate-spin-slow">
@@ -2978,7 +2953,7 @@ const MapPage = () => {
           />
 
           {showLoadingOverlay && (
-            <div 
+            <div
               className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#050505] text-white p-6 animate-in fade-in duration-300"
               style={{
                 backgroundImage: "radial-gradient(circle at center, rgba(255,102,0,0.06) 0%, transparent 65%)",
@@ -2990,8 +2965,8 @@ const MapPage = () => {
                 {/* Stable branding mark */}
                 <div className="relative w-16 h-16 mb-4 flex items-center justify-center">
                   <div className="absolute w-20 h-20 bg-primary/10 rounded-full blur-xl" />
-                  <img 
-                    src="/logo.png" 
+                  <img
+                    src="/logo.png"
                     alt="SUNPOWER LINK logo"
                     className="w-16 h-16 object-contain relative z-10"
                   />
@@ -3001,8 +2976,8 @@ const MapPage = () => {
                   SUNPOWER LINK
                 </h2>
 
-                <ProgressiveFluxLoader 
-                  value={loaderProgress} 
+                <ProgressiveFluxLoader
+                  value={loaderProgress}
                   phases={[
                     { at: 0, label: "scanning roof surface" },
                     { at: 20, label: "tracing boundary setbacks" },
@@ -3017,7 +2992,7 @@ const MapPage = () => {
                   className="w-full"
                   textClassName="text-[#FFAA00] font-sans font-bold text-center block"
                 />
-                
+
                 <p className="text-xs text-muted-foreground font-light max-w-xs mt-2 leading-relaxed">
                   Building the rooftop layout and financial model from your selected geometry.
                 </p>

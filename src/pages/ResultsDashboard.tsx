@@ -214,7 +214,7 @@ export default function ResultsDashboard() {
   const confidenceScore = isSample ? 0.91 : 0.84;
 
   useEffect(() => {
-    document.title = "Solar Scan Dashboard — SUNPOWER LINK";
+    document.title = "Solar Scan Dashboard — SolarScan AI";
   }, []);
 
   // Generate 25 year timeline cash flow
@@ -329,7 +329,7 @@ export default function ResultsDashboard() {
             <span>{analysis.location?.label || "Selected Roof Location"}</span>
           </div>
           <h1 className="text-2xl md:text-4xl font-extrabold text-white tracking-tight">
-            Rooftop Solar Diagnostic <span className="text-[#FF6600] font-serif italic font-light">Dashboard</span>
+            Rooftop Solar Diagnostic <span className="text-[#FF6600] font-semibold">Dashboard</span>
           </h1>
         </section>
 

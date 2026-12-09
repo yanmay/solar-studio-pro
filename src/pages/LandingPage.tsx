@@ -219,7 +219,7 @@ const LandingPage = () => {
             </span>
           </h1>
 
-          <p className="text-base md:text-xl text-neutral-300 max-w-xl md:max-w-2xl mx-auto mb-10 md:mb-12 font-light leading-relaxed px-4 animate-fade-in-up" style={{ animationDelay: "100ms" }}>
+          <p className="text-base md:text-xl text-neutral-200/90 max-w-xl md:max-w-2xl mx-auto mb-10 md:mb-12 font-light leading-relaxed px-4 text-balance animate-fade-in-up" style={{ animationDelay: "100ms" }}>
             Generate your own power and claim up to <strong className="text-emerald-400 font-semibold">₹78,000 in national subsidies</strong>. No engineering degrees or manual grid utility rate sheets required.
           </p>
 
@@ -234,19 +234,23 @@ const LandingPage = () => {
               aria-hidden="true"
             />
             
-            <div className="relative w-full p-2 bg-[#0A0A0A]/90 backdrop-blur-2xl border border-white/15 rounded-2xl flex items-center shadow-2xl focus-within:border-[#FF6600]/60 focus-within:ring-2 focus-within:ring-[#FF6600]/30 transition-all duration-300">
-              <Search className="w-5 h-5 text-[#FF6600] ml-3.5 shrink-0" />
-              <input
-                type="text"
-                placeholder={currentPlaceholder}
-                value={heroSearchQuery}
-                onChange={(e) => setHeroSearchQuery(e.target.value)}
-                onKeyDown={(e) => { if (e.key === "Enter") handleHeroSearch(); }}
-                className="flex-1 bg-transparent border-none outline-none px-3 py-2.5 text-sm text-white placeholder:text-neutral-500 font-sans"
-              />
+            <div className="relative w-full p-2 bg-[#0A0A0A]/92 backdrop-blur-2xl border border-white/15 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-0 shadow-2xl focus-within:border-[#FF6600]/60 focus-within:ring-2 focus-within:ring-[#FF6600]/30 transition-all duration-300">
+              <div className="flex items-center flex-1 min-w-0">
+                <Search className="w-5 h-5 text-[#FF6600] ml-3 shrink-0" />
+                <input
+                  type="text"
+                  placeholder={currentPlaceholder}
+                  value={heroSearchQuery}
+                  onChange={(e) => setHeroSearchQuery(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") handleHeroSearch(); }}
+                  aria-label="Enter your address, city, or pincode"
+                  className="flex-1 min-w-0 bg-transparent border-none outline-none px-3 py-2.5 text-sm text-white placeholder:text-neutral-400 font-sans"
+                />
+              </div>
               <button
+                type="button"
                 onClick={handleHeroSearch}
-                className="btn-primary bg-gradient-to-r from-[#FF6600] to-amber-500 text-black hover:brightness-110 active:scale-[0.98] px-6 h-11 text-xs rounded-xl font-bold transition-all shrink-0 border-none cursor-pointer shadow-lg shadow-[#FF6600]/25 flex items-center gap-2"
+                className="btn-primary bg-gradient-to-r from-[#FF6600] to-amber-500 text-black hover:brightness-110 active:scale-[0.98] w-full sm:w-auto justify-center px-6 h-11 text-xs rounded-xl font-bold transition-all shrink-0 border-none cursor-pointer shadow-lg shadow-[#FF6600]/25 flex items-center gap-2 whitespace-nowrap"
               >
                 <span>{t("landing.heroSearchCta")}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -254,7 +258,7 @@ const LandingPage = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs text-neutral-500 animate-fade-in-up" style={{ animationDelay: "250ms" }}>
+          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs text-neutral-300/90 animate-fade-in-up" style={{ animationDelay: "250ms" }}>
             <span className="flex items-center gap-2">
               <Check className="w-3 h-3 text-[#FF6600] shrink-0" />
               {t("landing.trustScan")}
@@ -287,19 +291,19 @@ const LandingPage = () => {
         {/* ── Data Standards Strip ─────────────────────────── */}
         <section className="border-b border-white/5 py-14 bg-[#050505] text-center">
           <div className="max-w-[1200px] mx-auto px-6">
-            <p className="text-[11px] font-mono text-neutral-700 uppercase tracking-[0.2em] mb-8">
+            <p className="text-[11px] font-mono text-neutral-400 uppercase tracking-[0.2em] mb-8">
               {t("landing.dataSectionLabel")}
             </p>
             <div className="flex flex-wrap justify-center items-center gap-x-12 gap-y-5">
-              <span className="font-mono font-bold text-sm tracking-wider text-neutral-300">NASA POWER API</span>
-              <span className="w-px h-4 bg-white/8 hidden sm:block" />
-              <span className="font-mono text-sm text-neutral-600">ISRO Bhuvan</span>
-              <span className="w-px h-4 bg-white/8 hidden sm:block" />
-              <span className="font-mono font-bold text-sm text-[#FFAA00] tracking-[0.14em]">SOLARNET AI</span>
-              <span className="w-px h-4 bg-white/8 hidden sm:block" />
-              <span className="font-mono text-sm text-neutral-500 uppercase">MSEDCL Rates</span>
-              <span className="w-px h-4 bg-white/8 hidden sm:block" />
-              <span className="font-mono text-sm text-neutral-600">BESCOM Tariff</span>
+              <span className="font-mono font-bold text-sm tracking-wider text-neutral-200">NASA POWER API</span>
+              <span className="w-px h-4 bg-white/15 hidden sm:block" />
+              <span className="font-mono text-sm text-neutral-400">ISRO Bhuvan</span>
+              <span className="w-px h-4 bg-white/15 hidden sm:block" />
+              <span className="font-mono font-bold text-sm text-[#FFAA00] tracking-[0.14em]">SOLARSCAN AI</span>
+              <span className="w-px h-4 bg-white/15 hidden sm:block" />
+              <span className="font-mono text-sm text-neutral-300 uppercase">MSEDCL Rates</span>
+              <span className="w-px h-4 bg-white/15 hidden sm:block" />
+              <span className="font-mono text-sm text-neutral-400">BESCOM Tariff</span>
             </div>
           </div>
         </section>
@@ -536,7 +540,7 @@ const LandingPage = () => {
             <div className="lg:col-span-4 space-y-6">
               <div className="flex items-center gap-2">
                 <img src="/logo.png" alt="SolarScan AI Logo" className="w-12 h-12 object-contain" />
-                <span className="text-lg font-bold text-white">SUNPOWER <span className="font-serif italic font-light">LINK</span></span>
+                <span className="text-lg font-bold tracking-tight text-white">SolarScan <span className="font-semibold text-[#FF6600]">AI</span></span>
               </div>
               <p className="text-neutral-600 text-sm leading-relaxed max-w-xs">{t("landing.footerTagline")}</p>
               <div className="flex space-x-4 text-neutral-700">
@@ -580,7 +584,7 @@ const LandingPage = () => {
         </div>
 
         <div className="absolute bottom-0 left-0 right-0 overflow-hidden pointer-events-none select-none flex justify-center opacity-[0.018]">
-          <h1 className="text-[18vw] font-black leading-[0.75] tracking-tighter text-white">SUNPOWER</h1>
+          <span className="block text-[16vw] font-black leading-[0.75] tracking-tighter text-white">SOLARSCAN</span>
         </div>
       </footer>
 

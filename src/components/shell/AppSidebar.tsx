@@ -34,7 +34,7 @@ export function AppSidebar({ nav, footer }: AppSidebarProps) {
         <Link
           to="/"
           className="flex items-center gap-2.5 px-1.5 py-1.5 group"
-          aria-label="SUNPOWER LINK Home"
+          aria-label="SolarScan AI Home"
         >
           <img
             src="/logo.png"
@@ -42,9 +42,9 @@ export function AppSidebar({ nav, footer }: AppSidebarProps) {
             className="w-8 h-8 shrink-0 object-contain transition-transform duration-200 group-hover:scale-105"
           />
           <span className="text-[15px] font-bold text-white tracking-tight whitespace-nowrap group-data-[collapsible=icon]:hidden">
-            SUNPOWER{" "}
-            <span className="font-['Calistoga',serif] italic font-normal text-[#FF6600]">
-              LINK
+            SolarScan{" "}
+            <span className="font-semibold text-[#FF6600]">
+              AI
             </span>
           </span>
         </Link>
