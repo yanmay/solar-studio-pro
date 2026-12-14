@@ -1,6 +1,6 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { BarChart3, Code2, FileText, Globe2, Layers3, Leaf, Menu, Plug, ShieldCheck, Users, X } from "lucide-react";
+import { BarChart3, BatteryCharging, Code2, FileText, Globe2, IndianRupee, Layers3, Leaf, Menu, Plug, ShieldCheck, Sun, Users, Wrench, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,15 +22,16 @@ type LinkItem = {
 
 const productLinks: LinkItem[] = [
   { title: "Rooftop Analyzer", href: "/map", icon: Layers3, description: "Trace your roof and calculate solar potential." },
-  { title: "Market Insights", href: "/market-insights", icon: BarChart3, description: "Compare capacity, cost and payback benchmarks." },
-  { title: "Policy Tracker", href: "/policy-tracker", icon: ShieldCheck, description: "Follow subsidies, tariffs and state regulations." },
+  { title: "Solar Panels", href: "/products/solar-panels", icon: Sun, description: "ALMM Tier-1 550Wp TOPCon bifacial modules." },
+  { title: "Battery Storage", href: "/products/batteries", icon: BatteryCharging, description: "Silent LiFePO4 backup & peak tariff savings." },
   { title: "API Docs", href: "/api/docs", icon: Code2, description: "Connect solar intelligence to your own workflow." },
 ];
 
 const companyLinks: LinkItem[] = [
-  { title: "Architecture", href: "#about", icon: Globe2, description: "See how SolarNet turns spatial data into decisions." },
-  { title: "Process", href: "#workflow", icon: Plug, description: "Three practical steps from address to report." },
-  { title: "FAQ", href: "#faq", icon: FileText, description: "Answers for homeowners and solar partners." },
+  { title: "Installation", href: "/installation", icon: Wrench, description: "MNRE-vetted local EPCs & 4-step turnkey install." },
+  { title: "Plans & Pricing", href: "/financing", icon: IndianRupee, description: "PM Surya Ghar subsidy & 7% ₹0-down solar loans." },
+  { title: "Market Insights", href: "/market-insights", icon: BarChart3, description: "Compare capacity, cost and payback benchmarks." },
+  { title: "Policy Tracker", href: "/policy-tracker", icon: ShieldCheck, description: "Follow subsidies, tariffs and state regulations." },
 ];
 
 const companyLinks2: LinkItem[] = [
@@ -143,8 +144,8 @@ export function Header() {
                 </div>
               </NavigationMenuContent>
             </NavigationMenuItem>
-            <NavigationMenuLink asChild className="rounded-md px-4 py-2 text-sm text-white/65 hover:bg-white/5 hover:text-white"><a href="#workflow">Process</a></NavigationMenuLink>
-            <NavigationMenuLink asChild className="rounded-md px-4 py-2 text-sm text-white/65 hover:bg-white/5 hover:text-white"><a href="#faq">FAQ</a></NavigationMenuLink>
+            <NavigationMenuLink asChild className="rounded-md px-4 py-2 text-sm text-white/75 hover:bg-white/5 hover:text-white"><Link to="/installation">Installation</Link></NavigationMenuLink>
+            <NavigationMenuLink asChild className="rounded-md px-4 py-2 text-sm text-white/75 hover:bg-white/5 hover:text-white"><Link to="/financing">Plans &amp; Pricing</Link></NavigationMenuLink>
           </NavigationMenuList>
         </NavigationMenu>
 

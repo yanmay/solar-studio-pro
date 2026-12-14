@@ -9,6 +9,10 @@ import { GisGuide } from "@/components/ui/gis-guide";
 import { AppShell } from "@/components/shell/AppShell";
 import LandingPage from "@/pages/LandingPage";
 import GetStartedPage from "@/pages/GetStartedPage";
+import SolarPanelsPage from "@/pages/products/SolarPanelsPage";
+import BatteriesPage from "@/pages/products/BatteriesPage";
+import InstallationPage from "@/pages/InstallationPage";
+import FinancingPage from "@/pages/FinancingPage";
 import { MarketplaceSections } from "@/components/marketplace/MarketplaceSections";
 import SignInPage from "@/pages/auth/SignInPage";
 import SignUpPage from "@/pages/auth/SignUpPage";
@@ -234,5 +238,29 @@ describe("Wave 1+2 UI/UX Audit — DOM Verification", () => {
     const faqBtn = screen.getByRole("button", { name: /How accurate is a 60-second satellite quote/i });
     fireEvent.click(faqBtn);
     expect(faqBtn.getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("Sprint 2 product & trust pages render cleanly with interactive controls", () => {
+    const p1 = render(<MemoryRouter><SolarPanelsPage /></MemoryRouter>);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Tier-one panels");
+    p1.unmount();
+
+    const p2 = render(<MemoryRouter><BatteriesPage /></MemoryRouter>);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Power your home");
+    fireEvent.click(screen.getByRole("button", { name: /15 kWh Off-Grid Ready/i }));
+    expect(screen.getByText(/Selected: 15 kWh Off-Grid Ready/i)).toBeTruthy();
+    p2.unmount();
+
+    const p3 = render(<MemoryRouter><InstallationPage /></MemoryRouter>);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("local installers");
+    expect(screen.getByText(/MNRE & DISCOM Empanelled/i)).toBeTruthy();
+    p3.unmount();
+
+    const p4 = render(<MemoryRouter><FinancingPage /></MemoryRouter>);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("more accessible");
+    const slider = screen.getByLabelText(/Select rooftop system size in kWp/i);
+    fireEvent.change(slider, { target: { value: "2" } });
+    expect(screen.getByText(/PM Surya Ghar DBT: −₹60,000/i)).toBeTruthy();
+    p4.unmount();
   });
 });
