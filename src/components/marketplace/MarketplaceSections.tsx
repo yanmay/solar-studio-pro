@@ -4,6 +4,7 @@ import {
   ArrowRight,
   BatteryCharging,
   CheckCircle2,
+  ChevronDown,
   CloudLightning,
   IndianRupee,
   Layers,
@@ -59,6 +60,15 @@ const OFFSET_PRESETS: Record<
     paybackYrs: 3.4,
   },
 };
+
+const MARQUEE_ITEMS = [
+  "MNRE ALMM Approved Hardware",
+  "PM Surya Ghar Up to ₹78,000 DBT",
+  "NASA POWER Satellite Irradiance",
+  "Zero Door-to-Door Sales Markups",
+  "₹0-Down 7% SBI Surya Ghar Loans",
+  "Verified GSTIN Local EPC Partners",
+];
 
 const PANEL_TABS = [
   {
@@ -138,6 +148,41 @@ const BATTERY_TABS = [
   },
 ] as const;
 
+const MARKETPLACE_FAQS = [
+  {
+    q: "How does the PM Surya Ghar ₹78,000 subsidy work?",
+    a: "Residential grid-connected rooftop systems receive ₹30,000 for 1 kWp, ₹60,000 for 2 kWp, and a maximum ₹78,000 for 3 kWp and above — credited directly to your bank account (DBT) within 30 days of commissioning.",
+  },
+  {
+    q: "How accurate is a 60-second satellite quote?",
+    a: "We combine your traced rooftop polygon with NASA POWER multi-year irradiance, local temperature derating, horizon shading, and state DISCOM slab tariffs to model yield within ±6–8% of on-site PVsyst simulations.",
+  },
+  {
+    q: "Who actually installs the solar system on my roof?",
+    a: "Your locked design is routed to an MNRE-empanelled, GSTIN-verified local EPC installer in your city who handles the on-site survey, DISCOM net-metering approval, and 1–2 day installation.",
+  },
+  {
+    q: "Can I finance my rooftop system with ₹0 down?",
+    a: "Yes. Under the JanSamarth / SBI Surya Ghar residential solar loan program, eligible homeowners can access collateral-free loans up to ₹2 Lakh at ~7% p.a. where monthly savings often exceed EMI.",
+  },
+  {
+    q: "Do I still get a monthly electricity bill after solar?",
+    a: "You only pay your DISCOM's nominal fixed meter charge plus any net units imported above your solar export. Most 100%-offset homes cut monthly bills by 80–95%.",
+  },
+  {
+    q: "Can I add a backup battery later if I start with solar-only?",
+    a: "Yes. Choose a hybrid-ready inverter during design or retrofit an AC-coupled LiFePO4 battery pack later without modifying your rooftop panel array.",
+  },
+  {
+    q: "What warranties come with the equipment and installation?",
+    a: "All ALMM Tier-1 panels carry a 12-year product warranty and 25–30 year linear performance warranty, backed by 5–10 year inverter coverage and a 5-year workmanship warranty.",
+  },
+  {
+    q: "Why use this marketplace instead of a traditional solar dealer?",
+    a: "Traditional door-to-door quotes bundle 20–30% sales commissions and take weeks. Here you design your own roof, verify transparent ₹/W pricing, and connect directly with vetted installers.",
+  },
+];
+
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 export function MarketplaceSections() {
@@ -145,6 +190,7 @@ export function MarketplaceSections() {
   const [offset, setOffset] = useState<OffsetKey>("100");
   const [panelTab, setPanelTab] = useState<(typeof PANEL_TABS)[number]["id"]>("low-profile");
   const [batteryTab, setBatteryTab] = useState<(typeof BATTERY_TABS)[number]["id"]>("backup");
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
   const activePreset = OFFSET_PRESETS[offset];
   const activePanel = PANEL_TABS.find((t) => t.id === panelTab) || PANEL_TABS[0];
@@ -152,43 +198,41 @@ export function MarketplaceSections() {
 
   return (
     <div className="bg-[#050505] text-white">
-      {/* 1. Overlapping Trust Marquee Strip */}
+      {/* 1. Seamless Infinite Overlapping Trust Marquee Strip */}
       <section
         aria-label="Marketplace trust highlights"
-        className="relative z-20 -mt-6 border-y border-white/10 bg-[#0A0A0D]/95 backdrop-blur-xl py-4"
+        className="relative z-20 -mt-6 overflow-hidden border-y border-white/10 bg-[#0A0A0D]/95 backdrop-blur-xl py-3.5"
       >
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-6 text-xs font-mono uppercase tracking-[0.14em] text-white/75">
-          <span className="inline-flex items-center gap-2">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#FF6600]" />
-            MNRE ALMM Approved Hardware
-          </span>
-          <span className="hidden sm:inline text-white/25">·</span>
-          <span className="inline-flex items-center gap-2">
-            <IndianRupee className="h-3.5 w-3.5 text-emerald-400" />
-            PM Surya Ghar Up to ₹78,000 DBT
-          </span>
-          <span className="hidden sm:inline text-white/25">·</span>
-          <span className="inline-flex items-center gap-2">
-            <Sun className="h-3.5 w-3.5 text-amber-400" />
-            NASA POWER Satellite Irradiance
-          </span>
-          <span className="hidden sm:inline text-white/25">·</span>
-          <span className="inline-flex items-center gap-2">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-            Zero Door-to-Door Markups
-          </span>
+        <div className="sp-animate-marquee flex w-max items-center">
+          {[0, 1, 2].map((dup) => (
+            <div key={dup} className="flex items-center gap-8 pr-8" aria-hidden={dup > 0}>
+              {MARQUEE_ITEMS.map((item) => (
+                <span
+                  key={`${dup}-${item}`}
+                  className="inline-flex items-center gap-3 whitespace-nowrap font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white/80"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF6600]" />
+                  {item}
+                </span>
+              ))}
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* 2. Interactive 3-Step Mini-Configurator */}
+      {/* 2. Interactive 3-Step Mini-Configurator + Numbered Progress Rail */}
       <section
         id="marketplace-steps"
         className="mx-auto max-w-6xl px-6 py-20 md:py-28 border-b border-white/[0.07]"
       >
-        <div className="max-w-2xl mb-12">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FF8B3D] mb-3">
+        <div className="max-w-2xl mb-10">
+          <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FF8B3D] mb-3">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+            </span>
             Direct-to-Installer Marketplace
-          </p>
+          </div>
           <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white leading-[1.1] text-balance">
             From address to install in 3 easy steps.
           </h2>
@@ -197,24 +241,84 @@ export function MarketplaceSections() {
           </p>
         </div>
 
+        {/* 1 ────── 2 ────── 3 Numbered Progress Rail */}
+        <div className="hidden lg:grid grid-cols-3 items-center mb-6 px-6" aria-hidden="true">
+          {[1, 2, 3].map((num, idx) => (
+            <div key={num} className="flex items-center">
+              <span
+                className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border font-mono text-xs font-bold ${
+                  idx === 0
+                    ? "border-[#FF6600] bg-[#FF6600]/15 text-[#FF8B3D]"
+                    : "border-white/20 bg-white/[0.04] text-white/75"
+                }`}
+              >
+                {num}
+              </span>
+              {idx < 2 && (
+                <div className="ml-3 h-px flex-1 bg-gradient-to-r from-[#FF6600]/50 via-white/15 to-white/10" />
+              )}
+            </div>
+          ))}
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Step 1: Interactive Offset Card */}
-          <div className="rounded-2xl border border-[#FF6600]/40 bg-[#0B0B0F] p-6 flex flex-col justify-between shadow-[0_20px_60px_rgba(255,102,0,0.08)]">
+          {/* Step 1: Interactive Offset Card + Live AI Roof Laser Scanner */}
+          <div className="rounded-2xl border border-[#FF6600]/45 bg-[#0B0B0F] p-6 flex flex-col justify-between shadow-[0_20px_60px_rgba(255,102,0,0.08)]">
             <div>
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center justify-between mb-3">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF8B3D]">
                   Step 01
                 </span>
                 <Layers className="h-4 w-4 text-[#FF8B3D]" />
               </div>
               <h3 className="text-xl font-bold text-white">Design your system</h3>
-              <p className="mt-2 text-xs text-white/65 leading-relaxed">
+              <p className="mt-1.5 text-xs text-white/65 leading-relaxed">
                 Choose your electricity bill offset. Our GIS engine places panels on your actual roof geometry.
               </p>
 
+              {/* AI Roof Laser Scan Preview */}
+              <div className="relative mt-4 h-[112px] overflow-hidden rounded-xl border border-white/12 bg-[#070A10]">
+                <div
+                  className="absolute inset-0 opacity-35"
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)",
+                    backgroundSize: "18px 18px",
+                  }}
+                />
+                {/* Simulated solar panel array matching active preset */}
+                <div className="relative z-10 flex h-full items-center justify-center p-3">
+                  <div
+                    className="grid gap-1 rounded-lg border border-[#FF6600]/50 bg-[#0D1628]/90 p-2 shadow-inner"
+                    style={{
+                      gridTemplateColumns: `repeat(${activePreset.panels === 6 ? 3 : activePreset.panels === 9 ? 3 : 4}, minmax(0, 1fr))`,
+                    }}
+                  >
+                    {Array.from({ length: activePreset.panels }).map((_, i) => (
+                      <span
+                        key={i}
+                        className="h-4 w-7 rounded-[2px] border border-sky-400/40 bg-sky-950/90"
+                      />
+                    ))}
+                  </div>
+                </div>
+                {/* Sweeping orange laser scanline */}
+                <div
+                  className="sp-animate-scanline pointer-events-none absolute left-0 right-0 top-0 z-20 h-1 bg-gradient-to-r from-transparent via-[#FF6600] to-transparent shadow-[0_0_16px_rgba(255,102,0,0.9)]"
+                  aria-hidden="true"
+                />
+                <span className="absolute bottom-2 left-2 z-20 inline-flex items-center gap-1.5 rounded-md bg-black/75 px-2 py-0.5 font-mono text-[10px] text-[#FF9A55] border border-white/10">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF6600] animate-pulse" />
+                  Scanning roof…
+                </span>
+                <span className="absolute top-2 right-2 z-20 rounded-md bg-black/75 px-2 py-0.5 font-mono text-[10px] text-emerald-300 border border-emerald-400/25">
+                  {activePreset.kwp} kWp
+                </span>
+              </div>
+
               {/* Clickable 80% / 100% / 120% offset pills */}
               <div
-                className="mt-5 grid grid-cols-3 gap-2"
+                className="mt-4 grid grid-cols-3 gap-2"
                 role="group"
                 aria-label="Solar offset preview selector"
               >
@@ -227,7 +331,7 @@ export function MarketplaceSections() {
                       type="button"
                       onClick={() => setOffset(key)}
                       aria-pressed={active}
-                      className={`rounded-xl border px-2.5 py-2.5 text-center transition-all cursor-pointer ${
+                      className={`rounded-xl border px-2.5 py-2 text-center transition-all cursor-pointer ${
                         active
                           ? "border-[#FF6600] bg-[#FF6600]/15 text-white"
                           : "border-white/10 bg-white/[0.03] text-white/65 hover:border-white/25 hover:text-white"
@@ -265,32 +369,43 @@ export function MarketplaceSections() {
             </button>
           </div>
 
-          {/* Step 2: Live Pricing & Checkout */}
+          {/* Step 2: Live Pricing & Floating Order Summary Card */}
           <div className="rounded-2xl border border-white/10 bg-[#0B0B0F] p-6 flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center justify-between mb-3">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-white/60">
                   Step 02
                 </span>
                 <IndianRupee className="h-4 w-4 text-emerald-400" />
               </div>
               <h3 className="text-xl font-bold text-white">Lock transparent pricing</h3>
-              <p className="mt-2 text-xs text-white/65 leading-relaxed">
+              <p className="mt-1.5 text-xs text-white/65 leading-relaxed">
                 Compare Pay-in-Full vs ₹0-Down 7% JanSamarth / SBI Surya Ghar EMI side-by-side with zero hidden dealer commissions.
               </p>
 
-              <div className="mt-5 rounded-xl border border-white/10 bg-black/50 p-4 space-y-2.5 text-xs font-mono">
+              {/* Floating Order Summary Card */}
+              <div className="sp-animate-float mt-6 rounded-xl border border-white/15 bg-gradient-to-b from-[#131722] to-[#0B0D14] p-4 shadow-[0_18px_45px_rgba(0,0,0,0.45)] space-y-2.5 text-xs font-mono">
+                <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                  <span className="text-[10px] uppercase tracking-wider text-[#FF8B3D]">Live Order Summary</span>
+                  <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                    ₹0 Down Eligible
+                  </span>
+                </div>
                 <div className="flex justify-between">
-                  <span className="text-white/60">Est. Monthly Savings</span>
+                  <span className="text-white/65">Est. Monthly Savings</span>
                   <span className="font-bold text-emerald-400">{inr(activePreset.monthlySavingsInr)}/mo</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-white/60">Simple Payback</span>
+                  <span className="text-white/65">Simple Payback</span>
                   <span className="font-bold text-white">{activePreset.paybackYrs} Years</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-white/60">Gross System Price</span>
-                  <span className="text-white/75 line-through">{inr(activePreset.grossInr)}</span>
+                  <span className="text-white/65">Gross System Price</span>
+                  <span className="text-white/60 line-through">{inr(activePreset.grossInr)}</span>
+                </div>
+                <div className="flex justify-between border-t border-white/10 pt-2">
+                  <span className="text-white/80">After Subsidy Net</span>
+                  <span className="font-bold text-white">{inr(activePreset.netInr)}</span>
                 </div>
               </div>
             </div>
@@ -307,31 +422,37 @@ export function MarketplaceSections() {
           {/* Step 3: Get Matched with Vetted Local EPC */}
           <div className="rounded-2xl border border-white/10 bg-[#0B0B0F] p-6 flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center justify-between mb-3">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-white/60">
                   Step 03
                 </span>
                 <Wrench className="h-4 w-4 text-amber-400" />
               </div>
               <h3 className="text-xl font-bold text-white">Get linked to a vetted EPC</h3>
-              <p className="mt-2 text-xs text-white/65 leading-relaxed">
+              <p className="mt-1.5 text-xs text-white/65 leading-relaxed">
                 We route your locked design to a verified, MNRE-empanelled local installer who handles site survey, DISCOM net-metering, and 1-day install.
               </p>
 
-              <ul className="mt-5 space-y-2.5 text-xs text-white/75">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                  Verified GSTIN & MNRE empanelment
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                  100+ completed residential rooftops
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                  25-yr panel + 5-yr workmanship warranty
-                </li>
-              </ul>
+              <div className="mt-6 rounded-xl border border-white/10 bg-black/50 p-4">
+                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-white/60 mb-3">
+                  <span>What happens next</span>
+                  <span className="text-emerald-400 font-bold">Verified Match</span>
+                </div>
+                <ul className="space-y-2.5 text-xs text-white/80">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                    Verified GSTIN & MNRE empanelment
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                    DISCOM feasibility & net-meter filing
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                    1–2 day install + PM Surya Ghar DBT
+                  </li>
+                </ul>
+              </div>
             </div>
 
             <button
@@ -516,6 +637,46 @@ export function MarketplaceSections() {
           >
             Design My System <ArrowRight className="h-4 w-4" />
           </button>
+        </div>
+      </section>
+
+      {/* 6. Two-Column Homeowner FAQ Accordion */}
+      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
+        <div className="mb-10">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FF8B3D] mb-2">
+            Straight Answers
+          </p>
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+            Marketplace FAQ
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-2">
+          {MARKETPLACE_FAQS.map((item, idx) => {
+            const isOpen = openFaqIdx === idx;
+            return (
+              <div key={item.q} className="border-b border-white/10 py-4">
+                <button
+                  type="button"
+                  onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                  aria-expanded={isOpen}
+                  className="flex w-full items-center justify-between gap-4 text-left text-sm font-semibold text-white hover:text-[#FF8B3D] transition-colors cursor-pointer"
+                >
+                  <span>{item.q}</span>
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 text-white/60 transition-transform duration-200 ${
+                      isOpen ? "rotate-180 text-[#FF6600]" : ""
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <p className="mt-3 text-xs sm:text-sm text-white/70 leading-relaxed pr-6">
+                    {item.a}
+                  </p>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
     </div>

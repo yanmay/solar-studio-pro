@@ -215,12 +215,12 @@ describe("Wave 1+2 UI/UX Audit — DOM Verification", () => {
       </MemoryRouter>,
     );
 
-    // Default 100% offset shows 4.95 kWp
-    expect(screen.getByText(/4\.95 kWp/i)).toBeTruthy();
+    // Default 100% offset shows 4.95 kWp (both in scanner badge and readout)
+    expect(screen.getAllByText(/4\.95 kWp/i).length).toBeGreaterThanOrEqual(1);
 
     // Click 120% offset pill -> updates to 6.6 kWp
     fireEvent.click(screen.getByRole("button", { name: /120%/i }));
-    expect(screen.getByText(/6\.6 kWp/i)).toBeTruthy();
+    expect(screen.getAllByText(/6\.6 kWp/i).length).toBeGreaterThanOrEqual(1);
 
     // Click Monsoon & Cyclone Rated panel tab
     fireEvent.click(screen.getByRole("tab", { name: /Monsoon & Cyclone Rated/i }));
@@ -229,5 +229,10 @@ describe("Wave 1+2 UI/UX Audit — DOM Verification", () => {
     // Click Retrofit Existing Solar battery tab
     fireEvent.click(screen.getByRole("tab", { name: /Retrofit Existing Solar/i }));
     expect(screen.getByText(/Already Have Panels\? Add Storage/i)).toBeTruthy();
+
+    // Toggle a 2-column Marketplace FAQ accordion item
+    const faqBtn = screen.getByRole("button", { name: /How accurate is a 60-second satellite quote/i });
+    fireEvent.click(faqBtn);
+    expect(faqBtn.getAttribute("aria-expanded")).toBe("true");
   });
 });

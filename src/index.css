@@ -1929,3 +1929,46 @@
   .font-mono {
     font-variant-numeric: tabular-nums;
   }
+
+  /* Marketplace Motion Primitives (GPU-composited, reduced-motion safe) */
+  @keyframes sp-marquee {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-33.333%, 0, 0); }
+  }
+
+  @keyframes sp-roof-scanline {
+    0% { transform: translate3d(0, 0, 0); opacity: 0.25; }
+    45% { opacity: 0.85; }
+    100% { transform: translate3d(0, 108px, 0); opacity: 0.2; }
+  }
+
+  @keyframes sp-card-float {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -8px, 0); }
+  }
+
+  .sp-animate-marquee {
+    animation: sp-marquee 30s linear infinite;
+    will-change: transform;
+  }
+  .sp-animate-marquee:hover {
+    animation-play-state: paused;
+  }
+
+  .sp-animate-scanline {
+    animation: sp-roof-scanline 2.5s linear infinite;
+    will-change: transform, opacity;
+  }
+
+  .sp-animate-float {
+    animation: sp-card-float 8s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sp-animate-marquee,
+    .sp-animate-scanline,
+    .sp-animate-float {
+      animation: none !important;
+    }
+  }
