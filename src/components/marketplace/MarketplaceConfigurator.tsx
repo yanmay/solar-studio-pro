@@ -1,0 +1,492 @@
+import React, { useMemo, useState } from "react";
+import {
+  BatteryCharging,
+  CheckCircle2,
+  CreditCard,
+  Lock,
+  ShieldCheck,
+  Sparkles,
+  Sun,
+  Wallet,
+  Zap,
+} from "lucide-react";
+import { calcPMSuryaSubsidy } from "@/lib/pm-surya-subsidy";
+
+export type OffsetPct = 80 | 100 | 120;
+export type BatteryKwh = 0 | 5 | 10;
+export type PaymentShape = "loan" | "cash";
+
+export interface MarketplaceConfiguratorProps {
+  /** Base recommended system size in kWp (at 100% offset) */
+  baseKw: number;
+  /** Base annual generation in kWh (at 100% offset) */
+  baseAnnualKwh: number;
+  /** Electricity tariff in ₹/kWh */
+  tariffInr: number;
+  /** Location / city label for installer matching */
+  locationLabel?: string;
+  /** Optional scan ID for tracking */
+  scanId?: string;
+}
+
+const BATTERY_OPTIONS: { kwh: BatteryKwh; label: string; sub: string; costInr: number }[] = [
+  { kwh: 0, label: "No Battery", sub: "Grid-tied net metering", costInr: 0 },
+  { kwh: 5, label: "5 kWh LiFePO4", sub: "~6 hrs backup · +₹1.35L", costInr: 135000 },
+  { kwh: 10, label: "10 kWh LiFePO4", sub: "~12 hrs backup · +₹2.55L", costInr: 255000 },
+];
+
+const OFFSET_OPTIONS: { pct: OffsetPct; label: string; tag: string }[] = [
+  { pct: 80, label: "80%", tag: "Budget Fit" },
+  { pct: 100, label: "100%", tag: "Recommended" },
+  { pct: 120, label: "120%", tag: "EV / Growth" },
+];
+
+/** Standard reducing-balance monthly EMI formula */
+function calcMonthlyEmi(principal: number, annualRatePct: number, tenureYears: number): number {
+  if (principal <= 0) return 0;
+  const r = annualRatePct / 12 / 100;
+  const n = tenureYears * 12;
+  const factor = Math.pow(1 + r, n);
+  return Math.round((principal * r * factor) / (factor - 1));
+}
+
+/** Realistic Indian turnkey benchmark ₹/kWp (Tier-1 ALMM + DISCOM net-metering) */
+function estimateSolarGrossInr(kw: number): number {
+  if (kw <= 0) return 0;
+  const ratePerKw = kw <= 3 ? 62000 : kw <= 6 ? 56000 : 52000;
+  return Math.round(kw * ratePerKw);
+}
+
+export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = ({
+  baseKw,
+  baseAnnualKwh,
+  tariffInr,
+  locationLabel = "Your City",
+  scanId,
+}) => {
+  const safeBaseKw = Math.max(1, Number.isFinite(baseKw) && baseKw > 0 ? baseKw : 5);
+  const safeBaseKwh =
+    Number.isFinite(baseAnnualKwh) && baseAnnualKwh > 0 ? baseAnnualKwh : safeBaseKw * 1450;
+  const safeTariff = Number.isFinite(tariffInr) && tariffInr > 0 ? tariffInr : 8.5;
+
+  const [offsetPct, setOffsetPct] = useState<OffsetPct>(100);
+  const [batteryKwh, setBatteryKwh] = useState<BatteryKwh>(0);
+  const [paymentShape, setPaymentShape] = useState<PaymentShape>("loan");
+
+  // Lock-price & installer match drawer state
+  const [orderOpen, setOrderOpen] = useState(false);
+  const [fullName, setFullName] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [callbackWindow, setCallbackWindow] = useState("Morning (10 AM – 1 PM)");
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [lockedOrderId, setLockedOrderId] = useState<string | null>(null);
+
+  const calc = useMemo(() => {
+    const scale = offsetPct / 100;
+    const configuredKw = Math.max(1, Math.round(safeBaseKw * scale * 10) / 10);
+    const panelCount = Math.max(2, Math.round((configuredKw * 1000) / 550));
+    const annualKwh = Math.round(safeBaseKwh * scale);
+    const monthlySavingsInr = Math.round((annualKwh * safeTariff) / 12);
+
+    const solarGrossInr = estimateSolarGrossInr(configuredKw);
+    const batteryCostInr =
+      BATTERY_OPTIONS.find((b) => b.kwh === batteryKwh)?.costInr ?? 0;
+    const subsidyInr = calcPMSuryaSubsidy(configuredKw);
+    const grossTotalInr = solarGrossInr + batteryCostInr;
+    const netTotalInr = Math.max(0, grossTotalInr - subsidyInr);
+
+    // 7% JanSamarth / SBI Solar Loan over 10 years on post-subsidy principal
+    const monthlyEmiInr = calcMonthlyEmi(netTotalInr, 7.0, 10);
+    const netMonthlyCashflowInr = monthlySavingsInr - monthlyEmiInr;
+    const paybackYears =
+      monthlySavingsInr > 0
+        ? Math.round((netTotalInr / (monthlySavingsInr * 12)) * 10) / 10
+        : 0;
+
+    return {
+      configuredKw,
+      panelCount,
+      annualKwh,
+      monthlySavingsInr,
+      solarGrossInr,
+      batteryCostInr,
+      subsidyInr,
+      grossTotalInr,
+      netTotalInr,
+      monthlyEmiInr,
+      netMonthlyCashflowInr,
+      paybackYears,
+    };
+  }, [offsetPct, batteryKwh, safeBaseKw, safeBaseKwh, safeTariff]);
+
+  const handleLockPrice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+
+    if (fullName.trim().length < 2) {
+      setFormError("Please enter your full name.");
+      return;
+    }
+    if (!/^[6-9]\d{9}$/.test(mobile.trim())) {
+      setFormError("Enter a valid 10-digit Indian mobile number.");
+      return;
+    }
+
+    setSubmitting(true);
+    const orderRef = `SPL-${Math.floor(100000 + Math.random() * 900000)}`;
+    try {
+      await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: fullName.trim(),
+          phone: mobile.trim(),
+          city: locationLabel,
+          scanId: scanId || orderRef,
+          systemKw: calc.configuredKw,
+          batteryKwh,
+          paymentShape,
+          offsetPct,
+          netPriceInr: calc.netTotalInr,
+          callbackWindow,
+        }),
+      }).catch(() => null);
+      setLockedOrderId(orderRef);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <section
+      aria-label="Interactive Solar Marketplace Configurator"
+      className="rounded-3xl border border-white/10 bg-[#0B0B0F] p-5 sm:p-7 shadow-2xl sp-fade-up"
+    >
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-white/10">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6600]/35 bg-[#FF6600]/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#FF8B3D] mb-2">
+            <Sparkles className="w-3 h-3" /> Direct Marketplace Configurator
+          </span>
+          <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+            Customize your system &amp; lock direct pricing
+          </h2>
+        </div>
+        <div className="flex items-center gap-2 text-xs text-white/65 font-mono">
+          <ShieldCheck className="w-4 h-4 text-[#2BD4A0] shrink-0" />
+          <span>ALMM Tier-1 · Zero Salesman Markup</span>
+        </div>
+      </div>
+
+      {/* Main 2-Column Configurator Grid */}
+      <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left Controls (7 cols) */}
+        <div className="lg:col-span-7 flex flex-col gap-6">
+          {/* 1. Energy Offset */}
+          <div>
+            <div className="flex items-center justify-between mb-2.5">
+              <span className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-white/70">
+                <Sun className="w-3.5 h-3.5 text-[#FF6600]" /> 1. Bill Offset Target
+              </span>
+              <span className="text-xs font-mono text-[#2BD4A0] tabular-nums">
+                {calc.configuredKw.toFixed(1)} kWp · {calc.panelCount} × 550W Panels
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-2.5">
+              {OFFSET_OPTIONS.map((opt) => {
+                const active = offsetPct === opt.pct;
+                return (
+                  <button
+                    key={opt.pct}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setOffsetPct(opt.pct)}
+                    className={`rounded-2xl border px-3 py-3 text-left transition-all cursor-pointer ${
+                      active
+                        ? "border-[#FF6600] bg-[#FF6600]/15 text-white shadow-[0_0_20px_rgba(255,102,0,0.18)]"
+                        : "border-white/10 bg-white/[0.02] text-white/70 hover:border-white/25 hover:text-white"
+                    }`}
+                  >
+                    <div className="text-base sm:text-lg font-extrabold tabular-nums">
+                      {opt.label}
+                    </div>
+                    <div className="text-[11px] text-white/55 mt-0.5">{opt.tag}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 2. Battery Backup */}
+          <div>
+            <div className="flex items-center justify-between mb-2.5">
+              <span className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-white/70">
+                <BatteryCharging className="w-3.5 h-3.5 text-[#FF6600]" /> 2. LiFePO4 Battery Backup
+              </span>
+              <span className="text-xs font-mono text-white/55 tabular-nums">
+                {batteryKwh === 0 ? "Grid-tied only" : `${batteryKwh} kWh hybrid`}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {BATTERY_OPTIONS.map((opt) => {
+                const active = batteryKwh === opt.kwh;
+                return (
+                  <button
+                    key={opt.kwh}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setBatteryKwh(opt.kwh)}
+                    className={`rounded-2xl border px-3.5 py-3 text-left transition-all cursor-pointer ${
+                      active
+                        ? "border-[#FF6600] bg-[#FF6600]/15 text-white shadow-[0_0_20px_rgba(255,102,0,0.18)]"
+                        : "border-white/10 bg-white/[0.02] text-white/70 hover:border-white/25 hover:text-white"
+                    }`}
+                  >
+                    <div className="text-sm font-bold">{opt.label}</div>
+                    <div className="text-[11px] text-white/55 mt-0.5">{opt.sub}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 3. Payment Shape */}
+          <div>
+            <div className="flex items-center justify-between mb-2.5">
+              <span className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-white/70">
+                <Wallet className="w-3.5 h-3.5 text-[#FF6600]" /> 3. Payment Shape
+              </span>
+              <span className="text-xs font-mono text-white/55">
+                PM Surya Ghar DBT auto-applied
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                aria-pressed={paymentShape === "loan"}
+                onClick={() => setPaymentShape("loan")}
+                className={`rounded-2xl border px-4 py-3.5 text-left transition-all cursor-pointer flex items-start gap-3 ${
+                  paymentShape === "loan"
+                    ? "border-[#FF6600] bg-[#FF6600]/15 text-white shadow-[0_0_20px_rgba(255,102,0,0.18)]"
+                    : "border-white/10 bg-white/[0.02] text-white/70 hover:border-white/25 hover:text-white"
+                }`}
+              >
+                <CreditCard className="w-4 h-4 text-[#FF8B3D] mt-0.5 shrink-0" />
+                <div>
+                  <div className="text-sm font-bold">₹0 Down · 7% Loan</div>
+                  <div className="text-[11px] text-white/60 mt-0.5">
+                    10-yr JanSamarth / SBI Solar Loan
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={paymentShape === "cash"}
+                onClick={() => setPaymentShape("cash")}
+                className={`rounded-2xl border px-4 py-3.5 text-left transition-all cursor-pointer flex items-start gap-3 ${
+                  paymentShape === "cash"
+                    ? "border-[#FF6600] bg-[#FF6600]/15 text-white shadow-[0_0_20px_rgba(255,102,0,0.18)]"
+                    : "border-white/10 bg-white/[0.02] text-white/70 hover:border-white/25 hover:text-white"
+                }`}
+              >
+                <Zap className="w-4 h-4 text-[#2BD4A0] mt-0.5 shrink-0" />
+                <div>
+                  <div className="text-sm font-bold">Pay in Full</div>
+                  <div className="text-[11px] text-white/60 mt-0.5">
+                    Fastest payback (~{calc.paybackYears} yrs) · Zero interest
+                  </div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Live Order Summary Card (5 cols) */}
+        <div className="lg:col-span-5 rounded-2xl border border-white/15 bg-[#121218] p-5 flex flex-col justify-between gap-5">
+          <div>
+            <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-white/55 mb-1">
+              <span>
+                {paymentShape === "loan" ? "Estimated Monthly EMI" : "Net Turnkey Price"}
+              </span>
+              <span className="text-[#2BD4A0]">Price Locked 14 Days</span>
+            </div>
+
+            {paymentShape === "loan" ? (
+              <div className="mt-1">
+                <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white tabular-nums">
+                  ₹{calc.monthlyEmiInr.toLocaleString("en-IN")}
+                  <span className="text-sm font-normal text-white/55">/mo</span>
+                </div>
+                <p className="mt-1.5 text-xs text-white/70">
+                  vs{" "}
+                  <strong className="text-[#2BD4A0] tabular-nums">
+                    ₹{calc.monthlySavingsInr.toLocaleString("en-IN")}/mo
+                  </strong>{" "}
+                  bill savings{" "}
+                  {calc.netMonthlyCashflowInr >= 0 ? (
+                    <span className="text-[#2BD4A0] font-semibold">
+                      (+₹{calc.netMonthlyCashflowInr.toLocaleString("en-IN")}/mo net surplus)
+                    </span>
+                  ) : (
+                    <span className="text-white/60">
+                      (₹{Math.abs(calc.netMonthlyCashflowInr).toLocaleString("en-IN")}/mo net outlay)
+                    </span>
+                  )}
+                </p>
+              </div>
+            ) : (
+              <div className="mt-1">
+                <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white tabular-nums">
+                  ₹{calc.netTotalInr.toLocaleString("en-IN")}
+                </div>
+                <p className="mt-1.5 text-xs text-white/70">
+                  After ₹{calc.subsidyInr.toLocaleString("en-IN")} PM Surya Ghar DBT · Payback in{" "}
+                  <strong className="text-[#2BD4A0] tabular-nums">
+                    ~{calc.paybackYears} yrs
+                  </strong>
+                </p>
+              </div>
+            )}
+
+            {/* Line-item breakdown */}
+            <div className="mt-4 space-y-2 border-t border-white/10 pt-4 text-xs">
+              <div className="flex justify-between text-white/75">
+                <span>
+                  {calc.configuredKw.toFixed(1)} kWp Solar ({calc.panelCount} panels)
+                </span>
+                <span className="font-mono tabular-nums">
+                  ₹{calc.solarGrossInr.toLocaleString("en-IN")}
+                </span>
+              </div>
+              {calc.batteryCostInr > 0 && (
+                <div className="flex justify-between text-white/75">
+                  <span>{batteryKwh} kWh LiFePO4 Backup</span>
+                  <span className="font-mono tabular-nums">
+                    ₹{calc.batteryCostInr.toLocaleString("en-IN")}
+                  </span>
+                </div>
+              )}
+              <div className="flex justify-between text-[#2BD4A0]">
+                <span>PM Surya Ghar DBT Subsidy</span>
+                <span className="font-mono tabular-nums">
+                  -₹{calc.subsidyInr.toLocaleString("en-IN")}
+                </span>
+              </div>
+              <div className="flex justify-between border-t border-white/10 pt-2 font-bold text-white">
+                <span>Net Turnkey Total</span>
+                <span className="font-mono tabular-nums">
+                  ₹{calc.netTotalInr.toLocaleString("en-IN")}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Primary CTA or Inline Lock-Price Form */}
+          {lockedOrderId ? (
+            <div
+              role="status"
+              className="rounded-2xl border border-[#2BD4A0]/40 bg-[#2BD4A0]/10 p-4 text-left space-y-2"
+            >
+              <div className="flex items-center gap-2 text-sm font-bold text-[#2BD4A0]">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>Price Locked · Ref {lockedOrderId}</span>
+              </div>
+              <p className="text-xs text-white/80 leading-relaxed">
+                Your <strong>{calc.configuredKw.toFixed(1)} kWp</strong>{" "}
+                {batteryKwh > 0 ? `+ ${batteryKwh} kWh battery ` : ""}configuration (₹
+                {calc.netTotalInr.toLocaleString("en-IN")} net) is reserved for 14 days. An
+                MNRE-empanelled EPC serving <strong>{locationLabel}</strong> will reach out during{" "}
+                <strong>{callbackWindow}</strong>.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setLockedOrderId(null);
+                  setOrderOpen(false);
+                }}
+                className="text-[11px] font-mono underline text-white/70 hover:text-white cursor-pointer"
+              >
+                Adjust configuration
+              </button>
+            </div>
+          ) : orderOpen ? (
+            <form onSubmit={handleLockPrice} noValidate className="space-y-3 border-t border-white/10 pt-4">
+              <div className="text-xs font-semibold text-white">
+                Lock ₹{calc.netTotalInr.toLocaleString("en-IN")} &amp; match MNRE installer
+              </div>
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Your full name"
+                aria-label="Full name"
+                className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2.5 text-xs text-white placeholder:text-white/45 focus:border-[#FF6600] focus:outline-none"
+              />
+              <input
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                value={mobile}
+                onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))}
+                placeholder="10-digit Indian mobile number"
+                aria-label="10-digit Indian mobile number"
+                className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2.5 text-xs text-white placeholder:text-white/45 focus:border-[#FF6600] focus:outline-none"
+              />
+              <select
+                value={callbackWindow}
+                onChange={(e) => setCallbackWindow(e.target.value)}
+                aria-label="Preferred callback window"
+                className="w-full rounded-xl border border-white/15 bg-[#0B0B0F] px-3.5 py-2.5 text-xs text-white focus:border-[#FF6600] focus:outline-none"
+              >
+                <option value="Morning (10 AM – 1 PM)">Morning (10 AM – 1 PM)</option>
+                <option value="Afternoon (2 PM – 5 PM)">Afternoon (2 PM – 5 PM)</option>
+                <option value="Evening (5 PM – 8 PM)">Evening (5 PM – 8 PM)</option>
+              </select>
+
+              {formError && (
+                <p role="alert" className="text-xs font-medium text-[#FF6B6B]">
+                  {formError}
+                </p>
+              )}
+
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="flex-1 rounded-full bg-[#FF6600] px-4 py-2.5 text-xs font-bold text-black hover:bg-[#FF7A1F] transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  {submitting ? "Locking price..." : "Confirm & Lock Price"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOrderOpen(false)}
+                  className="rounded-full border border-white/15 px-3.5 py-2.5 text-xs text-white/70 hover:text-white cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => setOrderOpen(true)}
+                className="w-full flex items-center justify-center gap-2 rounded-full bg-[#FF6600] px-5 py-3.5 text-sm font-extrabold text-black hover:bg-[#FF7A1F] transition-all shadow-[0_0_24px_rgba(255,102,0,0.3)] cursor-pointer"
+              >
+                <Lock className="w-4 h-4" />
+                Lock Price &amp; Match Vetted Local Installer
+              </button>
+              <p className="text-center text-[11px] text-white/50">
+                ₹0 upfront · Your details are shared only with your matched MNRE EPC
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default MarketplaceConfigurator;

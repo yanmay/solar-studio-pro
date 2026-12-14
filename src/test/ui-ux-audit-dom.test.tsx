@@ -19,6 +19,7 @@ import EducationPage from "@/pages/EducationPage";
 import ContactPage from "@/pages/ContactPage";
 import TermsPage from "@/pages/TermsPage";
 import { MarketplaceSections } from "@/components/marketplace/MarketplaceSections";
+import { MarketplaceConfigurator } from "@/components/marketplace/MarketplaceConfigurator";
 import SignInPage from "@/pages/auth/SignInPage";
 import SignUpPage from "@/pages/auth/SignUpPage";
 
@@ -293,5 +294,50 @@ describe("Wave 1+2 UI/UX Audit — DOM Verification", () => {
     const c5 = render(<MemoryRouter><TermsPage /></MemoryRouter>);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("User Agreement");
     c5.unmount();
+  });
+
+  it("Sprint 4 MarketplaceConfigurator toggles offset, battery, payment shape & locks price", async () => {
+    const origFetch = global.fetch;
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true }) }) as any;
+
+    const { unmount } = render(
+      <MarketplaceConfigurator
+        baseKw={5}
+        baseAnnualKwh={7500}
+        tariffInr={8.5}
+        locationLabel="Pune, Maharashtra"
+        scanId="scan-test-4"
+      />
+    );
+
+    // Default 100% offset -> 5.0 kWp
+    expect(screen.getByText(/5\.0 kWp ·/i)).toBeTruthy();
+
+    // Switch Offset to 120% -> 6.0 kWp
+    fireEvent.click(screen.getByRole("button", { name: /120%/i }));
+    expect(screen.getByText(/6\.0 kWp ·/i)).toBeTruthy();
+
+    // Add 5 kWh LiFePO4 Battery
+    fireEvent.click(screen.getByRole("button", { name: /5 kWh LiFePO4/i }));
+    expect(screen.getByText(/5 kWh LiFePO4 Backup/i)).toBeTruthy();
+
+    // Switch Payment Shape to Pay in Full
+    fireEvent.click(screen.getByRole("button", { name: /Pay in Full/i }));
+    expect(screen.getByText(/Net Turnkey Price/i)).toBeTruthy();
+
+    // Open Lock Price form & verify validation
+    fireEvent.click(screen.getByRole("button", { name: /Lock Price & Match Vetted Local Installer/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Confirm & Lock Price/i }));
+    expect(screen.getByRole("alert").textContent).toContain("full name");
+
+    // Fill valid Name & 10-digit mobile -> Lock price succeeds
+    fireEvent.change(screen.getByLabelText(/Full name/i), { target: { value: "Tanmay Mehta" } });
+    fireEvent.change(screen.getByLabelText(/10-digit Indian mobile number/i), { target: { value: "9876543210" } });
+    fireEvent.click(screen.getByRole("button", { name: /Confirm & Lock Price/i }));
+
+    expect(await screen.findByText(/Price Locked · Ref SPL-/i)).toBeTruthy();
+
+    unmount();
+    global.fetch = origFetch;
   });
 });

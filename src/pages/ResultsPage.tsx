@@ -95,6 +95,7 @@ import InstallerMarketplace from "@/components/InstallerMarketplace";
 import TimeOfUseCard from "@/components/TimeOfUseCard";
 import RooftopARViewer from "@/components/RooftopARViewer";
 import SolarSimulator from "@/components/SolarSimulator";
+import MarketplaceConfigurator from "@/components/marketplace/MarketplaceConfigurator";
 import { recommendBattery, type BackupMode } from "@/lib/battery-calc";
 
 // ─── Color tokens from code.html ─────────────────────────────
@@ -1447,6 +1448,15 @@ const ResultsPage = () => {
               ))}
             </div>
           </section>
+
+          {/* ── Live Marketplace Configurator (Offset · Battery · Payment Shape · Lock Price) ── */}
+          <MarketplaceConfigurator
+            baseKw={model.installedKw ?? 5}
+            baseAnnualKwh={model.baseAnnualKwh ?? 7200}
+            tariffInr={tariff ?? 8.5}
+            locationLabel={data.location?.label || "Your City"}
+            scanId={searchParams.get("scan") || undefined}
+          />
 
           {unlocked ? (
             /* ================================================================
