@@ -95,7 +95,7 @@ function MobileMenu({ open, onClose, className, ...props }: MobileMenuProps) {
       </div>
       <div className="mt-auto grid gap-2 border-t border-white/10 pt-5">
         <Button asChild variant="outline" className="w-full border-white/15 bg-transparent text-white hover:bg-white/5 hover:text-white"><Link to="/auth/signin" onClick={onClose}>Sign In</Link></Button>
-        <Button asChild className="w-full bg-[#ff6600] font-bold text-black hover:bg-[#ff7a1a]"><Link to="/map" onClick={onClose}>Launch Analyzer</Link></Button>
+        <Button asChild className="w-full bg-[#ff6600] font-bold text-black hover:bg-[#ff7a1a]"><Link to="/get-started" onClick={onClose}>Design My System</Link></Button>
       </div>
     </div>,
     document.body,
@@ -150,7 +150,7 @@ export function Header() {
 
         <div className="hidden items-center gap-2 md:flex">
           <Button asChild variant="outline" className="h-10 border-white/15 bg-transparent text-sm text-white/75 hover:bg-white/5 hover:text-white"><Link to="/auth/signin">Sign In</Link></Button>
-          <Button asChild className="h-10 bg-[#ff6600] text-sm font-bold text-black hover:bg-[#ff7a1a]"><Link to="/map">Launch Analyzer</Link></Button>
+          <Button asChild className="h-10 rounded-full bg-[#ff6600] px-5 text-sm font-bold text-black hover:bg-[#ff7a1a]"><Link to="/get-started">Design My System</Link></Button>
         </div>
         <button type="button" onClick={() => setOpen((value) => !value)} className="grid size-10 place-items-center rounded-xl border border-white/10 bg-black/40 text-white md:hidden" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close navigation" : "Open navigation"}>
           {open ? <X className="size-5" /> : <Menu className="size-5" />}

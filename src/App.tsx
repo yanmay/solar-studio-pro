@@ -70,6 +70,7 @@ function RouteMotion({ children }: { children: ReactNode }) {
 }
 
 // Code-split the heavy routes
+const GetStartedPage = lazy(() => import("./pages/GetStartedPage"));
 const MapPage = lazy(() => import("./pages/MapPage"));
 const ResultsPage = lazy(() => import("./pages/ResultsPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
@@ -126,6 +127,7 @@ const App = () => (
             <Suspense fallback={<RouteFallback />}>
               <Routes>
                 <Route path="/" element={<LandingPage />} />
+                <Route path="/get-started" element={<GetStartedPage />} />
                 <Route path="/map" element={<MapPage />} />
                 <Route path="/results" element={<ResultsPage />} />
                 <Route path="/privacy" element={<PrivacyPage />} />

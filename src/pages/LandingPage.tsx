@@ -29,6 +29,7 @@ import {
 import { CTASection } from "@/components/ui/cta-with-glow";
 import { ParallaxComponent } from "@/components/ui/parallax-scrolling";
 import { Header } from "@/components/ui/header-3";
+import { MarketplaceSections } from "@/components/marketplace/MarketplaceSections";
 
 
 const LandingPage = () => {
@@ -258,6 +259,23 @@ const LandingPage = () => {
             </div>
           </div>
 
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-7 animate-fade-in-up" style={{ animationDelay: "225ms" }}>
+            <button
+              type="button"
+              onClick={() => navigate("/my-scans")}
+              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-black/55 px-5 h-10 text-xs font-semibold text-white/85 backdrop-blur-md hover:border-white/35 hover:text-white active:scale-[0.98] transition-all cursor-pointer"
+            >
+              View Saved Quote
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/get-started")}
+              className="inline-flex items-center gap-2 rounded-xl border border-[#FF6600]/45 bg-[#FF6600]/15 px-5 h-10 text-xs font-bold text-[#FF9A55] backdrop-blur-md hover:bg-[#FF6600]/25 hover:text-white active:scale-[0.98] transition-all cursor-pointer"
+            >
+              Design My Solar System <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
           <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs text-neutral-300/90 animate-fade-in-up" style={{ animationDelay: "250ms" }}>
             <span className="flex items-center gap-2">
               <Check className="w-3 h-3 text-[#FF6600] shrink-0" />
@@ -282,6 +300,8 @@ const LandingPage = () => {
           <ChevronDown className="w-4 h-4 text-white" />
         </div>
       </section>
+
+      <MarketplaceSections />
 
       <ParallaxComponent />
 

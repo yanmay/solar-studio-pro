@@ -8,6 +8,8 @@ import { Header } from "@/components/ui/header-3";
 import { GisGuide } from "@/components/ui/gis-guide";
 import { AppShell } from "@/components/shell/AppShell";
 import LandingPage from "@/pages/LandingPage";
+import GetStartedPage from "@/pages/GetStartedPage";
+import { MarketplaceSections } from "@/components/marketplace/MarketplaceSections";
 import SignInPage from "@/pages/auth/SignInPage";
 import SignUpPage from "@/pages/auth/SignUpPage";
 
@@ -190,5 +192,42 @@ describe("Wave 1+2 UI/UX Audit — DOM Verification", () => {
     expect(searchBtn.className).toContain("text-white/65");
     expect(searchBtn.className).not.toContain("text-white/40");
     expect(container.querySelector("kbd")?.className).toContain("text-white/65");
+  });
+
+  it("GetStartedPage DOM renders all 4 entry paths and proper H1", () => {
+    render(
+      <MemoryRouter>
+        <GetStartedPage />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("How do you want to start?");
+    expect(screen.getByText(/Design on Satellite Map/i)).toBeTruthy();
+    expect(screen.getByText(/Estimate from a Roof Photo/i)).toBeTruthy();
+    expect(screen.getByText(/Add Battery to Existing Solar/i)).toBeTruthy();
+    expect(screen.getByText(/View My Saved Quote/i)).toBeTruthy();
+  });
+
+  it("MarketplaceSections DOM toggles 80%/100%/120% offset presets and hardware tabs interactively", () => {
+    render(
+      <MemoryRouter>
+        <MarketplaceSections />
+      </MemoryRouter>,
+    );
+
+    // Default 100% offset shows 4.95 kWp
+    expect(screen.getByText(/4\.95 kWp/i)).toBeTruthy();
+
+    // Click 120% offset pill -> updates to 6.6 kWp
+    fireEvent.click(screen.getByRole("button", { name: /120%/i }));
+    expect(screen.getByText(/6\.6 kWp/i)).toBeTruthy();
+
+    // Click Monsoon & Cyclone Rated panel tab
+    fireEvent.click(screen.getByRole("tab", { name: /Monsoon & Cyclone Rated/i }));
+    expect(screen.getByText(/Engineered for Indian Roofs & Heat/i)).toBeTruthy();
+
+    // Click Retrofit Existing Solar battery tab
+    fireEvent.click(screen.getByRole("tab", { name: /Retrofit Existing Solar/i }));
+    expect(screen.getByText(/Already Have Panels\? Add Storage/i)).toBeTruthy();
   });
 });

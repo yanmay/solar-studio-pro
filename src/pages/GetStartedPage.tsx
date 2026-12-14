@@ -1,0 +1,183 @@
+import { useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, ArrowRight, BatteryCharging, Camera, FolderClock, MapPin, ShieldCheck, Sparkles } from "lucide-react";
+
+const ENTRY_PATHS = [
+  {
+    id: "satellite-map",
+    badge: "MOST POPULAR · 60 SEC",
+    title: "Design on Satellite Map",
+    description:
+      "Search your address, trace your roof on high-res satellite imagery, and get live kWp sizing, PM Surya Ghar subsidy, and 25-year savings.",
+    cta: "Launch Satellite Designer",
+    to: "/map",
+    icon: MapPin,
+    accent: "primary" as const,
+  },
+  {
+    id: "photo-estimate",
+    badge: "NO MAP TRACING",
+    title: "Estimate from a Roof Photo",
+    description:
+      "Upload a photo of your terrace or rooftop to estimate usable area and jump straight into live pricing and panel layout.",
+    cta: "Start Photo Estimate",
+    to: "/map?mode=photo",
+    icon: Camera,
+    accent: "neutral" as const,
+  },
+  {
+    id: "battery-upgrade",
+    badge: "HYBRID & BACKUP",
+    title: "Add Battery to Existing Solar",
+    description:
+      "Already have rooftop panels? Size an LFP home backup battery for grid outages and Time-of-Day tariff savings.",
+    cta: "Configure Backup Storage",
+    to: "/map?focus=battery",
+    icon: BatteryCharging,
+    accent: "neutral" as const,
+  },
+  {
+    id: "saved-quote",
+    badge: "RETURNING HOMEOWNER",
+    title: "View My Saved Quote",
+    description:
+      "Reopen your saved rooftop scan, compare cash vs 7% SBI Surya Ghar EMI, or download your 8-page feasibility PDF.",
+    cta: "Open Saved Scans",
+    to: "/my-scans",
+    icon: FolderClock,
+    accent: "neutral" as const,
+  },
+];
+
+export default function GetStartedPage() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    document.title = "How Do You Want to Start? | SolarScan AI";
+  }, []);
+
+  return (
+    <div className="min-h-[100dvh] bg-[#050505] text-white antialiased flex flex-col justify-between px-5 py-8 md:px-10 md:py-12 selection:bg-[#FF6600]/30">
+      {/* Top minimal bar */}
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-white/70 hover:text-white transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Home
+        </Link>
+
+        <Link to="/" className="flex items-center gap-2" aria-label="SolarScan AI home">
+          <img src="/logo.png" alt="" className="h-7 w-7 object-contain" />
+          <span className="text-sm font-bold tracking-tight text-white">
+            SolarScan <span className="font-semibold text-[#FF6600]">AI</span>
+          </span>
+        </Link>
+
+        <Link
+          to="/auth/signin"
+          className="text-xs font-semibold text-white/70 hover:text-[#FF6600] transition-colors"
+        >
+          Sign In
+        </Link>
+      </header>
+
+      {/* Main 4-path fork */}
+      <main className="mx-auto my-10 w-full max-w-5xl">
+        <div className="text-center max-w-2xl mx-auto mb-10 md:mb-12">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6600]/30 bg-[#FF6600]/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FF8B3D] mb-4">
+            <Sparkles className="h-3 w-3" />
+            Free for homeowners · Zero sales visits
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.1] text-balance">
+            How do you want to start?
+          </h1>
+          <p className="mt-3 text-sm sm:text-base text-white/65 text-balance">
+            Pick your fastest path to a transparent rooftop solar design, live PM Surya Ghar pricing, and vetted local installation.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          {ENTRY_PATHS.map((item) => {
+            const Icon = item.icon;
+            const isPrimary = item.accent === "primary";
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => navigate(item.to)}
+                className={`group relative flex flex-col justify-between text-left rounded-2xl p-6 transition-all duration-200 cursor-pointer active:scale-[0.99] ${
+                  isPrimary
+                    ? "border border-[#FF6600]/60 bg-gradient-to-br from-[#FF6600]/14 via-[#0D0D10] to-[#0A0A0D] shadow-[0_16px_50px_rgba(255,102,0,0.14)] hover:border-[#FF6600]"
+                    : "border border-white/10 bg-[#0B0B0E] hover:border-white/25 hover:bg-[#101014]"
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <span
+                      className={`grid h-11 w-11 place-items-center rounded-xl border ${
+                        isPrimary
+                          ? "border-[#FF6600]/40 bg-[#FF6600]/15 text-[#FF8B3D]"
+                          : "border-white/12 bg-white/[0.04] text-white/80 group-hover:text-[#FF8B3D] group-hover:border-[#FF6600]/30"
+                      } transition-colors`}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider uppercase ${
+                        isPrimary
+                          ? "bg-[#FF6600]/20 text-[#FF9A55]"
+                          : "bg-white/[0.06] text-white/65"
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  </div>
+
+                  <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+                    {item.title}
+                  </h2>
+                  <p className="mt-2 text-xs sm:text-sm text-white/65 leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+
+                <div className="mt-6 flex items-center justify-between pt-4 border-t border-white/[0.08]">
+                  <span
+                    className={`text-xs font-bold ${
+                      isPrimary ? "text-[#FF8B3D]" : "text-white/85 group-hover:text-[#FF8B3D]"
+                    } transition-colors`}
+                  >
+                    {item.cta}
+                  </span>
+                  <span
+                    className={`grid h-8 w-8 place-items-center rounded-full transition-transform duration-200 group-hover:translate-x-0.5 ${
+                      isPrimary
+                        ? "bg-[#FF6600] text-black"
+                        : "bg-white/[0.08] text-white group-hover:bg-[#FF6600] group-hover:text-black"
+                    }`}
+                  >
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </main>
+
+      {/* Bottom trust footer */}
+      <footer className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-white/55">
+        <span className="inline-flex items-center gap-1.5">
+          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+          MNRE ALMM-approved hardware
+        </span>
+        <span>·</span>
+        <span>PM Surya Ghar subsidy up to ₹78,000</span>
+        <span>·</span>
+        <span>No spam calls or door-to-door sales pitches</span>
+      </footer>
+    </div>
+  );
+}
