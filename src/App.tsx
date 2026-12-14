@@ -75,6 +75,11 @@ const SolarPanelsPage = lazy(() => import("./pages/products/SolarPanelsPage"));
 const BatteriesPage = lazy(() => import("./pages/products/BatteriesPage"));
 const InstallationPage = lazy(() => import("./pages/InstallationPage"));
 const FinancingPage = lazy(() => import("./pages/FinancingPage"));
+const CarePlusPage = lazy(() => import("./pages/CarePlusPage"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const EducationPage = lazy(() => import("./pages/EducationPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const TermsPage = lazy(() => import("./pages/TermsPage"));
 const MapPage = lazy(() => import("./pages/MapPage"));
 const ResultsPage = lazy(() => import("./pages/ResultsPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
@@ -136,6 +141,11 @@ const App = () => (
                 <Route path="/products/batteries" element={<BatteriesPage />} />
                 <Route path="/installation" element={<InstallationPage />} />
                 <Route path="/financing" element={<FinancingPage />} />
+                <Route path="/care-plus" element={<CarePlusPage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/education" element={<EducationPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/terms" element={<TermsPage />} />
                 <Route path="/map" element={<MapPage />} />
                 <Route path="/results" element={<ResultsPage />} />
                 <Route path="/privacy" element={<PrivacyPage />} />

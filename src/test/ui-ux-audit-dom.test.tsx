@@ -13,6 +13,11 @@ import SolarPanelsPage from "@/pages/products/SolarPanelsPage";
 import BatteriesPage from "@/pages/products/BatteriesPage";
 import InstallationPage from "@/pages/InstallationPage";
 import FinancingPage from "@/pages/FinancingPage";
+import CarePlusPage from "@/pages/CarePlusPage";
+import AboutPage from "@/pages/AboutPage";
+import EducationPage from "@/pages/EducationPage";
+import ContactPage from "@/pages/ContactPage";
+import TermsPage from "@/pages/TermsPage";
 import { MarketplaceSections } from "@/components/marketplace/MarketplaceSections";
 import SignInPage from "@/pages/auth/SignInPage";
 import SignUpPage from "@/pages/auth/SignUpPage";
@@ -262,5 +267,31 @@ describe("Wave 1+2 UI/UX Audit — DOM Verification", () => {
     fireEvent.change(slider, { target: { value: "2" } });
     expect(screen.getByText(/PM Surya Ghar DBT: −₹60,000/i)).toBeTruthy();
     p4.unmount();
+  });
+
+  it("Sprint 3 retention, education, concierge, and legal pages render & interact cleanly", () => {
+    const c1 = render(<MemoryRouter><CarePlusPage /></MemoryRouter>);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("for life");
+    expect(screen.getByText(/Built for orphaned solar customers/i)).toBeTruthy();
+    c1.unmount();
+
+    const c2 = render(<MemoryRouter><AboutPage /></MemoryRouter>);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("60 seconds");
+    c2.unmount();
+
+    const c3 = render(<MemoryRouter><EducationPage /></MemoryRouter>);
+    const search = screen.getByLabelText(/Search solar topics/i);
+    fireEvent.change(search, { target: { value: "Maharashtra" } });
+    expect(screen.getByText(/Rooftop Solar Costs & Tariffs/i)).toBeTruthy();
+    c3.unmount();
+
+    const c4 = render(<MemoryRouter><ContactPage /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: /Submit Request/i }));
+    expect(screen.getByRole("alert").textContent).toContain("full name");
+    c4.unmount();
+
+    const c5 = render(<MemoryRouter><TermsPage /></MemoryRouter>);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("User Agreement");
+    c5.unmount();
   });
 });

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { BarChart3, BatteryCharging, Code2, FileText, Globe2, IndianRupee, Layers3, Leaf, Menu, Plug, ShieldCheck, Sun, Users, Wrench, X } from "lucide-react";
+import { BarChart3, BatteryCharging, BookOpen, Code2, Compass, FileText, HeartHandshake, IndianRupee, Layers3, Leaf, Mail, Menu, ShieldCheck, Sun, Users, Wrench, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,15 +28,18 @@ const productLinks: LinkItem[] = [
 ];
 
 const companyLinks: LinkItem[] = [
-  { title: "Installation", href: "/installation", icon: Wrench, description: "MNRE-vetted local EPCs & 4-step turnkey install." },
-  { title: "Plans & Pricing", href: "/financing", icon: IndianRupee, description: "PM Surya Ghar subsidy & 7% ₹0-down solar loans." },
+  { title: "About Us", href: "/about", icon: Compass, description: "Why our neutral marketplace beats dealer markups." },
+  { title: "Education Hub", href: "/education", icon: BookOpen, description: "PM Surya Ghar, net-metering & buyer checklists." },
   { title: "Market Insights", href: "/market-insights", icon: BarChart3, description: "Compare capacity, cost and payback benchmarks." },
   { title: "Policy Tracker", href: "/policy-tracker", icon: ShieldCheck, description: "Follow subsidies, tariffs and state regulations." },
 ];
 
 const companyLinks2: LinkItem[] = [
+  { title: "Care+ Rescue", href: "/care-plus", icon: HeartHandshake },
+  { title: "Contact", href: "/contact", icon: Mail },
   { title: "Installer Partners", href: "/installer/signup", icon: Users },
   { title: "Privacy", href: "/privacy", icon: Leaf },
+  { title: "Terms", href: "/terms", icon: FileText },
 ];
 
 function useScroll(threshold = 10) {
@@ -144,8 +147,9 @@ export function Header() {
                 </div>
               </NavigationMenuContent>
             </NavigationMenuItem>
-            <NavigationMenuLink asChild className="rounded-md px-4 py-2 text-sm text-white/75 hover:bg-white/5 hover:text-white"><Link to="/installation">Installation</Link></NavigationMenuLink>
-            <NavigationMenuLink asChild className="rounded-md px-4 py-2 text-sm text-white/75 hover:bg-white/5 hover:text-white"><Link to="/financing">Plans &amp; Pricing</Link></NavigationMenuLink>
+            <NavigationMenuLink asChild className="rounded-md px-3 py-2 text-sm text-white/75 hover:bg-white/5 hover:text-white"><Link to="/installation">Installation</Link></NavigationMenuLink>
+            <NavigationMenuLink asChild className="rounded-md px-3 py-2 text-sm text-white/75 hover:bg-white/5 hover:text-white"><Link to="/financing">Plans &amp; Pricing</Link></NavigationMenuLink>
+            <NavigationMenuLink asChild className="rounded-md px-3 py-2 text-sm text-white/75 hover:bg-white/5 hover:text-white"><Link to="/care-plus">Care+</Link></NavigationMenuLink>
           </NavigationMenuList>
         </NavigationMenu>
 
