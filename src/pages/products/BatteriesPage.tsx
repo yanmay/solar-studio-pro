@@ -79,7 +79,7 @@ export default function BatteriesPage() {
       <Header />
 
       {/* Hero */}
-      <section className="relative pt-28 pb-20 px-6 border-b border-white/[0.07]">
+      <section className="relative pt-28 pb-20 px-6 border-b border-slate-200">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -117,7 +117,7 @@ export default function BatteriesPage() {
       </section>
 
       {/* Interactive Battery Tier Configurator */}
-      <section id="configure" className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
+      <section id="configure" className="mx-auto max-w-6xl px-6 py-20 border-b border-slate-200">
         <div className="max-w-2xl mb-10">
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-600 mb-2">
             Interactive Backup Sizer
@@ -187,7 +187,7 @@ export default function BatteriesPage() {
       </section>
 
       {/* 3 Ways Batteries Save Money */}
-      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
+      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-slate-200">
         <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 mb-10">
           Batteries aren't just for outages.
         </h2>

@@ -223,7 +223,7 @@ export function MarketplaceSections() {
       {/* 2. Interactive 3-Step Mini-Configurator + Numbered Progress Rail */}
       <section
         id="marketplace-steps"
-        className="mx-auto max-w-6xl px-6 py-20 md:py-28 border-b border-white/[0.07]"
+        className="mx-auto max-w-6xl px-6 py-20 md:py-28 border-b border-slate-200"
       >
         <div className="max-w-2xl mb-10">
           <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EA580C] mb-3">
@@ -333,7 +333,7 @@ export function MarketplaceSections() {
                       aria-pressed={active}
                       className={`rounded-xl border px-2.5 py-2 text-center transition-all cursor-pointer ${
                         active
-                          ? "border-[#FF6600] bg-[#FF6600]/15 text-white"
+                          ? "border-[#FF6600] bg-orange-50 text-slate-900"
                           : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900"
                       }`}
                     >
@@ -467,7 +467,7 @@ export function MarketplaceSections() {
       </section>
 
       {/* 3. Plan Selector Split (Solar + Storage vs Backup Only) */}
-      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
+      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-slate-200">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div>
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EA580C] mb-2">
@@ -524,7 +524,7 @@ export function MarketplaceSections() {
       </section>
 
       {/* 4. Interactive 3-Tab Hardware Showcase (Panels + Battery) */}
-      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
+      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-slate-200">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Solar Panels Tabbed Card */}
           <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 sm:p-8 flex flex-col justify-between">
@@ -641,7 +641,7 @@ export function MarketplaceSections() {
       </section>
 
       {/* 6. Two-Column Homeowner FAQ Accordion */}
-      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
+      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-slate-200">
         <div className="mb-10">
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EA580C] mb-2">
             Straight Answers

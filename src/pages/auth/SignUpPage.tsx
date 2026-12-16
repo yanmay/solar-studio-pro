@@ -34,12 +34,12 @@ export default function SignUpPage() {
     }
   };
 
-  const inputClass = "w-full px-4 py-3 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 border border-white/[0.12] bg-slate-50 focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/25 transition-all duration-150";
+  const inputClass = "w-full px-4 py-3 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 border border-slate-200 bg-slate-50 focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/25 transition-all duration-150";
 
   return (
     <div
-      className="professional-product-ui min-h-[100dvh] flex flex-col items-center justify-center px-4 py-16 antialiased text-white selection:bg-[#FF6600]/30"
-      style={{ background: "#050505" }}
+      className="professional-product-ui min-h-[100dvh] flex flex-col items-center justify-center px-4 py-16 antialiased text-slate-900 selection:bg-[#FF6600]/30"
+      style={{ background: "#FAF9F6" }}
     >
       <div className="w-full max-w-md relative z-10 space-y-6">
         <Link to="/" className="flex items-center gap-2 text-slate-600 hover:text-slate-900 transition-colors duration-150 text-[12px] font-medium w-fit">
@@ -56,9 +56,9 @@ export default function SignUpPage() {
           <p className="text-[13px] text-slate-600">Join SolarScan <span className="text-[#FF6600]">AI</span> to track scans and solar potential</p>
         </div>
 
-        <div className="rounded-3xl border border-white/[0.1] p-7 space-y-5 bg-slate-50 shadow-[0_24px_80px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.06)]">
+        <div className="rounded-3xl border border-slate-200 p-7 space-y-5 bg-slate-50 shadow-[0_20px_50px_rgba(15,23,42,0.08)] bg-white">
           {errorMsg && (
-            <div role="alert" className="flex items-start gap-3 p-3.5 rounded-xl bg-red-500/[0.08] border border-red-500/20 text-red-300 text-[12px] leading-snug animate-in fade-in duration-200">
+            <div role="alert" className="flex items-start gap-3 p-3.5 rounded-xl bg-red-500/[0.08] border border-red-500/20 text-red-600 text-[12px] leading-snug animate-in fade-in duration-200">
               <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
             </div>
@@ -104,7 +104,7 @@ export default function SignUpPage() {
                     className={`py-2.5 px-4 rounded-xl border text-[12px] font-semibold transition-all duration-150 cursor-pointer capitalize ${
                       role === r
                         ? "bg-[#FF6600]/15 border-[#FF6600]/60 text-[#EA580C]"
-                        : "bg-slate-50 border-white/[0.12] text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                        : "bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100"
                     }`}
                   >
                     {r === "homeowner" ? "Homeowner" : "Solar Installer"}

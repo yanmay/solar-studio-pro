@@ -70,8 +70,8 @@ export default function Signup() {
 
   return (
     <div
-      className="professional-product-ui min-h-screen text-white flex flex-col antialiased overflow-x-hidden"
-      style={{ background: "#050505" }}
+      className="professional-product-ui min-h-screen text-slate-900 flex flex-col antialiased overflow-x-hidden"
+      style={{ background: "#FAF9F6" }}
     >
       {/* ── Cinematic Ambient Blobs ────────────────────────────── */}
       <div className="hidden" aria-hidden="true">
@@ -89,19 +89,19 @@ export default function Signup() {
       `}</style>
 
       {/* ── Top Nav ───────────────────────────────────────────── */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#020203]/80 backdrop-blur-2xl">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/92 backdrop-blur-2xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5 group" aria-label="SUNPOWER LINK home">
+        <Link to="/" className="flex items-center gap-2.5 group" aria-label="SolarScan AI home">
             <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain transition-transform duration-200 group-hover:scale-105" />
-            <span className="text-[15px] font-bold text-white tracking-tight">
-              SUNPOWER <span className="font-['Calistoga',serif] italic font-normal text-[#FF6600]">LINK</span>
+            <span className="text-[15px] font-bold text-slate-900 tracking-tight">
+              SolarScan <span className="font-semibold text-[#FF6600]">AI</span>
             </span>
           </Link>
           <div className="flex items-center gap-3">
-            <span className="text-[12px] text-white/40 hidden sm:block">Already a partner?</span>
+            <span className="text-[12px] text-slate-500 hidden sm:block">Already a partner?</span>
             <Link
               to="/auth/signin"
-              className="h-8 px-4 rounded-lg border border-white/[0.12] text-white/70 hover:text-white hover:border-white/25 text-[12px] font-medium transition-all duration-150 flex items-center"
+              className="h-8 px-4 rounded-lg border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 text-[12px] font-medium transition-all duration-150 flex items-center"
             >
               Sign In
             </Link>
@@ -120,10 +120,10 @@ export default function Signup() {
                 <Star className="w-3.5 h-3.5" />
                 Verified Installer Network
               </div>
-              <h1 className="font-['Calistoga',serif] text-4xl sm:text-5xl text-white leading-[1.1] tracking-tight mb-4">
+              <h1 className="font-['Calistoga',serif] text-4xl sm:text-5xl text-slate-900 leading-[1.1] tracking-tight mb-4">
                 Win More <span className="text-[#FF6600]">Solar</span> Contracts
               </h1>
-              <p className="text-[14px] text-white/50 leading-relaxed max-w-[360px]">
+              <p className="text-[14px] text-slate-500 leading-relaxed max-w-[360px]">
               Connect with homeowners who've already analysed their own rooftop on SUNPOWER LINK - these are warm, high-intent leads, not cold lists.
               </p>
             </div>
@@ -158,12 +158,12 @@ export default function Signup() {
               ].map((f, i) => (
                 <div
                   key={i}
-                  className="p-4 rounded-2xl border border-white/[0.07] bg-white/[0.03] hover:bg-white/[0.06] hover:border-white/[0.12] transition-all duration-200 group cursor-default"
+                  className="p-4 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-50 hover:border-slate-200 transition-all duration-200 group cursor-default"
                   style={{ boxShadow: "0 4px 24px rgba(0,0,0,0.3)" }}
                 >
                   <div className="mb-3">{f.icon}</div>
-                  <div className="text-[12px] font-semibold text-white mb-1">{f.title}</div>
-                  <div className="text-[11px] text-white/40 leading-snug">{f.desc}</div>
+                  <div className="text-[12px] font-semibold text-slate-900 mb-1">{f.title}</div>
+                  <div className="text-[11px] text-slate-500 leading-snug">{f.desc}</div>
                 </div>
               ))}
             </div>
@@ -172,16 +172,16 @@ export default function Signup() {
           {/* Right: Registration Form */}
           <div className="lg:col-span-7">
             <div
-              className="rounded-3xl border border-white/[0.08] p-7 sm:p-9 space-y-6"
+              className="rounded-3xl border border-slate-200 p-7 sm:p-9 space-y-6"
               style={{
-                background: "rgba(255,255,255,0.03)",
+                background: "#FFFFFF",
                 backdropFilter: "blur(32px)",
                 boxShadow: "0 24px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06)",
               }}
             >
               <div>
-                <h2 className="font-['Calistoga',serif] text-2xl text-white tracking-tight">Register as Partner</h2>
-                <p className="text-[12px] text-white/40 mt-1">All fields required unless marked optional.</p>
+                <h2 className="font-['Calistoga',serif] text-2xl text-slate-900 tracking-tight">Register as Partner</h2>
+                <p className="text-[12px] text-slate-500 mt-1">All fields required unless marked optional.</p>
               </div>
 
               <form onSubmit={handleSignup} className="space-y-4" noValidate>
@@ -195,36 +195,36 @@ export default function Signup() {
 
                 {/* Company Name */}
                 <fieldset className="space-y-1.5">
-                  <label className="block text-[11px] font-semibold text-white/50 uppercase tracking-widest">
+                  <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-widest">
                     Company / Firm Name <span className="text-[#FF6600]">*</span>
                   </label>
                   <input
                     type="text" required placeholder="e.g. Apex Solar Solutions Pvt Ltd"
                     value={companyName} onChange={(e) => setCompanyName(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl text-[13px] text-white placeholder:text-white/25 border border-white/[0.08] bg-white/[0.04] focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all duration-150"
+                    className="w-full px-4 py-3 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 border border-slate-200 bg-slate-50 focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all duration-150"
                   />
                 </fieldset>
 
                 {/* GSTIN + Phone */}
                 <div className="grid sm:grid-cols-2 gap-4">
                   <fieldset className="space-y-1.5">
-                    <label className="block text-[11px] font-semibold text-white/50 uppercase tracking-widest">
+                    <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-widest">
                       GSTIN <span className="text-[#FF6600]">*</span>
                     </label>
                     <input
                       type="text" required maxLength={15} placeholder="27AAAAA0000A1Z5"
                       value={gstin} onChange={(e) => setGstin(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl text-[13px] text-white uppercase placeholder:normal-case placeholder:text-white/25 border border-white/[0.08] bg-white/[0.04] focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all duration-150 font-['JetBrains_Mono',monospace] tracking-wider"
+                      className="w-full px-4 py-3 rounded-xl text-[13px] text-slate-900 uppercase placeholder:normal-case placeholder:text-slate-400 border border-slate-200 bg-slate-50 focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all duration-150 font-['JetBrains_Mono',monospace] tracking-wider"
                     />
                   </fieldset>
                   <fieldset className="space-y-1.5">
-                    <label className="block text-[11px] font-semibold text-white/50 uppercase tracking-widest flex items-center gap-1">
+                    <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-widest flex items-center gap-1">
                       <Phone className="w-3 h-3" /> Phone <span className="text-[#FF6600]">*</span>
                     </label>
                     <input
                       type="tel" required maxLength={10} placeholder="9820012345"
                       value={phone} onChange={(e) => setPhone(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl text-[13px] text-white placeholder:text-white/25 border border-white/[0.08] bg-white/[0.04] focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all duration-150 font-['JetBrains_Mono',monospace] tracking-wider"
+                      className="w-full px-4 py-3 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 border border-slate-200 bg-slate-50 focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all duration-150 font-['JetBrains_Mono',monospace] tracking-wider"
                     />
                   </fieldset>
                 </div>
@@ -232,30 +232,30 @@ export default function Signup() {
                 {/* State + City */}
                 <div className="grid sm:grid-cols-2 gap-4">
                   <fieldset className="space-y-1.5">
-                    <label className="block text-[11px] font-semibold text-white/50 uppercase tracking-widest">
+                    <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-widest">
                       State <span className="text-[#FF6600]">*</span>
                     </label>
                     <select
                       required value={state} onChange={(e) => { setState(e.target.value); setCity(""); }}
-                      className="w-full px-4 py-3 rounded-xl text-[13px] text-white border border-white/[0.08] bg-[#0a0a0c] focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all duration-150 cursor-pointer"
+                      className="w-full px-4 py-3 rounded-xl text-[13px] text-slate-900 border border-slate-200 bg-slate-50 focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all duration-150 cursor-pointer"
                     >
-                      <option value="" className="text-white/30">Select state</option>
+                      <option value="" className="text-slate-400">Select state</option>
                       {INDIAN_STATES.map((s) => (
-                        <option key={s.name} value={s.name} className="bg-[#0a0a0c] text-white">{s.name}</option>
+                        <option key={s.name} value={s.name} className="bg-slate-50 text-slate-900">{s.name}</option>
                       ))}
                     </select>
                   </fieldset>
                   <fieldset className="space-y-1.5">
-                    <label className="block text-[11px] font-semibold text-white/50 uppercase tracking-widest">
+                    <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-widest">
                       City <span className="text-[#FF6600]">*</span>
                     </label>
                     <select
                       required disabled={!state} value={city} onChange={(e) => setCity(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl text-[13px] text-white border border-white/[0.08] bg-[#0a0a0c] focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all duration-150 cursor-pointer disabled:opacity-30"
+                      className="w-full px-4 py-3 rounded-xl text-[13px] text-slate-900 border border-slate-200 bg-slate-50 focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all duration-150 cursor-pointer disabled:opacity-30"
                     >
                       <option value="">Select city</option>
                       {availableCities.map((c) => (
-                        <option key={c} value={c} className="bg-[#0a0a0c] text-white">{c}</option>
+                        <option key={c} value={c} className="bg-slate-50 text-slate-900">{c}</option>
                       ))}
                     </select>
                   </fieldset>
@@ -263,38 +263,38 @@ export default function Signup() {
 
                 {/* MNRE */}
                 <fieldset className="space-y-1.5">
-                  <label className="block text-[11px] font-semibold text-white/50 uppercase tracking-widest">
-                    MNRE Empanelment ID <span className="text-white/25 font-normal normal-case tracking-normal text-[10px]">(Optional)</span>
+                  <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-widest">
+                    MNRE Empanelment ID <span className="text-slate-900/25 font-normal normal-case tracking-normal text-[10px]">(Optional)</span>
                   </label>
                   <input
                     type="text" placeholder="e.g. MNRE-KA-2026-889"
                     value={mnre} onChange={(e) => setMnre(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl text-[13px] text-white placeholder:text-white/25 border border-white/[0.08] bg-white/[0.04] focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all duration-150"
+                    className="w-full px-4 py-3 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 border border-slate-200 bg-slate-50 focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all duration-150"
                   />
                 </fieldset>
 
                 {/* Credentials */}
-                <div className="pt-4 border-t border-white/[0.06] space-y-4">
-                  <p className="text-[11px] text-white/30 font-semibold uppercase tracking-widest">Login Credentials</p>
+                <div className="pt-4 border-t border-slate-200 space-y-4">
+                  <p className="text-[11px] text-slate-400 font-semibold uppercase tracking-widest">Login Credentials</p>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <fieldset className="space-y-1.5">
-                      <label className="block text-[11px] font-semibold text-white/50 uppercase tracking-widest flex items-center gap-1">
+                      <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-widest flex items-center gap-1">
                         <Mail className="w-3 h-3" /> Email <span className="text-[#FF6600]">*</span>
                       </label>
                       <input
                         type="email" required placeholder="installer@firm.com"
                         value={email} onChange={(e) => setEmail(e.target.value)}
-                        className="w-full px-4 py-3 rounded-xl text-[13px] text-white placeholder:text-white/25 border border-white/[0.08] bg-white/[0.04] focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all duration-150"
+                        className="w-full px-4 py-3 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 border border-slate-200 bg-slate-50 focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all duration-150"
                       />
                     </fieldset>
                     <fieldset className="space-y-1.5">
-                      <label className="block text-[11px] font-semibold text-white/50 uppercase tracking-widest flex items-center gap-1">
+                      <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-widest flex items-center gap-1">
                         <Lock className="w-3 h-3" /> Password <span className="text-[#FF6600]">*</span>
                       </label>
                       <input
                         type="password" required placeholder="Min. 6 characters"
                         value={password} onChange={(e) => setPassword(e.target.value)}
-                        className="w-full px-4 py-3 rounded-xl text-[13px] text-white placeholder:text-white/25 border border-white/[0.08] bg-white/[0.04] focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all duration-150"
+                        className="w-full px-4 py-3 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 border border-slate-200 bg-slate-50 focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all duration-150"
                       />
                     </fieldset>
                   </div>
@@ -317,7 +317,7 @@ export default function Signup() {
                 </button>
               </form>
 
-              <p className="text-center text-[12px] text-white/30 pt-2 border-t border-white/[0.05]">
+              <p className="text-center text-[12px] text-slate-400 pt-2 border-t border-slate-200">
                 Already registered?{" "}
                 <Link to="/auth/signin" className="text-[#FF6600] hover:text-orange-400 font-semibold transition-colors duration-150">
                   Sign In
@@ -328,7 +328,7 @@ export default function Signup() {
         </div>
       </main>
 
-      <footer className="border-t border-white/[0.04] py-5 text-center text-[11px] text-white/20 relative z-10">
+      <footer className="border-t border-slate-200 py-5 text-center text-[11px] text-slate-900/20 relative z-10">
         © 2026 SUNPOWER LINK Partner Network · All rights reserved
       </footer>
     </div>

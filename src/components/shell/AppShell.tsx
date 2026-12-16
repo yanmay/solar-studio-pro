@@ -32,18 +32,18 @@ export function AppShell({ nav, profile, sidebarFooter, children }: AppShellProp
   return (
     <SidebarProvider>
       <AppSidebar nav={nav} footer={sidebarFooter} />
-      <SidebarInset className="bg-[#050505]">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-white/[0.06] bg-[#050505]/85 px-3 backdrop-blur-md sm:px-4">
-          <SidebarTrigger className="text-white/70 hover:text-white" />
+      <SidebarInset className="bg-[#FAF9F6]">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-slate-200 bg-[#FAF9F6] px-3 backdrop-blur-md sm:px-4">
+          <SidebarTrigger className="text-slate-700 hover:text-slate-900" />
           <button
             type="button"
             data-solar-open-palette
-            className="group flex flex-1 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-sm text-white/65 transition-colors hover:border-[#FF6600]/40 hover:bg-white/[0.06] hover:text-white sm:max-w-xs"
+            className="group flex flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-600 transition-colors hover:border-[#FF6600]/40 hover:bg-slate-50 hover:text-slate-900 sm:max-w-xs"
             aria-label="Search or jump to…"
           >
             <Search className="h-3.5 w-3.5" />
             <span className="truncate">Search or jump to…</span>
-            <kbd className="ml-auto hidden items-center gap-0.5 rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-white/65 sm:flex">
+            <kbd className="ml-auto hidden items-center gap-0.5 rounded border border-slate-200 bg-slate-100/80 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 sm:flex">
               ⌘K
             </kbd>
           </button>

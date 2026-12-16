@@ -1351,9 +1351,9 @@ const ResultsPage = () => {
         <header className="sp-nav sticky top-0 z-50" style={{ borderBottom: `1px solid ${C.outlineVariant}` }}>
           <div className="flex justify-between items-center px-4 md:px-8 py-2.5 mx-auto max-w-[1180px]">
             <a href="/" onClick={(e) => { e.preventDefault(); navigate("/"); }} className="flex items-center gap-2 group cursor-pointer">
-              <img src="/logo.png" alt="SUNPOWER LINK logo" className="w-8 h-8 object-contain transition-transform duration-150 ease-out group-active:scale-[0.97]" />
-              <div className="hidden sm:block" style={{ fontFamily: "Sora, sans-serif", color: C.onSurface, fontSize: "15px", fontWeight: 600 }}>
-                SUNPOWER <span style={{ fontStyle: "italic", fontWeight: 300 }}>LINK</span>
+              <img src="/logo.png" alt="SolarScan AI logo" className="w-8 h-8 object-contain transition-transform duration-150 ease-out group-active:scale-[0.97]" />
+              <div className="hidden sm:block" style={{ color: C.onSurface, fontSize: "15px", fontWeight: 700 }}>
+                SolarScan <span style={{ color: C.primary, fontWeight: 600 }}>AI</span>
               </div>
             </a>
             <nav className="hidden">

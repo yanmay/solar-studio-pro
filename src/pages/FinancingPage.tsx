@@ -61,7 +61,7 @@ export default function FinancingPage() {
       <Header />
 
       {/* Hero */}
-      <section className="relative pt-28 pb-20 px-6 border-b border-white/[0.07]">
+      <section className="relative pt-28 pb-20 px-6 border-b border-slate-200">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -83,7 +83,7 @@ export default function FinancingPage() {
       </section>
 
       {/* Interactive India Subsidy & Payment Comparison */}
-      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
+      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-slate-200">
         <div className="rounded-2xl border border-white/12 bg-white shadow-sm p-6 sm:p-8 mb-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div>
@@ -178,7 +178,7 @@ export default function FinancingPage() {
                 <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-700">
                   <Wallet className="h-4 w-4 text-emerald-600" /> Pay in Full (Cash / UPI)
                 </span>
-                <span className="rounded-full bg-white/[0.08] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-slate-800">
+                <span className="rounded-full bg-slate-50 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-slate-800">
                   Max 25-Yr ROI
                 </span>
               </div>

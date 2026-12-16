@@ -190,7 +190,7 @@ describe("Wave 1+2 UI/UX Audit — DOM Verification", () => {
     expect(container.innerHTML).not.toContain("text-white/40");
   });
 
-  it("AppShell DOM renders accessible search trigger contrast (text-white/65)", () => {
+  it("AppShell DOM renders accessible light-mode search trigger contrast (text-slate-600)", () => {
     const { container } = render(
       <MemoryRouter>
         <AppShell nav={[]} profile={<div>Profile</div>}>
@@ -200,9 +200,9 @@ describe("Wave 1+2 UI/UX Audit — DOM Verification", () => {
     );
 
     const searchBtn = screen.getByRole("button", { name: /Search or jump to/i });
-    expect(searchBtn.className).toContain("text-white/65");
+    expect(searchBtn.className).toContain("text-slate-600");
     expect(searchBtn.className).not.toContain("text-white/40");
-    expect(container.querySelector("kbd")?.className).toContain("text-white/65");
+    expect(container.querySelector("kbd")?.className).toContain("text-slate-600");
   });
 
   it("GetStartedPage DOM renders all 4 entry paths and proper H1", () => {

@@ -30,12 +30,12 @@ export default function ResetPasswordPage() {
     }
   };
 
-  const inputClass = "w-full px-4 py-3 rounded-xl text-[13px] text-white placeholder:text-white/20 border border-white/[0.08] bg-white/[0.04] focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all duration-150";
+  const inputClass = "w-full px-4 py-3 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 border border-slate-200 bg-slate-50 focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all duration-150";
 
   return (
     <div
-      className="professional-product-ui min-h-screen flex flex-col items-center justify-center px-4 py-16 antialiased text-white"
-      style={{ background: "#050505" }}
+      className="professional-product-ui min-h-screen flex flex-col items-center justify-center px-4 py-16 antialiased text-slate-900"
+      style={{ background: "#FAF9F6" }}
     >
       <div className="hidden" aria-hidden="true">
         <div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full opacity-[0.06] blur-[130px]"
@@ -48,14 +48,14 @@ export default function ResetPasswordPage() {
           <div className="w-16 h-16 rounded-2xl bg-[#FF6600]/10 border border-[#FF6600]/20 flex items-center justify-center mx-auto mb-4">
             <KeyRound className="w-7 h-7 text-[#FF6600]" />
           </div>
-          <h1 className="text-3xl font-semibold text-white">New Password</h1>
-          <p className="text-[13px] text-white/40">Set your new credentials below</p>
+          <h1 className="text-3xl font-semibold text-slate-900">New Password</h1>
+          <p className="text-[13px] text-slate-500">Set your new credentials below</p>
         </div>
 
         <div
-          className="rounded-3xl border border-white/[0.08] p-7 space-y-4"
+          className="rounded-3xl border border-slate-200 p-7 space-y-4"
           style={{
-            background: "rgba(255,255,255,0.03)",
+            background: "#FFFFFF",
             backdropFilter: "blur(32px)",
             boxShadow: "0 24px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06)",
           }}
@@ -68,13 +68,13 @@ export default function ResetPasswordPage() {
           )}
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <fieldset className="space-y-1.5">
-              <label className="block text-[11px] font-semibold text-white/50 uppercase tracking-widest flex items-center gap-1">
+              <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-widest flex items-center gap-1">
                 <Lock className="w-3 h-3" /> New Password
               </label>
               <input type="password" required placeholder="Min. 6 characters" value={password} onChange={e => setPassword(e.target.value)} className={inputClass} />
             </fieldset>
             <fieldset className="space-y-1.5">
-              <label className="block text-[11px] font-semibold text-white/50 uppercase tracking-widest flex items-center gap-1">
+              <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-widest flex items-center gap-1">
                 <Lock className="w-3 h-3" /> Confirm New Password
               </label>
               <input type="password" required placeholder="••••••••" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} className={inputClass} />

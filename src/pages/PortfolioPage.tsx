@@ -354,7 +354,7 @@ export default function PortfolioPage() {
                   onClick={() => setBatteryKwh(b)}
                   className={`rounded-lg border px-2.5 py-1 text-xs cursor-pointer ${
                     batteryKwh === b
-                      ? "border-[#FF6600] bg-[#FF6600]/15 text-white"
+                      ? "border-[#FF6600] bg-orange-50 text-slate-900"
                       : "border-slate-200 text-slate-600"
                   }`}
                 >
@@ -372,7 +372,7 @@ export default function PortfolioPage() {
                   onClick={() => setEvProfile(ev.id)}
                   className={`rounded-lg border px-2.5 py-1 text-xs cursor-pointer ${
                     evProfile === ev.id
-                      ? "border-[#FF6600] bg-[#FF6600]/15 text-white"
+                      ? "border-[#FF6600] bg-orange-50 text-slate-900"
                       : "border-slate-200 text-slate-600"
                   }`}
                 >

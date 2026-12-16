@@ -139,7 +139,7 @@ export default function ApiDocs() {
   };
 
   return (
-    <div className="professional-product-ui min-h-screen bg-[#050505] text-white antialiased relative overflow-x-hidden selection:bg-[#FF6600]/30 selection:text-white pb-20">
+    <div className="professional-product-ui min-h-screen bg-[#FAF9F6] text-slate-900 antialiased relative overflow-x-hidden selection:bg-[#FF6600]/30 selection:text-slate-900 pb-20">
       {/* Background Ambient Glow */}
       <div className="hidden" aria-hidden="true">
         <div className="absolute top-[-15%] right-[-5%] w-[600px] h-[600px] rounded-full bg-[#FF6600]/5 blur-[140px]" />
@@ -150,7 +150,7 @@ export default function ApiDocs() {
         actions={(
           <button
             onClick={downloadPostman}
-            className="flex h-11 items-center gap-2 rounded-xl bg-[#FF6600] px-4 text-xs font-bold text-black transition-[background-color,transform] duration-150 hover:bg-[#FF7A1A] active:scale-[0.97]"
+            className="flex h-11 items-center gap-2 rounded-xl bg-[#FF6600] px-4 text-xs font-bold text-white transition-[background-color,transform] duration-150 hover:bg-[#FF7A1A] active:scale-[0.97]"
           >
             <Download className="h-4 w-4" /> Postman Spec
           </button>
@@ -162,52 +162,52 @@ export default function ApiDocs() {
         
         {/* Left Side: Overview & Pricing Plans */}
         <div className="lg:col-span-1 space-y-6">
-          <div className="bg-[#0A0A0A]/90 border border-white/10 backdrop-blur-2xl rounded-3xl p-6 shadow-2xl space-y-4">
+          <div className="bg-[#FAF9F6] border border-slate-200 backdrop-blur-2xl rounded-3xl p-6 shadow-2xl space-y-4">
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#FF6600] font-mono flex items-center gap-2">
               <Shield className="w-4 h-4" /> API Authentication
             </h2>
-            <p className="text-xs text-white/50 leading-relaxed">
+            <p className="text-xs text-slate-500 leading-relaxed">
               Include the following request header with every underwriting dispatch query.
             </p>
             <div className="space-y-1.5">
-              <label className="block text-[10px] font-mono uppercase tracking-wider text-white/40">X-API-Key Header</label>
+              <label className="block text-[10px] font-mono uppercase tracking-wider text-slate-500">X-API-Key Header</label>
               <input
                 type="text"
                 value={apiKeyInput}
                 onChange={(e) => setApiKeyInput(e.target.value)}
-                className="w-full text-xs font-mono border border-white/10 rounded-xl p-3 bg-white/[0.04] text-white focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all"
+                className="w-full text-xs font-mono border border-slate-200 rounded-xl p-3 bg-slate-50 text-slate-900 focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all"
               />
             </div>
-            <span className="text-[10px] text-white/40 font-mono block">
+            <span className="text-[10px] text-slate-500 font-mono block">
               Rate Limit: 100 requests/minute per key.
             </span>
           </div>
 
-          <div className="bg-[#0A0A0A]/90 border border-white/10 backdrop-blur-2xl rounded-3xl p-6 shadow-2xl space-y-4">
+          <div className="bg-[#FAF9F6] border border-slate-200 backdrop-blur-2xl rounded-3xl p-6 shadow-2xl space-y-4">
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#FF6600] font-mono flex items-center gap-2">
               <Coins className="w-4 h-4" /> Developer API Tiers
             </h2>
             <div className="space-y-4">
-              <div className="border-b border-white/5 pb-3">
+              <div className="border-b border-slate-200/70 pb-3">
                 <div className="flex justify-between items-center text-xs mb-0.5">
-                  <span className="font-bold text-white">Free Sandbox</span>
+                  <span className="font-bold text-slate-900">Free Sandbox</span>
                   <span className="font-mono text-emerald-400 font-bold">₹0</span>
                 </div>
-                <span className="text-[10px] text-white/40 font-mono">100 scans/month · Standard rate limit</span>
+                <span className="text-[10px] text-slate-500 font-mono">100 scans/month · Standard rate limit</span>
               </div>
-              <div className="border-b border-white/5 pb-3">
+              <div className="border-b border-slate-200/70 pb-3">
                 <div className="flex justify-between items-center text-xs mb-0.5">
-                  <span className="font-bold text-white">Pro Underwriter</span>
+                  <span className="font-bold text-slate-900">Pro Underwriter</span>
                   <span className="font-mono text-[#FF6600] font-bold">₹10,000/mo</span>
                 </div>
-                <span className="text-[10px] text-white/40 font-mono">10,000 scans/month · Dedicated throughput</span>
+                <span className="text-[10px] text-slate-500 font-mono">10,000 scans/month · Dedicated throughput</span>
               </div>
               <div>
                 <div className="flex justify-between items-center text-xs mb-0.5">
-                  <span className="font-bold text-white">Enterprise API</span>
-                  <span className="font-mono text-white/60 font-bold">Custom</span>
+                  <span className="font-bold text-slate-900">Enterprise API</span>
+                  <span className="font-mono text-slate-600 font-bold">Custom</span>
                 </div>
-                <span className="text-[10px] text-white/40 font-mono">Unlimited capacity · Custom SLA</span>
+                <span className="text-[10px] text-slate-500 font-mono">Unlimited capacity · Custom SLA</span>
               </div>
             </div>
           </div>
@@ -216,7 +216,7 @@ export default function ApiDocs() {
         {/* Right Side: Swagger Console & Try it out */}
         <div className="lg:col-span-2 space-y-6">
           {/* Endpoint tab selectors */}
-          <div className="flex border-b border-white/10 gap-3">
+          <div className="flex border-b border-slate-200 gap-3">
             {[ 
               { id: "estimate", label: "GET /solar-estimate" },
               { id: "roof", label: "POST /validate-roof" },
@@ -229,7 +229,7 @@ export default function ApiDocs() {
                 className={`pb-3 text-xs font-bold font-mono transition-all border-b-2 cursor-pointer ${
                   activeRoute === tab.id
                     ? "border-[#FF6600] text-[#FF6600]"
-                    : "border-transparent text-white/40 hover:text-white"
+                    : "border-transparent text-slate-500 hover:text-slate-900"
                 }`}
               >
                 {tab.label}
@@ -238,33 +238,33 @@ export default function ApiDocs() {
           </div>
 
           {activeRoute === "3d-profile" && (
-            <div className="bg-[#0A0A0A]/90 border border-white/10 rounded-3xl p-5 shadow-2xl">
+            <div className="bg-[#FAF9F6] border border-slate-200 rounded-3xl p-5 shadow-2xl">
               <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-[#FF6600] mb-3">
                 Response Contract
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-[11px] font-mono text-white/65">
-                <span><b className="text-white">tilt</b> / <b className="text-white">maxZoom</b> / <b className="text-white">textureQuality</b> - rendering profile</span>
-                <span><b className="text-white">confidence</b> / <b className="text-white">uncertainty</b> - reliability signals</span>
-                <span><b className="text-white">expectedErrorByTarget</b> - calibrated absolute error by output</span>
-                <span><b className="text-white">calibratedUncertaintyByTarget</b> - expected error normalized by target range</span>
-                <span><b className="text-white">uncertaintyCalibrationMethod</b> - error calibration strategy</span>
-                <span><b className="text-white">predictionIntervalByTarget</b> - bounded 90% residual interval</span>
-                <span><b className="text-white">intervalCalibrationMethod</b> - conformal interval strategy</span>
-                <span><b className="text-white">intervalHalfWidthByTarget</b> - target-specific interval radius</span>
-                <span><b className="text-white">empiricalIntervalCoverageByTarget</b> - held-out coverage achieved</span>
-                <span><b className="text-white">distributionPenalty</b> - max of bounds and neighbor novelty</span>
-                <span><b className="text-white">boundsPenalty</b> / <b className="text-white">neighborPenalty</b> - penalty components</span>
-                <span><b className="text-white">featureImportance</b> - averaged sklearn importances</span>
-                <span><b className="text-white">permutationImportance</b> - held-out normalized feature impact</span>
-                <span><b className="text-white">trainingSource</b> / <b className="text-white">trainingRows</b> - provenance</span>
-                <span><b className="text-white">schemaVersion</b> / <b className="text-white">datasetFingerprint</b> - artifact identity</span>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-[11px] font-mono text-slate-600">
+                <span><b className="text-slate-900">tilt</b> / <b className="text-slate-900">maxZoom</b> / <b className="text-slate-900">textureQuality</b> - rendering profile</span>
+                <span><b className="text-slate-900">confidence</b> / <b className="text-slate-900">uncertainty</b> - reliability signals</span>
+                <span><b className="text-slate-900">expectedErrorByTarget</b> - calibrated absolute error by output</span>
+                <span><b className="text-slate-900">calibratedUncertaintyByTarget</b> - expected error normalized by target range</span>
+                <span><b className="text-slate-900">uncertaintyCalibrationMethod</b> - error calibration strategy</span>
+                <span><b className="text-slate-900">predictionIntervalByTarget</b> - bounded 90% residual interval</span>
+                <span><b className="text-slate-900">intervalCalibrationMethod</b> - conformal interval strategy</span>
+                <span><b className="text-slate-900">intervalHalfWidthByTarget</b> - target-specific interval radius</span>
+                <span><b className="text-slate-900">empiricalIntervalCoverageByTarget</b> - held-out coverage achieved</span>
+                <span><b className="text-slate-900">distributionPenalty</b> - max of bounds and neighbor novelty</span>
+                <span><b className="text-slate-900">boundsPenalty</b> / <b className="text-slate-900">neighborPenalty</b> - penalty components</span>
+                <span><b className="text-slate-900">featureImportance</b> - averaged sklearn importances</span>
+                <span><b className="text-slate-900">permutationImportance</b> - held-out normalized feature impact</span>
+                <span><b className="text-slate-900">trainingSource</b> / <b className="text-slate-900">trainingRows</b> - provenance</span>
+                <span><b className="text-slate-900">schemaVersion</b> / <b className="text-slate-900">datasetFingerprint</b> - artifact identity</span>
               </div>
             </div>
           )}
 
           {/* Try it out Form parameters */}
           {activeRoute === "estimate" && (
-            <div className="bg-[#0A0A0A]/90 border border-white/10 backdrop-blur-2xl rounded-3xl p-6 shadow-2xl space-y-4">
+            <div className="bg-[#FAF9F6] border border-slate-200 backdrop-blur-2xl rounded-3xl p-6 shadow-2xl space-y-4">
               <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-[#FF6600]">
                 Query Parameters
               </h3>
@@ -276,12 +276,12 @@ export default function ApiDocs() {
                   { key: "rate", label: "Tariff Rate (₹/kWh)", val: estimateQuery.rate },
                 ].map((item) => (
                   <div key={item.key} className="space-y-1">
-                    <label className="text-[10px] font-mono uppercase tracking-wider text-white/40">{item.label}</label>
+                    <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500">{item.label}</label>
                     <input
                       type="text"
                       value={item.val}
                       onChange={(e) => setEstimateQuery({ ...estimateQuery, [item.key]: e.target.value })}
-                      className="w-full text-xs font-mono border border-white/10 rounded-xl p-2.5 bg-white/[0.04] text-white focus:outline-none focus:border-[#FF6600]/60"
+                      className="w-full text-xs font-mono border border-slate-200 rounded-xl p-2.5 bg-slate-50 text-slate-900 focus:outline-none focus:border-[#FF6600]/60"
                     />
                   </div>
                 ))}
@@ -290,8 +290,8 @@ export default function ApiDocs() {
           )}
 
           {/* Language selector & Code display block */}
-          <div className="bg-[#0A0A0A]/90 rounded-3xl overflow-hidden border border-white/10 text-white space-y-3 p-5 shadow-2xl">
-            <div className="flex justify-between items-center border-b border-white/10 pb-3">
+          <div className="bg-[#FAF9F6] rounded-3xl overflow-hidden border border-slate-200 text-slate-900 space-y-3 p-5 shadow-2xl">
+            <div className="flex justify-between items-center border-b border-slate-200 pb-3">
               <div className="flex gap-2">
                 {[
                   { id: "curl", label: "cURL" },
@@ -302,7 +302,7 @@ export default function ApiDocs() {
                     key={lang.id}
                     onClick={() => setSelectedLang(lang.id as "curl" | "js" | "python")}
                     className={`text-xs font-mono font-bold px-3 py-1.5 rounded-xl cursor-pointer transition-all ${
-                      selectedLang === lang.id ? "bg-[#FF6600] text-black" : "bg-white/5 text-white/60 hover:text-white"
+                      selectedLang === lang.id ? "bg-[#FF6600] text-white" : "bg-slate-100/80 text-slate-600 hover:text-slate-900"
                     }`}
                   >
                     {lang.label}
@@ -311,13 +311,13 @@ export default function ApiDocs() {
               </div>
               <button
                 onClick={() => handleCopy(getCodeSnippet())}
-                className="text-white/60 hover:text-white flex items-center gap-1.5 text-xs font-mono cursor-pointer"
+                className="text-slate-600 hover:text-slate-900 flex items-center gap-1.5 text-xs font-mono cursor-pointer"
               >
                 <Copy className="w-3.5 h-3.5 text-[#FF6600]" /> Copy
               </button>
             </div>
 
-            <pre className="text-xs font-mono overflow-x-auto select-all max-h-48 whitespace-pre text-white/80 p-2 leading-relaxed">
+            <pre className="text-xs font-mono overflow-x-auto select-all max-h-48 whitespace-pre text-slate-800 p-2 leading-relaxed">
               {getCodeSnippet()}
             </pre>
           </div>
@@ -327,15 +327,15 @@ export default function ApiDocs() {
             <button
               onClick={handleTryItOut}
               disabled={loading}
-              className="bg-[#FF6600] hover:bg-orange-500 text-black font-mono text-xs font-bold py-3.5 px-6 rounded-2xl w-full flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.98] shadow-lg shadow-[#FF6600]/20 border-none"
+              className="bg-[#FF6600] hover:bg-orange-500 text-white font-mono text-xs font-bold py-3.5 px-6 rounded-2xl w-full flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.98] shadow-lg shadow-[#FF6600]/20 border-none"
             >
               <Play className="w-4 h-4 fill-current" />
               {loading ? "Executing Query..." : "Execute Query (Try It Out)"}
             </button>
 
             {apiResponse && (
-              <div className="bg-[#0A0A0A] rounded-3xl p-6 border border-white/10 text-emerald-400 font-mono space-y-3 shadow-2xl">
-                <span className="text-[10px] text-white/40 block border-b border-white/10 pb-2 uppercase tracking-wider font-mono">
+              <div className="bg-[#FAF9F6] rounded-3xl p-6 border border-slate-200 text-emerald-400 font-mono space-y-3 shadow-2xl">
+                <span className="text-[10px] text-slate-500 block border-b border-slate-200 pb-2 uppercase tracking-wider font-mono">
                   Response Payload (JSON 200 OK)
                 </span>
                 <pre className="text-xs overflow-x-auto select-all max-h-64 whitespace-pre text-emerald-400">

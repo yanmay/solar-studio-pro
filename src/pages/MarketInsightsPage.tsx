@@ -145,7 +145,7 @@ export default function MarketInsightsPage() {
   const estimate = calculateEstimate();
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-white font-sans antialiased overflow-x-hidden relative selection:bg-[#FF6600]/30 selection:text-white">
+    <div className="min-h-screen bg-[#FAF9F6] text-slate-900 font-sans antialiased overflow-x-hidden relative selection:bg-[#FF6600]/30 selection:text-slate-900">
       {/* Background Ambient Glow */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
         <div className="absolute top-[-15%] right-[-5%] w-[600px] h-[600px] rounded-full bg-[#FF6600]/5 blur-[140px]" />

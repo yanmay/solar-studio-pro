@@ -16,7 +16,7 @@ export default function PrivacyPage() {
   }, []);
 
   return (
-    <div className="professional-product-ui min-h-screen bg-[#FAF9F6] text-white antialiased selection:bg-[#FF6600]/30 selection:text-white overflow-x-hidden relative font-sans">
+    <div className="professional-product-ui min-h-screen bg-[#FAF9F6] text-slate-900 antialiased selection:bg-[#FF6600]/30 selection:text-slate-900 overflow-x-hidden relative font-sans">
       {/* Dynamic Background Gradients */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
         <div className="absolute top-[-15%] right-[-5%] w-[600px] h-[600px] rounded-full bg-[#FF6600]/5 blur-[140px]" />

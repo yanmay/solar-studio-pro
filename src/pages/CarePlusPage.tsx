@@ -69,7 +69,7 @@ export default function CarePlusPage() {
       <Header />
 
       {/* Hero */}
-      <section className="relative pt-28 pb-20 px-6 border-b border-white/[0.07]">
+      <section className="relative pt-28 pb-20 px-6 border-b border-slate-200">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -107,7 +107,7 @@ export default function CarePlusPage() {
       </section>
 
       {/* Sound Familiar? (Orphaned Solar Customers) */}
-      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
+      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-slate-200">
         <div className="max-w-2xl mb-10">
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EA580C] mb-2">
             Sound Familiar?
@@ -133,7 +133,7 @@ export default function CarePlusPage() {
       </section>
 
       {/* How Care+ Works */}
-      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
+      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-slate-200">
         <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 mb-10">
           How Care+ works.
         </h2>

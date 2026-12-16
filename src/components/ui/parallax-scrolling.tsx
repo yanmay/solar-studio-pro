@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "@studio-freight/lenis";
@@ -59,7 +59,7 @@ export function ParallaxComponent() {
           <div data-parallax-layer="1" className="parallax-band__layer parallax-band__layer--terrain" />
           <div data-parallax-layer="2" className="parallax-band__layer parallax-band__layer--haze" />
           <div data-parallax-layer="3" className="parallax-band__layer-title">
-            <p className="parallax-band__eyebrow !text-[#FF8B3D] !opacity-100">AI Rooftop Analysis</p>
+            <p className="parallax-band__eyebrow !text-[#EA580C] !opacity-100">AI Rooftop Analysis</p>
             <h2 id="parallax-title" className="parallax-band__title">Read the roof.<br /><em>See the yield.</em></h2>
           </div>
           <div data-parallax-layer="4" className="parallax-band__layer parallax-band__layer--grid" />
@@ -69,7 +69,7 @@ export function ParallaxComponent() {
       <div className="parallax-band__content">
         <span className="parallax-band__rule" />
         <p>Satellite geometry, irradiance and tariff intelligence in one continuous view.</p>
-        <span className="parallax-band__index !text-white/60">SOLARSCAN AI / GEOSPATIAL ENGINE</span>
+        <span className="parallax-band__index !text-slate-500">SOLARSCAN AI / GEOSPATIAL ENGINE</span>
       </div>
     </section>
   );

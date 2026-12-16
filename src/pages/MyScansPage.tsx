@@ -90,7 +90,7 @@ export default function MyScansPage() {
   const unlockedCount = scans.filter(s => s.is_full_unlocked).length;
 
   return (
-    <div className="text-white antialiased pb-24 selection:bg-[#FF6600]/30 selection:text-white relative overflow-x-hidden">
+    <div className="text-slate-900 antialiased pb-24 selection:bg-[#FF6600]/30 selection:text-slate-900 relative overflow-x-hidden">
       {/* Ambient Glow Blobs — ui-ux-pro-max animated dark cinema */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
         <div
@@ -123,14 +123,14 @@ export default function MyScansPage() {
 
         {/* Page Title — Calistoga hero */}
         <section className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-white/5 border border-white/10 text-[#FF6600] text-[10px] font-mono font-bold uppercase tracking-[0.12em]">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-100/80 border border-slate-200 text-[#FF6600] text-[10px] font-mono font-bold uppercase tracking-[0.12em]">
             <HardDrive className="w-3.5 h-3.5" />
             <span>Analysis Repository</span>
           </div>
-          <h1 className="text-4xl sm:text-5xl text-white leading-tight" style={{ fontFamily: "'Calistoga', serif", fontWeight: 400 }}>
+          <h1 className="text-4xl sm:text-5xl text-slate-900 leading-tight" style={{ fontFamily: "'Calistoga', serif", fontWeight: 400 }}>
             My Scans
           </h1>
-          <p className="text-sm text-white/50 font-light max-w-xl leading-relaxed">
+          <p className="text-sm text-slate-500 font-light max-w-xl leading-relaxed">
             Access, review, and reopen your saved rooftop solar performance analyses. Every scan is stored securely to your account.
           </p>
         </section>
@@ -139,22 +139,22 @@ export default function MyScansPage() {
         {!loading && scans.length > 0 && (
           <section className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[
-              { label: "Total Scans", value: `${scans.length}`, sub: "Analysis sessions", icon: <ScanLine className="w-4 h-4 text-[#FF6600]" />, color: "text-white" },
+              { label: "Total Scans", value: `${scans.length}`, sub: "Analysis sessions", icon: <ScanLine className="w-4 h-4 text-[#FF6600]" />, color: "text-slate-900" },
               { label: "Total Capacity", value: `${totalKwp.toFixed(1)} kWp`, sub: "Aggregated system size", icon: <Zap className="w-4 h-4 text-[#FF6600]" />, color: "text-[#FF6600]" },
               { label: "Total Panels", value: `${totalPanels}`, sub: "Across all analyses", icon: <Sun className="w-4 h-4 text-amber-400" />, color: "text-amber-400" },
               { label: "Full Reports", value: `${unlockedCount}`, sub: `${scans.length - unlockedCount} preview mode`, icon: <BarChart3 className="w-4 h-4 text-emerald-400" />, color: "text-emerald-400" },
             ].map((stat, i) => (
               <div
                 key={i}
-                className="p-5 rounded-3xl border border-white/10 bg-[#0A0A0A]/90 backdrop-blur-2xl group hover:border-[#FF6600]/30 shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
+                className="p-5 rounded-3xl border border-slate-200 bg-[#FAF9F6] backdrop-blur-2xl group hover:border-[#FF6600]/30 shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
                 style={{ transition: `all 300ms ${EASING}` }}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-mono font-bold text-white/40 uppercase tracking-[0.12em]">{stat.label}</span>
+                  <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-[0.12em]">{stat.label}</span>
                   {stat.icon}
                 </div>
                 <div className={`font-mono text-2xl font-bold ${stat.color}`}>{stat.value}</div>
-                <div className="text-[10px] font-mono text-white/30 mt-1">{stat.sub}</div>
+                <div className="text-[10px] font-mono text-slate-400 mt-1">{stat.sub}</div>
               </div>
             ))}
           </section>
@@ -163,13 +163,13 @@ export default function MyScansPage() {
         {/* Search Bar */}
         {!loading && scans.length > 0 && (
           <div className="relative max-w-md">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30 pointer-events-none" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
             <input
               type="text"
               placeholder="Search by address…"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="w-full h-11 pl-11 pr-4 rounded-2xl bg-white/[0.04] border border-white/10 text-[13px] text-white placeholder:text-white/20 focus:outline-none focus:border-[#FF6600]/50 focus:ring-2 focus:ring-[#FF6600]/10"
+              className="w-full h-11 pl-11 pr-4 rounded-2xl bg-slate-50 border border-slate-200 text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF6600]/50 focus:ring-2 focus:ring-[#FF6600]/10"
               style={{ transition: `all 200ms ${EASING}` }}
             />
           </div>
@@ -177,22 +177,22 @@ export default function MyScansPage() {
 
         {/* Loading State — skeleton */}
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-28 gap-4 bg-[#0A0A0A]/60 border border-white/10 backdrop-blur-2xl rounded-3xl">
+          <div className="flex flex-col items-center justify-center py-28 gap-4 bg-[#FAF9F6] border border-slate-200 backdrop-blur-2xl rounded-3xl">
             <div className="w-10 h-10 rounded-full border-2 border-t-transparent border-[#FF6600] animate-spin" />
-            <span className="text-xs font-mono text-white/40 uppercase tracking-widest">Loading scan history…</span>
+            <span className="text-xs font-mono text-slate-500 uppercase tracking-widest">Loading scan history…</span>
           </div>
 
         ) : scans.length === 0 ? (
           /* Empty State */
           <div
-            className="p-12 text-center rounded-3xl border border-white/10 bg-[#0A0A0A]/90 backdrop-blur-2xl max-w-md mx-auto space-y-7 shadow-2xl"
+            className="p-12 text-center rounded-3xl border border-slate-200 bg-[#FAF9F6] backdrop-blur-2xl max-w-md mx-auto space-y-7 shadow-2xl"
           >
             <div className="w-16 h-16 rounded-2xl bg-[#FF6600]/10 border border-[#FF6600]/20 flex items-center justify-center mx-auto">
               <HardDrive className="w-7 h-7 text-[#FF6600]" />
             </div>
             <div className="space-y-2">
-              <h3 className="text-xl font-bold text-white" style={{ fontFamily: "'Calistoga', serif", fontWeight: 400 }}>No scans stored yet</h3>
-              <p className="text-xs text-white/40 leading-relaxed">
+              <h3 className="text-xl font-bold text-slate-900" style={{ fontFamily: "'Calistoga', serif", fontWeight: 400 }}>No scans stored yet</h3>
+              <p className="text-xs text-slate-500 leading-relaxed">
                 You haven't run any rooftop solar analyses under this account. Run your first scan to get started.
               </p>
             </div>
@@ -209,8 +209,8 @@ export default function MyScansPage() {
           </div>
 
         ) : filtered.length === 0 ? (
-          <div className="py-20 text-center text-white/40 text-sm font-mono">
-            No scans matched "<span className="text-white/60">{searchQuery}</span>"
+          <div className="py-20 text-center text-slate-500 text-sm font-mono">
+            No scans matched "<span className="text-slate-600">{searchQuery}</span>"
           </div>
 
         ) : (
@@ -219,7 +219,7 @@ export default function MyScansPage() {
             {filtered.map((scan) => (
               <div
                 key={scan.id}
-                className="scan-card group relative p-6 rounded-3xl border border-white/10 bg-[#0A0A0A]/90 backdrop-blur-2xl flex flex-col justify-between gap-6 shadow-2xl overflow-hidden hover:border-[#FF6600]/40"
+                className="scan-card group relative p-6 rounded-3xl border border-slate-200 bg-[#FAF9F6] backdrop-blur-2xl flex flex-col justify-between gap-6 shadow-2xl overflow-hidden hover:border-[#FF6600]/40"
                 style={{ transition: `all 300ms ${EASING}` }}
               >
                 {/* Orange top-line accent on hover */}
@@ -235,7 +235,7 @@ export default function MyScansPage() {
                 <div className="space-y-4">
                   {/* Header row: date + status badge */}
                   <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-1.5 text-[10px] text-white/40 font-mono">
+                    <div className="flex items-center gap-1.5 text-[10px] text-slate-500 font-mono">
                       <Calendar className="w-3.5 h-3.5 text-[#FF6600]" />
                       {format(new Date(scan.created_at), "PPP")}
                     </div>
@@ -250,10 +250,10 @@ export default function MyScansPage() {
 
                   {/* Address + Coordinates */}
                   <div>
-                    <h3 className="font-semibold text-white text-sm leading-snug group-hover:text-[#FF6600] transition-colors line-clamp-2" style={{ transition: `color 200ms ${EASING}` }}>
+                    <h3 className="font-semibold text-slate-900 text-sm leading-snug group-hover:text-[#FF6600] transition-colors line-clamp-2" style={{ transition: `color 200ms ${EASING}` }}>
                       {scan.address || "Rooftop Coordinates Scan"}
                     </h3>
-                    <div className="flex items-center gap-1.5 text-[10px] text-white/40 font-mono mt-1.5">
+                    <div className="flex items-center gap-1.5 text-[10px] text-slate-500 font-mono mt-1.5">
                       <MapPin className="w-3 h-3 text-[#FF6600] shrink-0" />
                       <span>{scan.latitude.toFixed(4)}°, {scan.longitude.toFixed(4)}°</span>
                     </div>
@@ -262,17 +262,17 @@ export default function MyScansPage() {
                   {/* Stats mini-bento */}
                   {scan.solar_reports && (
                     <div className="grid grid-cols-3 gap-2">
-                      <div className="p-2.5 rounded-2xl border border-white/[0.06] bg-white/[0.02] text-center">
-                        <div className="text-[9px] text-white/30 font-mono uppercase tracking-wider mb-1">Size</div>
+                      <div className="p-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-center">
+                        <div className="text-[9px] text-slate-400 font-mono uppercase tracking-wider mb-1">Size</div>
                         <div className="text-xs font-bold text-[#FF6600] font-mono">{scan.solar_reports.system_size_kwp}kWp</div>
                       </div>
-                      <div className="p-2.5 rounded-2xl border border-white/[0.06] bg-white/[0.02] text-center">
-                        <div className="text-[9px] text-white/30 font-mono uppercase tracking-wider mb-1">Panels</div>
-                        <div className="text-xs font-bold text-white font-mono">{scan.solar_reports.panel_count}</div>
+                      <div className="p-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-center">
+                        <div className="text-[9px] text-slate-400 font-mono uppercase tracking-wider mb-1">Panels</div>
+                        <div className="text-xs font-bold text-slate-900 font-mono">{scan.solar_reports.panel_count}</div>
                       </div>
-                      <div className="p-2.5 rounded-2xl border border-white/[0.06] bg-white/[0.02] text-center">
-                        <div className="text-[9px] text-white/30 font-mono uppercase tracking-wider mb-1">Area</div>
-                        <div className="text-xs font-bold text-white font-mono">{scan.solar_reports.total_roof_area_sqm}m²</div>
+                      <div className="p-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-center">
+                        <div className="text-[9px] text-slate-400 font-mono uppercase tracking-wider mb-1">Area</div>
+                        <div className="text-xs font-bold text-slate-900 font-mono">{scan.solar_reports.total_roof_area_sqm}m²</div>
                       </div>
                     </div>
                   )}
@@ -281,7 +281,7 @@ export default function MyScansPage() {
                 {/* CTA — transitions to orange on card hover */}
                 <button
                   onClick={() => handleOpenScan(scan)}
-                  className="w-full h-11 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer border border-white/10 text-white/60 bg-white/5 group-hover:bg-[#FF6600] group-hover:text-black group-hover:border-transparent group-hover:shadow-lg group-hover:shadow-[#FF6600]/20"
+                  className="w-full h-11 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer border border-slate-200 text-slate-600 bg-slate-100/80 group-hover:bg-[#FF6600] group-hover:text-white group-hover:border-transparent group-hover:shadow-lg group-hover:shadow-[#FF6600]/20"
                   style={{ transition: `all 250ms ${EASING}` }}
                 >
                   Open Analysis Studio <ArrowRight className="w-3.5 h-3.5" />

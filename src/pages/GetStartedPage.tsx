@@ -57,7 +57,7 @@ export default function GetStartedPage() {
   }, []);
 
   return (
-    <div className="min-h-[100dvh] bg-[#FAF9F6] text-white antialiased flex flex-col justify-between px-5 py-8 md:px-10 md:py-12 selection:bg-[#FF6600]/30">
+    <div className="min-h-[100dvh] bg-[#FAF9F6] text-slate-900 antialiased flex flex-col justify-between px-5 py-8 md:px-10 md:py-12 selection:bg-[#FF6600]/30">
       {/* Top minimal bar */}
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between">
         <Link
@@ -109,8 +109,8 @@ export default function GetStartedPage() {
                 onClick={() => navigate(item.to)}
                 className={`group relative flex flex-col justify-between text-left rounded-2xl p-6 transition-all duration-200 cursor-pointer active:scale-[0.99] ${
                   isPrimary
-                    ? "border border-[#FF6600]/60 bg-gradient-to-br from-[#FF6600]/14 via-[#0D0D10] to-[#0A0A0D] shadow-[0_16px_50px_rgba(255,102,0,0.14)] hover:border-[#FF6600]"
-                    : "border border-slate-200 bg-[#0B0B0E] hover:border-slate-300 hover:bg-[#101014]"
+                    ? "border border-[#FF6600]/60 bg-gradient-to-br from-orange-50 via-white to-white shadow-[0_16px_45px_rgba(255,102,0,0.12)] hover:border-[#FF6600]"
+                    : "border border-slate-200 bg-white shadow-sm hover:border-slate-300 hover:bg-slate-50/70"
                 }`}
               >
                 <div>
@@ -119,7 +119,7 @@ export default function GetStartedPage() {
                       className={`grid h-11 w-11 place-items-center rounded-xl border ${
                         isPrimary
                           ? "border-[#FF6600]/40 bg-[#FF6600]/15 text-[#EA580C]"
-                          : "border-white/12 bg-slate-50 text-slate-800 group-hover:text-[#EA580C] group-hover:border-[#FF6600]/30"
+                          : "border-slate-200 bg-slate-50 text-slate-800 group-hover:text-[#EA580C] group-hover:border-[#FF6600]/30"
                       } transition-colors`}
                     >
                       <Icon className="h-5 w-5" />
@@ -127,7 +127,7 @@ export default function GetStartedPage() {
                     <span
                       className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider uppercase ${
                         isPrimary
-                          ? "bg-[#FF6600]/20 text-[#FF9A55]"
+                          ? "bg-orange-100 text-[#EA580C]"
                           : "bg-slate-100 text-slate-600"
                       }`}
                     >
@@ -155,7 +155,7 @@ export default function GetStartedPage() {
                     className={`grid h-8 w-8 place-items-center rounded-full transition-transform duration-200 group-hover:translate-x-0.5 ${
                       isPrimary
                         ? "bg-[#FF6600] text-white"
-                        : "bg-white/[0.08] text-white group-hover:bg-[#FF6600] group-hover:text-white"
+                        : "bg-slate-100 text-slate-700 group-hover:bg-[#FF6600] group-hover:text-white"
                     }`}
                   >
                     <ArrowRight className="h-4 w-4" />

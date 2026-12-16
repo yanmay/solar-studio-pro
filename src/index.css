@@ -1493,21 +1493,23 @@
     }
   }
 
-  /* Branded parallax transition between the hero and the information sections. */
+  /* Branded sunlit parallax transition between the hero and the information sections. */
   .parallax-band {
     position: relative;
-    min-height: 760px;
+    min-height: 700px;
     overflow: hidden;
-    background: #050505;
-    color: #fff;
+    background: #FAF9F6;
+    color: #0F172A;
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
   }
 
   .parallax-band__visuals {
     position: relative;
-    min-height: 650px;
+    min-height: 600px;
     overflow: hidden;
     isolation: isolate;
-    background: #090706;
+    background: #F3EFE6;
   }
 
   .parallax-band__layers,
@@ -1521,15 +1523,14 @@
   .parallax-band__layer--terrain {
     inset: -12%;
     background: url("/hero-bg.webp") center 62% / cover no-repeat;
-    filter: saturate(.8) contrast(1.08);
-    opacity: .72;
+    filter: saturate(1.1) contrast(1.02) brightness(1.15);
+    opacity: .26;
   }
 
   .parallax-band__layer--haze {
     background:
-      radial-gradient(circle at 72% 32%, rgba(255, 153, 64, .34), transparent 30%),
-      linear-gradient(180deg, rgba(4, 4, 4, .05) 0%, rgba(4, 4, 4, .74) 92%);
-    mix-blend-mode: screen;
+      radial-gradient(circle at 72% 32%, rgba(255, 138, 50, .22), transparent 36%),
+      linear-gradient(180deg, rgba(250, 249, 246, .35) 0%, rgba(250, 249, 246, .88) 92%);
   }
 
   .parallax-band__layer-title {
@@ -1543,9 +1544,10 @@
 
   .parallax-band__eyebrow,
   .parallax-band__index {
-    color: #ff8a32;
+    color: #EA580C;
     font-family: "JetBrains Mono", monospace;
     font-size: 0.78rem;
+    font-weight: 700;
     letter-spacing: .16em;
     text-transform: uppercase;
   }
@@ -1556,19 +1558,20 @@
     font-size: clamp(3rem, 8vw, 8.5rem);
     line-height: .92;
     letter-spacing: -.05em;
-    font-weight: 600;
+    font-weight: 800;
+    color: #0F172A;
   }
 
   .parallax-band__title em {
-    color: #ff8a32;
+    color: #FF5E00;
     font-style: normal;
   }
 
   .parallax-band__layer--grid {
     inset: -10%;
     z-index: 3;
-    opacity: .45;
-    background-image: linear-gradient(rgba(255, 255, 255, .12) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .12) 1px, transparent 1px);
+    opacity: .42;
+    background-image: linear-gradient(rgba(15, 23, 42, .10) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 23, 42, .10) 1px, transparent 1px);
     background-size: 88px 88px;
     mask-image: linear-gradient(135deg, transparent 8%, black 52%, transparent 92%);
     transform: perspective(700px) rotateX(58deg) scale(1.55) translateY(22%);
@@ -1578,7 +1581,7 @@
   .parallax-band__vignette {
     z-index: 4;
     pointer-events: none;
-    background: linear-gradient(90deg, rgba(0, 0, 0, .72), transparent 48%, rgba(0, 0, 0, .38)), linear-gradient(0deg, #050505 0%, transparent 32%, rgba(0, 0, 0, .25) 100%);
+    background: linear-gradient(90deg, rgba(250, 249, 246, .85), transparent 52%, rgba(250, 249, 246, .55)), linear-gradient(0deg, #FAF9F6 0%, transparent 35%, rgba(250, 249, 246, .45) 100%);
   }
 
   .parallax-band__content {
@@ -1587,8 +1590,8 @@
     gap: 1rem;
     max-width: 1200px;
     margin: 0 auto;
-    padding: 2.4rem 1.5rem 3.2rem;
-    color: rgba(255, 255, 255, .55);
+    padding: 2.2rem 1.5rem 2.8rem;
+    color: #475569;
     font-size: .85rem;
   }
 
@@ -1598,15 +1601,15 @@
 
   .parallax-band__rule {
     width: 2.8rem;
-    height: 1px;
+    height: 2px;
     background: #ff6600;
     flex: 0 0 auto;
   }
 
   .parallax-band__index {
     margin-left: auto;
-    color: rgba(255, 255, 255, .3);
-    font-size: .6rem;
+    color: #64748B;
+    font-size: .68rem;
   }
 
   @media (max-width: 640px) {

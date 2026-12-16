@@ -70,7 +70,7 @@ export default function EducationPage() {
       <Header />
 
       {/* Hero + Live Search */}
-      <section className="pt-28 pb-16 px-6 border-b border-white/[0.07]">
+      <section className="pt-28 pb-16 px-6 border-b border-slate-200">
         <div className="mx-auto max-w-4xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#FF6600]/35 bg-[#FF6600]/10 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#EA580C] mb-5">
             <BookOpen className="h-3.5 w-3.5" /> Homeowner Knowledge Base

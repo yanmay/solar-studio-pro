@@ -35,7 +35,7 @@ export default defineConfig(({ mode }) => {
           "galaxystarfield.png",
         ],
         manifest: {
-          name: "SolarScan AI — Rooftop Solar Analyser",
+          name: "SolarScan AI ï¿½ Rooftop Solar Analyser",
           short_name: "SolarScan AI",
           description: "AI-powered rooftop solar analysis for India. Estimate kWh, savings, PM Surya Ghar subsidy & COâ‚‚ from a satellite view.",
           theme_color: "#F59E0B",
@@ -130,7 +130,7 @@ export default defineConfig(({ mode }) => {
 
               rawServer.on("request", (req: any, res: any) => {
                 const url = req.url || "";
-                if (url.startsWith("/api")) {
+                if (url.startsWith("/api") && !url.startsWith("/api/docs")) {
                   import("module")
                     .then(({ createRequire }) => {
                       const requireCjs = createRequire(import.meta.url);

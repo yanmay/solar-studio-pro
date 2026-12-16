@@ -95,7 +95,7 @@ export default function ContactPage() {
               {errorMsg && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2.5 rounded-xl border border-red-500/25 bg-red-500/10 p-3.5 text-xs text-red-300"
+                  className="flex items-start gap-2.5 rounded-xl border border-red-500/25 bg-red-500/10 p-3.5 text-xs text-red-600"
                 >
                   <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>{errorMsg}</span>

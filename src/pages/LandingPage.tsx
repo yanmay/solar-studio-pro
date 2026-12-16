@@ -337,7 +337,7 @@ const LandingPage = () => {
         </section>
 
         {/* ── SolarNet Technology ──────────────────────────── */}
-        <section className="py-24 md:py-36 bg-[#0a0a0a] border-b border-slate-200/70 relative overflow-hidden reveal-on-scroll" id="technology">
+        <section className="py-24 md:py-36 bg-[#FAF9F6] border-b border-slate-200/70 relative overflow-hidden reveal-on-scroll" id="technology">
           <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: "radial-gradient(ellipse at 80% 50%, rgba(255,102,0,0.05) 0%, transparent 55%)" }} />
           
           <style>{`
@@ -418,7 +418,7 @@ const LandingPage = () => {
         </section>
 
         {/* ── Stats ────────────────────────────────────────── */}
-        <section className="py-24 md:py-32 bg-[#0a0a0a] border-b border-slate-200/70 text-center reveal-on-scroll">
+        <section className="py-24 md:py-32 bg-[#FAF9F6] border-b border-slate-200/70 text-center reveal-on-scroll">
           <div className="max-w-[1200px] mx-auto px-6">
             <p className="text-sm text-slate-500 mb-2">{t("landing.statsHeadingLabel")}</p>
             <p className="text-[11px] font-mono text-neutral-700 uppercase tracking-[0.2em] mb-16">{t("landing.statsHeadingCaption")}</p>
@@ -462,12 +462,12 @@ const LandingPage = () => {
               ].map((item, idx) => (
                 <div
                   key={idx}
-                  className="reveal-on-scroll bg-[#0f0f0f] border border-slate-200/70 rounded-2xl p-8 group hover:border-[#FF6600]/25 transition-all duration-500 cursor-pointer"
+                  className="reveal-on-scroll bg-white shadow-sm border border-slate-200/70 rounded-2xl p-8 group hover:border-[#FF6600]/25 transition-all duration-500 cursor-pointer"
                   style={{ transitionDelay: `${idx * 100}ms` }}
                   onClick={() => navigate("/map")}
                 >
                   <div className="flex items-start justify-between mb-8">
-                    <span className="text-6xl font-mono font-black text-slate-900/4 group-hover:text-[#FF6600]/10 transition-colors leading-none">{item.step}</span>
+                    <span className="text-6xl font-mono font-black text-slate-200 group-hover:text-[#FF6600]/10 transition-colors leading-none">{item.step}</span>
                     <div className="text-[#FF6600] flex items-center justify-center transition-colors duration-300">
                       <item.Icon size={28} color="currentColor" />
                     </div>
@@ -485,7 +485,7 @@ const LandingPage = () => {
         </section>
 
         {/* ── City Navigator ────────────────────────────────── */}
-        <section className="py-24 bg-[#0a0a0a] border-b border-slate-200/70 reveal-on-scroll">
+        <section className="py-24 bg-[#FAF9F6] border-b border-slate-200/70 reveal-on-scroll">
           <div className="max-w-[1200px] mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-12">
             <div className="md:col-span-4 flex flex-col gap-3 slide-in-left">
               {/* Plain text label */}

@@ -63,7 +63,7 @@ export default function SolarPanelsPage() {
       <Header />
 
       {/* Hero */}
-      <section className="relative pt-28 pb-20 px-6 border-b border-white/[0.07]">
+      <section className="relative pt-28 pb-20 px-6 border-b border-slate-200">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -101,7 +101,7 @@ export default function SolarPanelsPage() {
       </section>
 
       {/* 3 Pillars */}
-      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
+      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-slate-200">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
@@ -140,7 +140,7 @@ export default function SolarPanelsPage() {
       </section>
 
       {/* Technical Specification Matrix */}
-      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
+      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-slate-200">
         <div className="mb-10">
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EA580C] mb-2">
             Verified Hardware Specs
@@ -168,7 +168,7 @@ export default function SolarPanelsPage() {
       </section>
 
       {/* 2-Column Panel FAQs */}
-      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
+      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-slate-200">
         <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 mb-8">
           Solar panel questions, answered.
         </h2>

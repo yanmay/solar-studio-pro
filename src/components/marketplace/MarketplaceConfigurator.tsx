@@ -230,7 +230,7 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
                     onClick={() => setOffsetPct(opt.pct)}
                     className={`rounded-2xl border px-3 py-3 text-left transition-all cursor-pointer ${
                       active
-                        ? "border-[#FF6600] bg-[#FF6600]/15 text-white shadow-[0_0_20px_rgba(255,102,0,0.18)]"
+                        ? "border-[#FF6600] bg-orange-50 text-slate-900 shadow-[0_0_20px_rgba(255,102,0,0.18)]"
                         : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:text-slate-900"
                     }`}
                   >
@@ -265,7 +265,7 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
                     onClick={() => setBatteryKwh(opt.kwh)}
                     className={`rounded-2xl border px-3.5 py-3 text-left transition-all cursor-pointer ${
                       active
-                        ? "border-[#FF6600] bg-[#FF6600]/15 text-white shadow-[0_0_20px_rgba(255,102,0,0.18)]"
+                        ? "border-[#FF6600] bg-orange-50 text-slate-900 shadow-[0_0_20px_rgba(255,102,0,0.18)]"
                         : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:text-slate-900"
                     }`}
                   >
@@ -294,7 +294,7 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
                 onClick={() => setPaymentShape("loan")}
                 className={`rounded-2xl border px-4 py-3.5 text-left transition-all cursor-pointer flex items-start gap-3 ${
                   paymentShape === "loan"
-                    ? "border-[#FF6600] bg-[#FF6600]/15 text-white shadow-[0_0_20px_rgba(255,102,0,0.18)]"
+                    ? "border-[#FF6600] bg-orange-50 text-slate-900 shadow-[0_0_20px_rgba(255,102,0,0.18)]"
                     : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:text-slate-900"
                 }`}
               >
@@ -313,7 +313,7 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
                 onClick={() => setPaymentShape("cash")}
                 className={`rounded-2xl border px-4 py-3.5 text-left transition-all cursor-pointer flex items-start gap-3 ${
                   paymentShape === "cash"
-                    ? "border-[#FF6600] bg-[#FF6600]/15 text-white shadow-[0_0_20px_rgba(255,102,0,0.18)]"
+                    ? "border-[#FF6600] bg-orange-50 text-slate-900 shadow-[0_0_20px_rgba(255,102,0,0.18)]"
                     : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:text-slate-900"
                 }`}
               >
@@ -352,7 +352,7 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
                       onClick={() => setEvProfile(ev.id)}
                       className={`rounded-xl border px-2.5 py-2 text-left transition-all cursor-pointer ${
                         active
-                          ? "border-[#FF6600] bg-[#FF6600]/15 text-white"
+                          ? "border-[#FF6600] bg-orange-50 text-slate-900"
                           : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:text-slate-900"
                       }`}
                     >

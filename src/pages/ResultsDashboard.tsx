@@ -103,7 +103,7 @@ function ConfidenceCircle({ score }: ConfidenceCircleProps) {
       <div className="relative w-36 h-36 flex items-center justify-center">
         {/* Glow behind the ring */}
         <div 
-          className={`absolute inset-4 rounded-full border border-white/5 bg-[#0A0A0A]/80 backdrop-blur-md transition-all ${glowClass}`} 
+          className={`absolute inset-4 rounded-full border border-slate-200/70 bg-[#FAF9F6] backdrop-blur-md transition-all ${glowClass}`} 
         />
         
         <svg className="w-full h-full transform -rotate-90" viewBox="0 0 130 130">
@@ -136,7 +136,7 @@ function ConfidenceCircle({ score }: ConfidenceCircleProps) {
           <span className="font-mono text-3xl font-bold tracking-tighter" style={{ color }}>
             {percentage}%
           </span>
-          <span className="text-[9px] uppercase tracking-widest text-white/40 font-mono font-bold">
+          <span className="text-[9px] uppercase tracking-widest text-slate-500 font-mono font-bold">
             Scan Quality
           </span>
         </div>
@@ -292,7 +292,7 @@ export default function ResultsDashboard() {
   };
 
   return (
-    <div className="text-white font-sans antialiased pb-16 pt-4 relative selection:bg-[#FF6600]/30 selection:text-white">
+    <div className="text-slate-900 font-sans antialiased pb-16 pt-4 relative selection:bg-[#FF6600]/30 selection:text-slate-900">
       {/* Background Ambient Glow */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
         <div className="absolute top-[-15%] right-[-5%] w-[600px] h-[600px] rounded-full bg-[#FF6600]/5 blur-[140px]" />
@@ -307,15 +307,15 @@ export default function ResultsDashboard() {
           <motion.div 
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-[#0A0A0A] border border-[#FF6600]/30 text-white px-5 py-3.5 text-xs rounded-2xl flex items-center justify-between gap-4 shadow-2xl backdrop-blur-2xl"
+            className="bg-[#FAF9F6] border border-[#FF6600]/30 text-slate-900 px-5 py-3.5 text-xs rounded-2xl flex items-center justify-between gap-4 shadow-2xl backdrop-blur-2xl"
           >
             <div className="flex items-center gap-2.5">
               <Sparkles className="w-4 h-4 text-[#FF6600] shrink-0 animate-pulse" />
-              <span className="text-white/80">Viewing <strong className="text-white font-bold">Sample Solar Report</strong>. Launch a custom rooftop scan to analyze your own property.</span>
+              <span className="text-slate-800">Viewing <strong className="text-slate-900 font-bold">Sample Solar Report</strong>. Launch a custom rooftop scan to analyze your own property.</span>
             </div>
             <button
               onClick={() => navigate("/map")}
-              className="bg-[#FF6600] hover:bg-orange-500 text-black text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-xl shrink-0 transition-all active:scale-95 cursor-pointer border-none shadow-lg shadow-[#FF6600]/20"
+              className="bg-[#FF6600] hover:bg-orange-500 text-white text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-xl shrink-0 transition-all active:scale-95 cursor-pointer border-none shadow-lg shadow-[#FF6600]/20"
             >
               Scan Now
             </button>
@@ -324,11 +324,11 @@ export default function ResultsDashboard() {
 
         {/* Title */}
         <section className="flex flex-col gap-1.5">
-          <div className="flex items-center gap-2 text-xs font-mono text-white/50">
+          <div className="flex items-center gap-2 text-xs font-mono text-slate-500">
             <MapPin className="w-3.5 h-3.5 text-[#FF6600]" />
             <span>{analysis.location?.label || "Selected Roof Location"}</span>
           </div>
-          <h1 className="text-2xl md:text-4xl font-extrabold text-white tracking-tight">
+          <h1 className="text-2xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
             Rooftop Solar Diagnostic <span className="text-[#FF6600] font-semibold">Dashboard</span>
           </h1>
         </section>
@@ -342,8 +342,8 @@ export default function ResultsDashboard() {
         >
           {/* 1. Left Navigation Sidebar */}
           <motion.div variants={itemFadeIn} className="lg:col-span-3 flex flex-col gap-4 self-start">
-            <div className="p-4 flex flex-col gap-1 bg-[#0A0A0A]/90 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-white/40 mb-2 px-3">
+            <div className="p-4 flex flex-col gap-1 bg-[#FAF9F6] backdrop-blur-2xl border border-slate-200 rounded-3xl shadow-2xl">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 mb-2 px-3">
                 Report Navigation
               </div>
               {menuItems.map((item) => {
@@ -355,12 +355,12 @@ export default function ResultsDashboard() {
                     onClick={() => setActiveTab(item.id)}
                     className={`flex items-center justify-between px-3.5 py-3 rounded-2xl text-left text-xs transition-all duration-200 cursor-pointer ${
                       isActive 
-                        ? "bg-[#FF6600] text-black font-bold shadow-lg shadow-[#FF6600]/20 border-none" 
-                        : "text-white/60 hover:text-white hover:bg-white/5 border border-transparent"
+                        ? "bg-[#FF6600] text-white font-bold shadow-lg shadow-[#FF6600]/20 border-none" 
+                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 border border-transparent"
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <Icon className={`w-4 h-4 ${isActive ? "text-black" : "text-white/40"}`} />
+                      <Icon className={`w-4 h-4 ${isActive ? "text-black" : "text-slate-500"}`} />
                       <span>{item.label}</span>
                     </div>
                     {isActive && (
@@ -372,18 +372,18 @@ export default function ResultsDashboard() {
             </div>
 
             {/* Quick summary stats in sidebar */}
-            <div className="p-5 flex flex-col gap-3 bg-[#0A0A0A]/90 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-white/40">Scan Metadata</span>
-              <div className="flex justify-between text-xs py-1.5 border-b border-white/5">
-                <span className="text-white/50">Total Roof Area</span>
-                <span className="font-mono text-white font-bold">{analysis.rooftop.drawnAreaM2} m²</span>
+            <div className="p-5 flex flex-col gap-3 bg-[#FAF9F6] backdrop-blur-2xl border border-slate-200 rounded-3xl shadow-2xl">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">Scan Metadata</span>
+              <div className="flex justify-between text-xs py-1.5 border-b border-slate-200/70">
+                <span className="text-slate-500">Total Roof Area</span>
+                <span className="font-mono text-slate-900 font-bold">{analysis.rooftop.drawnAreaM2} m²</span>
               </div>
-              <div className="flex justify-between text-xs py-1.5 border-b border-white/5">
-                <span className="text-white/50">Usable Roof Area</span>
-                <span className="font-mono text-white font-bold">{analysis.rooftop.usableAreaM2} m²</span>
+              <div className="flex justify-between text-xs py-1.5 border-b border-slate-200/70">
+                <span className="text-slate-500">Usable Roof Area</span>
+                <span className="font-mono text-slate-900 font-bold">{analysis.rooftop.usableAreaM2} m²</span>
               </div>
               <div className="flex justify-between text-xs py-1.5">
-                <span className="text-white/50">System Capacity</span>
+                <span className="text-slate-500">System Capacity</span>
                 <span className="font-mono text-[#FF6600] font-bold">{capacityKw.toFixed(2)} kWp</span>
               </div>
             </div>
@@ -393,7 +393,7 @@ export default function ResultsDashboard() {
           <motion.div variants={itemFadeIn} className="md:col-span-2 lg:col-span-6 flex flex-col gap-6">
             
             {/* Top: Confidence Score Card */}
-            <div className="flex flex-col sm:flex-row items-center gap-6 p-6 sm:p-8 bg-[#0A0A0A]/90 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl hover:border-[#FF6600]/40 transition-all duration-200">
+            <div className="flex flex-col sm:flex-row items-center gap-6 p-6 sm:p-8 bg-[#FAF9F6] backdrop-blur-2xl border border-slate-200 rounded-3xl shadow-2xl hover:border-[#FF6600]/40 transition-all duration-200">
               <ConfidenceCircle score={confidenceScore} />
               
               <div className="flex-1 space-y-2 text-center sm:text-left">
@@ -401,21 +401,21 @@ export default function ResultsDashboard() {
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>Verified Scan Accuracy</span>
                 </div>
-                <h3 className="text-lg font-bold text-white">
+                <h3 className="text-lg font-bold text-slate-900">
                   High-Fidelity AI Diagnostics
                 </h3>
-                <p className="text-xs text-white/50 leading-relaxed font-light">
+                <p className="text-xs text-slate-500 leading-relaxed font-light">
                   Rooftop footprint mapped via high-resolution satellite imagery. Solar yield calculations model local irradiance profiles and tree line shading sets.
                 </p>
               </div>
             </div>
 
             {/* Center: Solar Energy Production Card */}
-            <div className="flex flex-col gap-4 p-6 sm:p-8 bg-[#0A0A0A]/90 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl hover:border-[#FF6600]/40 transition-all duration-200">
+            <div className="flex flex-col gap-4 p-6 sm:p-8 bg-[#FAF9F6] backdrop-blur-2xl border border-slate-200 rounded-3xl shadow-2xl hover:border-[#FF6600]/40 transition-all duration-200">
               <div className="flex justify-between items-start">
                 <div className="space-y-1">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-white/40">Generation Yield</span>
-                  <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">Generation Yield</span>
+                  <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2">
                     <Sun className="w-5 h-5 text-[#FF6600] animate-pulse" />
                     Annual Clean Power
                   </h3>
@@ -427,22 +427,22 @@ export default function ResultsDashboard() {
 
               {/* Major Production Figure */}
               <div className="py-2 flex items-baseline gap-2">
-                <span className="text-4xl md:text-5xl font-mono font-bold text-white tracking-tighter">
+                <span className="text-4xl md:text-5xl font-mono font-bold text-slate-900 tracking-tighter">
                   <CountUp value={analysis.energy.annualKwh} duration={850} />
                 </span>
-                <span className="text-sm font-mono text-white/40">kWh / Year</span>
+                <span className="text-sm font-mono text-slate-500">kWh / Year</span>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 py-3 border-t border-white/5">
+              <div className="grid grid-cols-2 gap-4 py-3 border-t border-slate-200/70">
                 <div>
-                  <span className="text-[9px] font-mono uppercase tracking-wider text-white/40 block">Monthly Generation</span>
-                  <span className="font-mono text-sm text-white font-bold block mt-0.5">
+                  <span className="text-[9px] font-mono uppercase tracking-wider text-slate-500 block">Monthly Generation</span>
+                  <span className="font-mono text-sm text-slate-900 font-bold block mt-0.5">
                     <CountUp value={analysis.energy.monthlyKwh} suffix=" kWh" decimals={1} />
                   </span>
                 </div>
                 <div>
-                  <span className="text-[9px] font-mono uppercase tracking-wider text-white/40 block">Daily Average</span>
-                  <span className="font-mono text-sm text-white font-bold block mt-0.5">
+                  <span className="text-[9px] font-mono uppercase tracking-wider text-slate-500 block">Daily Average</span>
+                  <span className="font-mono text-sm text-slate-900 font-bold block mt-0.5">
                     <CountUp value={analysis.energy.dailyKwh} suffix=" kWh" decimals={1} />
                   </span>
                 </div>
@@ -450,13 +450,13 @@ export default function ResultsDashboard() {
             </div>
 
             {/* Bottom: Payback Timeline Chart */}
-            <div className="flex flex-col gap-4 p-6 sm:p-8 bg-[#0A0A0A]/90 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl hover:border-[#FF6600]/40 transition-all duration-200">
+            <div className="flex flex-col gap-4 p-6 sm:p-8 bg-[#FAF9F6] backdrop-blur-2xl border border-slate-200 rounded-3xl shadow-2xl hover:border-[#FF6600]/40 transition-all duration-200">
               <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-white/40">ROI Break-Even Forecast</span>
-                  <h3 className="text-base font-bold text-white">25-Year Cash Flow Trajectory</h3>
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">ROI Break-Even Forecast</span>
+                  <h3 className="text-base font-bold text-slate-900">25-Year Cash Flow Trajectory</h3>
                 </div>
-                <div className="text-[10px] font-mono text-[#FF6600] bg-white/5 border border-white/10 px-3 py-1 rounded-xl font-bold">
+                <div className="text-[10px] font-mono text-[#FF6600] bg-slate-100/80 border border-slate-200 px-3 py-1 rounded-xl font-bold">
                   Payback: {payback} Years
                 </div>
               </div>
@@ -496,40 +496,40 @@ export default function ResultsDashboard() {
           <motion.div variants={itemFadeIn} className="lg:col-span-3 flex flex-col gap-6">
             
             {/* Right Top: Financial Summary Card */}
-            <div className="flex flex-col gap-4 p-6 bg-[#0A0A0A]/90 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-white/40">Financial Summary</span>
+            <div className="flex flex-col gap-4 p-6 bg-[#FAF9F6] backdrop-blur-2xl border border-slate-200 rounded-3xl shadow-2xl">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">Financial Summary</span>
               
               <div className="space-y-4">
                 <div className="space-y-1">
-                  <span className="text-white/50 text-xs">Estimated System Cost</span>
-                  <div className="text-xl font-bold font-mono text-white">
+                  <span className="text-slate-500 text-xs">Estimated System Cost</span>
+                  <div className="text-xl font-bold font-mono text-slate-900">
                     <CountUp value={systemCost} prefix="₹" />
                   </div>
                 </div>
 
-                <div className="space-y-1 border-t border-white/5 pt-3">
-                  <span className="text-white/50 text-xs">PM-Surya Subsidy</span>
+                <div className="space-y-1 border-t border-slate-200/70 pt-3">
+                  <span className="text-slate-500 text-xs">PM-Surya Subsidy</span>
                   <div className="text-xl font-bold font-mono text-emerald-400">
                     <CountUp value={subsidy} prefix="-₹" />
                   </div>
                 </div>
 
-                <div className="space-y-1 border-t border-white/5 pt-3">
-                  <span className="text-white/50 text-xs">Net Out-of-Pocket</span>
+                <div className="space-y-1 border-t border-slate-200/70 pt-3">
+                  <span className="text-slate-500 text-xs">Net Out-of-Pocket</span>
                   <div className="text-xl font-bold font-mono text-[#FF6600]">
                     <CountUp value={netCost} prefix="₹" />
                   </div>
                 </div>
 
-                <div className="space-y-1 border-t border-white/5 pt-3">
-                  <span className="text-white/50 text-xs">Annual Savings</span>
-                  <div className="text-xl font-bold font-mono text-white">
+                <div className="space-y-1 border-t border-slate-200/70 pt-3">
+                  <span className="text-slate-500 text-xs">Annual Savings</span>
+                  <div className="text-xl font-bold font-mono text-slate-900">
                     <CountUp value={annualSavings} prefix="₹" />
                   </div>
                 </div>
 
-                <div className="space-y-1 border-t border-white/5 pt-3">
-                  <span className="text-white/50 text-xs">25-Year Lifecycle Savings</span>
+                <div className="space-y-1 border-t border-slate-200/70 pt-3">
+                  <span className="text-slate-500 text-xs">25-Year Lifecycle Savings</span>
                   <div className="text-xl font-bold font-mono text-emerald-400">
                     <CountUp value={analysis.financials.savings25yrInr} prefix="₹" />
                   </div>
@@ -542,7 +542,7 @@ export default function ResultsDashboard() {
               <button
                 onClick={handleDownloadPDF}
                 disabled={downloadingPdf}
-                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 text-white font-mono text-xs font-bold uppercase tracking-wider border border-white/10 transition-all cursor-pointer disabled:opacity-50 active:scale-95"
+                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-slate-100/80 hover:bg-slate-100 text-slate-900 font-mono text-xs font-bold uppercase tracking-wider border border-slate-200 transition-all cursor-pointer disabled:opacity-50 active:scale-95"
               >
                 {downloadingPdf ? (
                   <>Generating Report...</>
@@ -556,7 +556,7 @@ export default function ResultsDashboard() {
 
               <button
                 onClick={() => setIsContactOpen(true)}
-                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-[#FF6600] hover:bg-orange-500 text-black font-mono text-xs font-bold uppercase tracking-wider transition-all cursor-pointer active:scale-95 border-none shadow-lg shadow-[#FF6600]/20"
+                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-[#FF6600] hover:bg-orange-500 text-white font-mono text-xs font-bold uppercase tracking-wider transition-all cursor-pointer active:scale-95 border-none shadow-lg shadow-[#FF6600]/20"
               >
                 <PhoneCall className="w-4 h-4" />
                 Contact Installer
@@ -569,20 +569,20 @@ export default function ResultsDashboard() {
 
       {/* Installer Contact Form Popup Dialog */}
       <Dialog open={isContactOpen} onOpenChange={setIsContactOpen}>
-        <DialogContent className="bg-[#0A0A0A] border border-white/10 rounded-3xl text-white p-6 sm:p-8 max-w-md w-full mx-auto backdrop-blur-2xl shadow-2xl">
+        <DialogContent className="bg-[#FAF9F6] border border-slate-200 rounded-3xl text-slate-900 p-6 sm:p-8 max-w-md w-full mx-auto backdrop-blur-2xl shadow-2xl">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-white flex items-center gap-2">
+            <DialogTitle className="text-xl font-bold text-slate-900 flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-[#FF6600]" />
               Empanelled Installers
             </DialogTitle>
-            <DialogDescription className="text-xs text-white/50 leading-relaxed mt-1">
+            <DialogDescription className="text-xs text-slate-500 leading-relaxed mt-1">
               Share your diagnosis summary with MNRE certified local installers for customized site quotes.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleContactSubmit} className="space-y-4 py-4 text-xs font-mono">
             <div className="space-y-1.5">
-              <label htmlFor="contact-name" className="text-[10px] text-white/40 uppercase tracking-wider block">Full Name *</label>
+              <label htmlFor="contact-name" className="text-[10px] text-slate-500 uppercase tracking-wider block">Full Name *</label>
               <input
                 id="contact-name"
                 type="text"
@@ -590,12 +590,12 @@ export default function ResultsDashboard() {
                 placeholder="Enter your full name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full p-3 rounded-xl bg-white/[0.04] border border-white/10 text-white placeholder:text-white/20 focus:outline-none focus:border-[#FF6600]/60"
+                className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF6600]/60"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="contact-phone" className="text-[10px] text-white/40 uppercase tracking-wider block">Phone Number *</label>
+              <label htmlFor="contact-phone" className="text-[10px] text-slate-500 uppercase tracking-wider block">Phone Number *</label>
               <input
                 id="contact-phone"
                 type="tel"
@@ -603,12 +603,12 @@ export default function ResultsDashboard() {
                 placeholder="+91 XXXXX XXXXX"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full p-3 rounded-xl bg-white/[0.04] border border-white/10 text-white placeholder:text-white/20 focus:outline-none focus:border-[#FF6600]/60"
+                className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF6600]/60"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="contact-email" className="text-[10px] text-white/40 uppercase tracking-wider block">Email Address *</label>
+              <label htmlFor="contact-email" className="text-[10px] text-slate-500 uppercase tracking-wider block">Email Address *</label>
               <input
                 id="contact-email"
                 type="email"
@@ -616,19 +616,19 @@ export default function ResultsDashboard() {
                 placeholder="name@domain.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full p-3 rounded-xl bg-white/[0.04] border border-white/10 text-white placeholder:text-white/20 focus:outline-none focus:border-[#FF6600]/60"
+                className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF6600]/60"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="contact-bill" className="text-[10px] text-white/40 uppercase tracking-wider block">Average Monthly Electricity Bill (Optional)</label>
+              <label htmlFor="contact-bill" className="text-[10px] text-slate-500 uppercase tracking-wider block">Average Monthly Electricity Bill (Optional)</label>
               <input
                 id="contact-bill"
                 type="number"
                 placeholder="₹"
                 value={monthlyBill}
                 onChange={(e) => setMonthlyBill(e.target.value)}
-                className="w-full p-3 rounded-xl bg-white/[0.04] border border-white/10 text-white placeholder:text-white/20 focus:outline-none focus:border-[#FF6600]/60"
+                className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#FF6600]/60"
               />
             </div>
 
@@ -636,13 +636,13 @@ export default function ResultsDashboard() {
               <button
                 type="button"
                 onClick={() => setIsContactOpen(false)}
-                className="px-4 py-3 rounded-xl border border-white/10 text-xs text-white/60 hover:bg-white/5 hover:text-white transition cursor-pointer bg-transparent"
+                className="px-4 py-3 rounded-xl border border-slate-200 text-xs text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition cursor-pointer bg-transparent"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-5 py-3 rounded-xl bg-[#FF6600] hover:bg-orange-500 text-black font-bold text-xs uppercase tracking-wider transition-all cursor-pointer border-none shadow-lg shadow-[#FF6600]/20"
+                className="px-5 py-3 rounded-xl bg-[#FF6600] hover:bg-orange-500 text-white font-bold text-xs uppercase tracking-wider transition-all cursor-pointer border-none shadow-lg shadow-[#FF6600]/20"
               >
                 Send Request
               </button>

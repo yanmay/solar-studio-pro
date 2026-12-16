@@ -38,7 +38,7 @@ export default function AboutPage() {
       <Header />
 
       {/* Hero */}
-      <section className="relative pt-28 pb-20 px-6 border-b border-white/[0.07]">
+      <section className="relative pt-28 pb-20 px-6 border-b border-slate-200">
         <div className="mx-auto max-w-5xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#FF6600]/35 bg-[#FF6600]/10 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#EA580C] mb-5">
             <Compass className="h-3.5 w-3.5" /> India's Neutral Rooftop Solar Marketplace
@@ -53,7 +53,7 @@ export default function AboutPage() {
       </section>
 
       {/* Legacy vs Marketplace Table */}
-      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
+      <section className="mx-auto max-w-6xl px-6 py-20 border-b border-slate-200">
         <div className="mb-10">
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EA580C] mb-2">
             Why Solar Had to Move Online
