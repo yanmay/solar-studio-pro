@@ -20,6 +20,7 @@ import ContactPage from "@/pages/ContactPage";
 import TermsPage from "@/pages/TermsPage";
 import { MarketplaceSections } from "@/components/marketplace/MarketplaceSections";
 import { MarketplaceConfigurator } from "@/components/marketplace/MarketplaceConfigurator";
+import { DesignStudioShowcase } from "@/components/marketplace/DesignStudioShowcase";
 import SignInPage from "@/pages/auth/SignInPage";
 import SignUpPage from "@/pages/auth/SignUpPage";
 
@@ -339,5 +340,32 @@ describe("Wave 1+2 UI/UX Audit — DOM Verification", () => {
 
     unmount();
     global.fetch = origFetch;
+  });
+
+  it("DesignStudioShowcase cycles and switches Layout / Panels / Battery / Finance tabs live", () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <DesignStudioShowcase />
+      </MemoryRouter>
+    );
+
+    expect(
+      screen.getByText(/Design your system, see your price, and order online\./i)
+    ).toBeTruthy();
+
+    // Switch to Layout tab -> roof scanning status
+    fireEvent.click(screen.getByRole("tab", { name: /^Layout$/i }));
+    expect(screen.getByText(/Scanning rooftop geometry/i)).toBeTruthy();
+
+    // Switch to Battery tab -> LiFePO4 backup + updated monthly price
+    fireEvent.click(screen.getByRole("tab", { name: /^Battery$/i }));
+    expect(screen.getByText(/5 kWh LiFePO4 wall backup active/i)).toBeTruthy();
+    expect(screen.getByText("₹3,490")).toBeTruthy();
+
+    // Switch to Finance tab -> PM Surya Ghar DBT badge
+    fireEvent.click(screen.getByRole("tab", { name: /^Finance$/i }));
+    expect(screen.getAllByText(/PM Surya Ghar −₹78,000 DBT Applied/i).length).toBeGreaterThanOrEqual(1);
+
+    unmount();
   });
 });

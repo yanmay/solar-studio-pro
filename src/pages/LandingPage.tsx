@@ -29,6 +29,7 @@ import {
 import { CTASection } from "@/components/ui/cta-with-glow";
 import { ParallaxComponent } from "@/components/ui/parallax-scrolling";
 import { Header } from "@/components/ui/header-3";
+import { DesignStudioShowcase } from "@/components/marketplace/DesignStudioShowcase";
 import { MarketplaceSections } from "@/components/marketplace/MarketplaceSections";
 
 
@@ -300,6 +301,8 @@ const LandingPage = () => {
           <ChevronDown className="w-4 h-4 text-white" />
         </div>
       </section>
+
+      <DesignStudioShowcase />
 
       <MarketplaceSections />
 
