@@ -69,7 +69,7 @@ export default function GetStartedPage() {
         </Link>
 
         <Link to="/" className="flex items-center gap-2" aria-label="SolarScan AI home">
-          <img src="/logo.png" alt="" className="h-7 w-7 object-contain" />
+          <svg width="28" height="22" viewBox="18 26 64 45" fill="none" aria-hidden="true" className="shrink-0"><path d="M 21.5 67 L 58.5 30 L 76.5 48 L 67.1 48 L 58.5 39.4 L 30.9 67 Z" fill="#17140f" /><polygon points="55,49 65.5,49 57.5,57 47,57" fill="#FF6600" /><polygon points="67.5,49 78,49 70,57 59.5,57" fill="#FF6600" /><polygon points="47,59 57.5,59 49.5,67 39,67" fill="#FF6600" /></svg>
           <span className="text-sm font-bold tracking-tight text-slate-900">
             SolarScan <span className="font-semibold text-[#FF6600]">AI</span>
           </span>

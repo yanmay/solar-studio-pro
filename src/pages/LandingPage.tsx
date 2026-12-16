@@ -135,13 +135,31 @@ const reduced = () =>
 
 /* -------------------------------------------------------------------- icons */
 
-function Mark({ size = 22 }: { size?: number }) {
+function Mark({
+  size = 26,
+  inverted = false,
+}: {
+  size?: number;
+  inverted?: boolean;
+}) {
   return (
-    <svg className="td-mark" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="2" y="2" width="9" height="9" rx="1.6" fill="currentColor" />
-      <rect x="13" y="13" width="9" height="9" rx="1.6" fill="currentColor" />
-      <rect x="2" y="13" width="9" height="9" rx="1.6" fill="currentColor" opacity=".42" />
-      <path d="M17.5 2.6l4.9 4.9-4.9 4.9-4.9-4.9z" fill="currentColor" opacity=".75" />
+    <svg
+      className="td-mark"
+      width={size}
+      height={Math.round(size * 0.78)}
+      viewBox="18 26 64 45"
+      fill="none"
+      aria-hidden="true"
+    >
+      {/* SunPowerLink Roof Chevron */}
+      <path
+        d="M 21.5 67 L 58.5 30 L 76.5 48 L 67.1 48 L 58.5 39.4 L 30.9 67 Z"
+        fill={inverted ? "#FFFFFF" : "#17140f"}
+      />
+      {/* SunPowerLink 3 Slanted Orange Solar Panels */}
+      <polygon points="55,49 65.5,49 57.5,57 47,57" fill="#FF6600" />
+      <polygon points="67.5,49 78,49 70,57 59.5,57" fill="#FF6600" />
+      <polygon points="47,59 57.5,59 49.5,67 39,67" fill="#FF6600" />
     </svg>
   );
 }
@@ -866,7 +884,7 @@ function Diagram({ onLine }: { onLine: (y: number) => void }) {
       <div className="td-dhub">
         <div className="td-hub" ref={hub}>
           <span className="td-hub-ring" />
-          <Mark size={30} />
+          <Mark size={38} inverted />
         </div>
         <div className="td-hub-chips" aria-label="Scan, model, match">
           {["Scan", "Model", "Match"].map((c, i) => (
@@ -948,11 +966,15 @@ function Preloader({
         </p>
       </div>
       <div className="td-pre-mark" ref={markRef} style={flight} aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="96" height="96">
-          <rect className="td-pt td-pt-0" x="2" y="2" width="9" height="9" rx="1.6" fill="currentColor" />
-          <rect className="td-pt td-pt-1" x="2" y="13" width="9" height="9" rx="1.6" fill="currentColor" opacity=".42" />
-          <rect className="td-pt td-pt-2" x="13" y="13" width="9" height="9" rx="1.6" fill="currentColor" />
-          <path className="td-pt td-pt-3" d="M17.5 2.6l4.9 4.9-4.9 4.9-4.9-4.9z" fill="currentColor" opacity=".75" />
+        <svg viewBox="18 26 64 45" width="108" height="84" fill="none">
+          <path
+            className="td-pt td-pt-0"
+            d="M 21.5 67 L 58.5 30 L 76.5 48 L 67.1 48 L 58.5 39.4 L 30.9 67 Z"
+            fill="#FFFFFF"
+          />
+          <polygon className="td-pt td-pt-1" points="55,49 65.5,49 57.5,57 47,57" fill="#17140f" />
+          <polygon className="td-pt td-pt-2" points="67.5,49 78,49 70,57 59.5,57" fill="#17140f" />
+          <polygon className="td-pt td-pt-3" points="47,59 57.5,59 49.5,67 39,67" fill="#17140f" />
         </svg>
       </div>
     </div>
@@ -1984,7 +2006,7 @@ const CSS =
   ".td-node-ok .td-tick{animation:none;transition:stroke-dashoffset .6s var(--td-ease) calc(var(--d,0s) + 1.1s)}" +
   ".td-diagram.is-in .td-node-ok .td-tick{stroke-dashoffset:0}" +
   ".td-dhub{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:16px}" +
-  ".td-hub{position:relative;display:flex;align-items:center;justify-content:center;width:76px;height:76px;border-radius:14px;background:var(--td-red);color:#fff;box-shadow:0 0 0 10px color-mix(in srgb,var(--td-red) 10%,transparent),0 18px 40px -12px rgba(229,69,43,.6);transform:scale(.6);opacity:0;transition:transform 1s cubic-bezier(.3,1.5,.5,1) .4s,opacity .6s .4s}" +
+  ".td-hub{position:relative;display:flex;align-items:center;justify-content:center;width:78px;height:78px;border-radius:14px;background:#17140f;color:#fff;box-shadow:0 0 0 10px color-mix(in srgb,var(--td-red) 12%,transparent),0 18px 40px -12px rgba(23,20,15,.45);transform:scale(.6);opacity:0;transition:transform 1s cubic-bezier(.3,1.5,.5,1) .4s,opacity .6s .4s}" +
   ".td-diagram.is-in .td-hub{transform:scale(1);opacity:1}" +
   ".td-hub-ring{position:absolute;inset:-10px;border-radius:20px;border:1px solid var(--td-red);opacity:0;animation:td-ring 2.8s ease-out 1.6s infinite}" +
   ".td-hub-chips{display:flex;gap:6px}" +

@@ -1351,7 +1351,7 @@ const ResultsPage = () => {
         <header className="sp-nav sticky top-0 z-50" style={{ borderBottom: `1px solid ${C.outlineVariant}` }}>
           <div className="flex justify-between items-center px-4 md:px-8 py-2.5 mx-auto max-w-[1180px]">
             <a href="/" onClick={(e) => { e.preventDefault(); navigate("/"); }} className="flex items-center gap-2 group cursor-pointer">
-              <img src="/logo.png" alt="SolarScan AI logo" className="w-8 h-8 object-contain transition-transform duration-150 ease-out group-active:scale-[0.97]" />
+              <svg width="28" height="22" viewBox="18 26 64 45" fill="none" aria-hidden="true" className="shrink-0"><path d="M 21.5 67 L 58.5 30 L 76.5 48 L 67.1 48 L 58.5 39.4 L 30.9 67 Z" fill="#17140f" /><polygon points="55,49 65.5,49 57.5,57 47,57" fill="#FF6600" /><polygon points="67.5,49 78,49 70,57 59.5,57" fill="#FF6600" /><polygon points="47,59 57.5,59 49.5,67 39,67" fill="#FF6600" /></svg>
               <div className="hidden sm:block" style={{ color: C.onSurface, fontSize: "15px", fontWeight: 700 }}>
                 SolarScan <span style={{ color: C.primary, fontWeight: 600 }}>AI</span>
               </div>

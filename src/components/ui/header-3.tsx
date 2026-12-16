@@ -58,13 +58,31 @@ const companyLinks2: LinkItem[] = [
   { title: "Terms", href: "/terms", icon: FileText },
 ];
 
-export function TesselMark({ size = 22 }: { size?: number }) {
+export function TesselMark({
+  size = 26,
+  inverted = false,
+}: {
+  size?: number;
+  inverted?: boolean;
+}) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0 text-[#e5452b]">
-      <rect x="2" y="2" width="9" height="9" rx="1.6" fill="currentColor" />
-      <rect x="13" y="13" width="9" height="9" rx="1.6" fill="currentColor" />
-      <rect x="2" y="13" width="9" height="9" rx="1.6" fill="currentColor" opacity=".42" />
-      <path d="M17.5 2.6l4.9 4.9-4.9 4.9-4.9-4.9z" fill="currentColor" opacity=".75" />
+    <svg
+      width={size}
+      height={Math.round(size * 0.78)}
+      viewBox="18 26 64 45"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      {/* SunPowerLink Roof Chevron */}
+      <path
+        d="M 21.5 67 L 58.5 30 L 76.5 48 L 67.1 48 L 58.5 39.4 L 30.9 67 Z"
+        fill={inverted ? "#FFFFFF" : "#17140f"}
+      />
+      {/* SunPowerLink 3 Slanted Orange Solar Panels */}
+      <polygon points="55,49 65.5,49 57.5,57 47,57" fill="#FF6600" />
+      <polygon points="67.5,49 78,49 70,57 59.5,57" fill="#FF6600" />
+      <polygon points="47,59 57.5,59 49.5,67 39,67" fill="#FF6600" />
     </svg>
   );
 }
