@@ -1,6 +1,6 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { BarChart3, BatteryCharging, BookOpen, Code2, Compass, FileText, HeartHandshake, IndianRupee, Layers3, Leaf, Mail, Menu, ShieldCheck, Sun, Users, Wrench, X } from "lucide-react";
+import { BarChart3, BatteryCharging, BookOpen, Building2, Code2, Compass, FileText, HeartHandshake, IndianRupee, Layers3, Leaf, Mail, Menu, ShieldCheck, Sun, Users, Wrench, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +24,7 @@ const productLinks: LinkItem[] = [
   { title: "Rooftop Analyzer", href: "/map", icon: Layers3, description: "Trace your roof and calculate solar potential." },
   { title: "Solar Panels", href: "/products/solar-panels", icon: Sun, description: "ALMM Tier-1 550Wp TOPCon bifacial modules." },
   { title: "Battery Storage", href: "/products/batteries", icon: BatteryCharging, description: "Silent LiFePO4 backup & peak tariff savings." },
+  { title: "Multi-Property Portfolio", href: "/portfolio", icon: Building2, description: "Compare subsidies, EV & ROI across all your roofs." },
   { title: "API Docs", href: "/api/docs", icon: Code2, description: "Connect solar intelligence to your own workflow." },
 ];
 

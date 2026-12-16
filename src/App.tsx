@@ -80,6 +80,7 @@ const AboutPage = lazy(() => import("./pages/AboutPage"));
 const EducationPage = lazy(() => import("./pages/EducationPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const TermsPage = lazy(() => import("./pages/TermsPage"));
+const PortfolioPage = lazy(() => import("./pages/PortfolioPage"));
 const MapPage = lazy(() => import("./pages/MapPage"));
 const ResultsPage = lazy(() => import("./pages/ResultsPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
@@ -146,6 +147,7 @@ const App = () => (
                 <Route path="/education" element={<EducationPage />} />
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/terms" element={<TermsPage />} />
+                <Route path="/portfolio" element={<PortfolioPage />} />
                 <Route path="/map" element={<MapPage />} />
                 <Route path="/results" element={<ResultsPage />} />
                 <Route path="/privacy" element={<PrivacyPage />} />

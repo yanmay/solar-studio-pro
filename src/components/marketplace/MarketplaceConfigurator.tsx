@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from "react";
 import {
   BatteryCharging,
+  Car,
   CheckCircle2,
   CreditCard,
+  Landmark,
   Lock,
   ShieldCheck,
   Sparkles,
@@ -10,7 +12,16 @@ import {
   Wallet,
   Zap,
 } from "lucide-react";
-import { calcPMSuryaSubsidy } from "@/lib/pm-surya-subsidy";
+import {
+  STATE_SUBSIDY_RULES,
+  calcCombinedSubsidy,
+  detectStateCode,
+} from "@/lib/state-subsidies";
+import {
+  EV_PROFILES,
+  calcEvChargingImpact,
+  type EvProfileId,
+} from "@/lib/ev-charging";
 
 export type OffsetPct = 80 | 100 | 120;
 export type BatteryKwh = 0 | 5 | 10;
@@ -72,6 +83,10 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
   const [offsetPct, setOffsetPct] = useState<OffsetPct>(100);
   const [batteryKwh, setBatteryKwh] = useState<BatteryKwh>(0);
   const [paymentShape, setPaymentShape] = useState<PaymentShape>("loan");
+  const [stateCode, setStateCode] = useState<string>(() =>
+    detectStateCode(locationLabel)
+  );
+  const [evProfile, setEvProfile] = useState<EvProfileId>("none");
 
   // Lock-price & installer match drawer state
   const [orderOpen, setOrderOpen] = useState(false);
@@ -84,15 +99,21 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
 
   const calc = useMemo(() => {
     const scale = offsetPct / 100;
-    const configuredKw = Math.max(1, Math.round(safeBaseKw * scale * 10) / 10);
+    const ev = calcEvChargingImpact(evProfile);
+    const configuredKw = Math.max(
+      1,
+      Math.round((safeBaseKw * scale + ev.extraKwRecommended) * 10) / 10
+    );
     const panelCount = Math.max(2, Math.round((configuredKw * 1000) / 550));
-    const annualKwh = Math.round(safeBaseKwh * scale);
-    const monthlySavingsInr = Math.round((annualKwh * safeTariff) / 12);
+    const annualKwh = Math.round(safeBaseKwh * scale + ev.annualEvKwh);
+    const monthlyBillSavingsInr = Math.round((safeBaseKwh * scale * safeTariff) / 12);
+    const monthlySavingsInr = monthlyBillSavingsInr + ev.monthlyFuelSavingsInr;
 
     const solarGrossInr = estimateSolarGrossInr(configuredKw);
     const batteryCostInr =
       BATTERY_OPTIONS.find((b) => b.kwh === batteryKwh)?.costInr ?? 0;
-    const subsidyInr = calcPMSuryaSubsidy(configuredKw);
+    const subsidy = calcCombinedSubsidy(configuredKw, stateCode);
+    const subsidyInr = subsidy.totalSubsidyInr;
     const grossTotalInr = solarGrossInr + batteryCostInr;
     const netTotalInr = Math.max(0, grossTotalInr - subsidyInr);
 
@@ -108,17 +129,20 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
       configuredKw,
       panelCount,
       annualKwh,
+      monthlyBillSavingsInr,
       monthlySavingsInr,
       solarGrossInr,
       batteryCostInr,
+      subsidy,
       subsidyInr,
+      ev,
       grossTotalInr,
       netTotalInr,
       monthlyEmiInr,
       netMonthlyCashflowInr,
       paybackYears,
     };
-  }, [offsetPct, batteryKwh, safeBaseKw, safeBaseKwh, safeTariff]);
+  }, [offsetPct, batteryKwh, stateCode, evProfile, safeBaseKw, safeBaseKwh, safeTariff]);
 
   const handleLockPrice = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -146,6 +170,8 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
           scanId: scanId || orderRef,
           systemKw: calc.configuredKw,
           batteryKwh,
+          evProfile,
+          stateCode,
           paymentShape,
           offsetPct,
           netPriceInr: calc.netTotalInr,
@@ -301,6 +327,71 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
               </button>
             </div>
           </div>
+
+          {/* 4. EV Home Charging + State Subsidy Selector */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 border-t border-white/10">
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-white/70">
+                  <Car className="w-3.5 h-3.5 text-[#FF6600]" /> 4. EV Home Charging
+                </span>
+                {calc.ev.monthlyFuelSavingsInr > 0 && (
+                  <span className="text-[11px] font-mono text-[#2BD4A0] tabular-nums">
+                    +₹{calc.ev.monthlyFuelSavingsInr.toLocaleString("en-IN")}/mo fuel saved
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {EV_PROFILES.map((ev) => {
+                  const active = evProfile === ev.id;
+                  return (
+                    <button
+                      key={ev.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setEvProfile(ev.id)}
+                      className={`rounded-xl border px-2.5 py-2 text-left transition-all cursor-pointer ${
+                        active
+                          ? "border-[#FF6600] bg-[#FF6600]/15 text-white"
+                          : "border-white/10 bg-white/[0.02] text-white/70 hover:border-white/25 hover:text-white"
+                      }`}
+                    >
+                      <div className="text-xs font-bold">{ev.label}</div>
+                      <div className="text-[10px] text-white/50 truncate">{ev.sub}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-white/70">
+                  <Landmark className="w-3.5 h-3.5 text-[#FF6600]" /> 5. State Subsidy
+                </span>
+                {calc.subsidy.stateTopUpInr > 0 && (
+                  <span className="text-[11px] font-mono text-[#2BD4A0] tabular-nums">
+                    +₹{calc.subsidy.stateTopUpInr.toLocaleString("en-IN")} top-up
+                  </span>
+                )}
+              </div>
+              <select
+                value={stateCode}
+                onChange={(e) => setStateCode(e.target.value)}
+                aria-label="Select state for solar subsidy"
+                className="w-full rounded-xl border border-white/15 bg-[#0B0B0F] px-3 py-2.5 text-xs text-white focus:border-[#FF6600] focus:outline-none"
+              >
+                {STATE_SUBSIDY_RULES.map((rule) => (
+                  <option key={rule.code} value={rule.code}>
+                    {rule.stateName}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-2 text-[11px] text-white/55 leading-relaxed">
+                {calc.subsidy.note}
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* Right Live Order Summary Card (5 cols) */}
@@ -371,9 +462,25 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
               <div className="flex justify-between text-[#2BD4A0]">
                 <span>PM Surya Ghar DBT Subsidy</span>
                 <span className="font-mono tabular-nums">
-                  -₹{calc.subsidyInr.toLocaleString("en-IN")}
+                  -₹{calc.subsidy.centralSubsidyInr.toLocaleString("en-IN")}
                 </span>
               </div>
+              {calc.subsidy.stateTopUpInr > 0 && (
+                <div className="flex justify-between text-[#2BD4A0]">
+                  <span>{calc.subsidy.stateName} State Top-Up</span>
+                  <span className="font-mono tabular-nums">
+                    -₹{calc.subsidy.stateTopUpInr.toLocaleString("en-IN")}
+                  </span>
+                </div>
+              )}
+              {calc.ev.annualFuelSavingsInr > 0 && (
+                <div className="flex justify-between text-[#FF8B3D]">
+                  <span>EV Solar Charging Fuel Saved</span>
+                  <span className="font-mono tabular-nums">
+                    ₹{calc.ev.annualFuelSavingsInr.toLocaleString("en-IN")}/yr
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between border-t border-white/10 pt-2 font-bold text-white">
                 <span>Net Turnkey Total</span>
                 <span className="font-mono tabular-nums">
@@ -490,3 +597,4 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
 };
 
 export default MarketplaceConfigurator;
+
