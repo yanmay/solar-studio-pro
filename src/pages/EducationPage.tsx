@@ -66,24 +66,24 @@ export default function EducationPage() {
   });
 
   return (
-    <div className="min-h-[100dvh] bg-[#050505] text-white antialiased overflow-x-clip">
+    <div className="min-h-[100dvh] bg-[#FAF9F6] text-slate-900 antialiased overflow-x-clip">
       <Header />
 
       {/* Hero + Live Search */}
       <section className="pt-28 pb-16 px-6 border-b border-white/[0.07]">
         <div className="mx-auto max-w-4xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#FF6600]/35 bg-[#FF6600]/10 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FF8B3D] mb-5">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#FF6600]/35 bg-[#FF6600]/10 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#EA580C] mb-5">
             <BookOpen className="h-3.5 w-3.5" /> Homeowner Knowledge Base
           </span>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
             Solar Guides &amp; <span className="text-[#FF6600]">Resources</span>
           </h1>
-          <p className="mt-4 text-sm sm:text-base text-white/70 max-w-xl mx-auto">
+          <p className="mt-4 text-sm sm:text-base text-slate-700 max-w-xl mx-auto">
             Plain-English guides on PM Surya Ghar subsidies, DISCOM net-metering, ALMM hardware, and solar financing — written for homeowners, not salespeople.
           </p>
 
           <div className="mt-8 mx-auto max-w-lg relative">
-            <Search className="h-4 w-4 text-white/55 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="h-4 w-4 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
             <label htmlFor="education-search" className="sr-only">
               Search solar topics
             </label>
@@ -93,7 +93,7 @@ export default function EducationPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search topics (e.g. subsidy, battery, loan, Maharashtra)…"
-              className="w-full rounded-xl border border-white/15 bg-[#0B0B0F] pl-11 pr-4 py-3 text-sm text-white placeholder:text-white/45 focus:border-[#FF6600] focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white shadow-sm pl-11 pr-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#FF6600] focus:outline-none"
             />
           </div>
         </div>
@@ -102,7 +102,7 @@ export default function EducationPage() {
       {/* Guides Grid */}
       <section className="mx-auto max-w-6xl px-6 py-16">
         {filtered.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-[#0B0B0F] p-10 text-center text-sm text-white/65">
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-10 text-center text-sm text-slate-600">
             No guides match "{query}". Try searching for "subsidy", "battery", or "loan".
           </div>
         ) : (
@@ -111,23 +111,23 @@ export default function EducationPage() {
               <Link
                 key={g.title}
                 to={g.to}
-                className="group rounded-2xl border border-white/10 bg-[#0B0B0F] p-6 flex flex-col justify-between hover:border-[#FF6600]/50 transition-all"
+                className="group rounded-2xl border border-slate-200 bg-white shadow-sm p-6 flex flex-col justify-between hover:border-[#FF6600]/50 transition-all"
               >
                 <div>
                   <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider mb-3">
-                    <span className="rounded-full bg-[#FF6600]/15 px-2.5 py-0.5 font-bold text-[#FF8B3D]">
+                    <span className="rounded-full bg-[#FF6600]/15 px-2.5 py-0.5 font-bold text-[#EA580C]">
                       {g.category}
                     </span>
-                    <span className="text-white/55">{g.readTime}</span>
+                    <span className="text-slate-500">{g.readTime}</span>
                   </div>
-                  <h2 className="text-lg font-bold text-white group-hover:text-[#FF8B3D] transition-colors leading-snug">
+                  <h2 className="text-lg font-bold text-slate-900 group-hover:text-[#EA580C] transition-colors leading-snug">
                     {g.title}
                   </h2>
-                  <p className="mt-2 text-xs sm:text-sm text-white/65 leading-relaxed">
+                  <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
                     {g.summary}
                   </p>
                 </div>
-                <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-white/85 group-hover:text-[#FF8B3D] pt-4 border-t border-white/[0.08]">
+                <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 group-hover:text-[#EA580C] pt-4 border-t border-slate-200">
                   Read guide <ArrowRight className="h-3.5 w-3.5" />
                 </div>
               </Link>

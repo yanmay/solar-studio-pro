@@ -69,10 +69,10 @@ export default function PolicyTrackerPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#050505] flex items-center justify-center text-white font-mono">
-        <div className="flex flex-col items-center gap-4 bg-[#0A0A0A]/80 border border-white/10 p-10 rounded-3xl backdrop-blur-2xl">
+      <div className="min-h-screen bg-[#FAF9F6] flex items-center justify-center text-slate-900 font-mono">
+        <div className="flex flex-col items-center gap-4 bg-white border border-slate-200 p-10 rounded-3xl backdrop-blur-2xl">
           <div className="w-10 h-10 border-2 border-t-transparent border-[#FF6600] animate-spin rounded-full"></div>
-          <span className="text-xs uppercase tracking-widest text-white/50">Fetching Policy Databases...</span>
+          <span className="text-xs uppercase tracking-widest text-slate-500">Fetching Policy Databases...</span>
         </div>
       </div>
     );
@@ -80,12 +80,12 @@ export default function PolicyTrackerPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#050505] flex items-center justify-center text-white font-mono">
-        <div className="text-center space-y-4 bg-[#0A0A0A]/80 border border-white/10 p-10 rounded-3xl backdrop-blur-2xl">
+      <div className="min-h-screen bg-[#FAF9F6] flex items-center justify-center text-slate-900 font-mono">
+        <div className="text-center space-y-4 bg-white border border-slate-200 p-10 rounded-3xl backdrop-blur-2xl">
           <p className="text-red-400 text-sm">Error: {error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="px-5 py-2 text-xs font-bold bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+            className="px-5 py-2 text-xs font-bold bg-slate-100/80 border border-slate-200 rounded-xl hover:bg-slate-100 active:scale-95 transition-all cursor-pointer"
           >
             Retry
           </button>
@@ -120,7 +120,7 @@ export default function PolicyTrackerPage() {
   const stateB = states.find((s) => s.state === compareB) || states[1] || states[0];
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white font-sans antialiased overflow-x-hidden relative selection:bg-[#FF6600]/30 selection:text-white">
+    <div className="min-h-screen bg-[#FAF9F6] text-white font-sans antialiased overflow-x-hidden relative selection:bg-[#FF6600]/30 selection:text-white">
       {/* Background Glow Blobs */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
         <div className="absolute top-[-15%] right-[-5%] w-[600px] h-[600px] rounded-full bg-[#FF6600]/5 blur-[140px]" />
@@ -135,30 +135,30 @@ export default function PolicyTrackerPage() {
 
         {/* Title & Intro */}
         <section className="flex flex-col gap-3 max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-white/5 border border-white/10 text-[#FF6600] text-[10px] font-mono font-bold uppercase tracking-[0.12em] w-fit">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-100/80 border border-slate-200 text-[#FF6600] text-[10px] font-mono font-bold uppercase tracking-[0.12em] w-fit">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Regulatory & Incentive Registry</span>
           </div>
           <h1
-            className="text-3xl md:text-5xl text-white leading-tight"
+            className="text-3xl md:text-5xl text-slate-900 leading-tight"
             style={{ fontFamily: "'Calistoga', serif", fontWeight: 400 }}
           >
             State Solar Subsidies & <br className="hidden md:block" />
             <span className="text-[#FF6600]">Policy Tracker</span>
           </h1>
-          <p className="text-sm md:text-base leading-relaxed text-white/50 font-light">
+          <p className="text-sm md:text-base leading-relaxed text-slate-500 font-light">
             Track and compare state-level grid parameters, export tariffs, and application requirements under India's PM-Surya Ghar Muft Bijli Yojana framework.
           </p>
         </section>
 
         {/* National Policy Focus (PM Surya Ghar) */}
-        <section className="p-6 sm:p-8 rounded-3xl border border-white/10 bg-[#0A0A0A]/90 backdrop-blur-2xl flex flex-col md:flex-row gap-8 items-center shadow-2xl">
+        <section className="p-6 sm:p-8 rounded-3xl border border-slate-200 bg-white backdrop-blur-2xl flex flex-col md:flex-row gap-8 items-center shadow-2xl">
           <div className="flex-1 space-y-4">
             <div className="flex items-center gap-2">
-              <span className="bg-emerald-500/10 text-emerald-400 text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg border border-emerald-500/20 uppercase tracking-wider">National Flagship Scheme</span>
-              <h2 className="text-lg font-bold text-white">PM-Surya Ghar: Muft Bijli Yojana</h2>
+              <span className="bg-emerald-500/10 text-emerald-600 text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg border border-emerald-500/20 uppercase tracking-wider">National Flagship Scheme</span>
+              <h2 className="text-lg font-bold text-slate-900">PM-Surya Ghar: Muft Bijli Yojana</h2>
             </div>
-            <p className="text-xs leading-relaxed text-white/50 font-light">
+            <p className="text-xs leading-relaxed text-slate-500 font-light">
               Direct central government subsidies for residential rooftop solar installations. Financial assistance is credited directly to the homeowner’s linked bank account within 30 days of DISCOM commissioning.
             </p>
             <div className="space-y-2.5">
@@ -167,29 +167,29 @@ export default function PolicyTrackerPage() {
                 { cap: "Up to 2 kW capacity", sub: "₹60,000 direct subsidy" },
                 { cap: "3 kW capacity or more", sub: "₹78,000 maximum capping" },
               ].map((tier, idx) => (
-                <div key={idx} className="flex justify-between items-center bg-white/[0.02] p-3 px-4 rounded-xl border border-white/5 text-xs font-mono">
-                  <span className="font-semibold text-white">{tier.cap}</span>
-                  <span className="font-bold text-emerald-400">{tier.sub}</span>
+                <div key={idx} className="flex justify-between items-center bg-slate-50/70 p-3 px-4 rounded-xl border border-slate-200/70 text-xs font-mono">
+                  <span className="font-semibold text-slate-900">{tier.cap}</span>
+                  <span className="font-bold text-emerald-600">{tier.sub}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="w-full md:w-[350px] p-6 rounded-2xl bg-white/[0.02] border border-white/10 space-y-4 shrink-0">
+          <div className="w-full md:w-[350px] p-6 rounded-2xl bg-slate-50/70 border border-slate-200 space-y-4 shrink-0">
             <div className="flex items-center gap-2 text-[#FF6600] text-xs font-mono font-bold">
               <Info className="w-4 h-4" /> Eligibility Requirements
             </div>
-            <ul className="space-y-3 text-xs list-none p-0 text-white/60">
-              <li className="flex gap-2.5 items-start"><CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400 mt-0.5" /> Registered residential electricity connection</li>
-              <li className="flex gap-2.5 items-start"><CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400 mt-0.5" /> Unshaded, accessible rooftop surface</li>
-              <li className="flex gap-2.5 items-start"><CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400 mt-0.5" /> Sanctioned Load approval from state DISCOM</li>
-              <li className="flex gap-2.5 items-start"><CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400 mt-0.5" /> DCR-compliant solar PV modules & inverter</li>
+            <ul className="space-y-3 text-xs list-none p-0 text-slate-600">
+              <li className="flex gap-2.5 items-start"><CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 mt-0.5" /> Registered residential electricity connection</li>
+              <li className="flex gap-2.5 items-start"><CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 mt-0.5" /> Unshaded, accessible rooftop surface</li>
+              <li className="flex gap-2.5 items-start"><CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 mt-0.5" /> Sanctioned Load approval from state DISCOM</li>
+              <li className="flex gap-2.5 items-start"><CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 mt-0.5" /> DCR-compliant solar PV modules & inverter</li>
             </ul>
             <a 
               href="https://pmsuryaghar.gov.in" 
               target="_blank" 
               rel="noopener noreferrer"
-              className="w-full flex items-center justify-center gap-2 py-3 bg-white/5 hover:bg-white/10 text-white font-bold font-mono text-xs uppercase tracking-wider rounded-xl border border-white/10 transition-all cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 py-3 bg-slate-100/80 hover:bg-slate-100 text-slate-900 font-bold font-mono text-xs uppercase tracking-wider rounded-xl border border-slate-200 transition-all cursor-pointer"
             >
               National Portal <ExternalLink className="w-3.5 h-3.5" />
             </a>
@@ -199,18 +199,18 @@ export default function PolicyTrackerPage() {
         {/* Search & Filter Controls */}
         <section className="flex flex-col md:flex-row gap-4 items-center justify-between">
           <div className="relative w-full md:max-w-md">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-900/30" />
             <input
               type="text"
               placeholder="Search state, DISCOM, or regulations..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#0A0A0A] text-white pl-11 pr-4 py-3 text-xs rounded-xl focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 border border-white/10 transition-all"
+              className="w-full bg-white text-slate-900 pl-11 pr-4 py-3 text-xs rounded-xl focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 border border-slate-200 transition-all"
             />
           </div>
 
           <div className="flex gap-2 shrink-0 items-center">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-white/40 mr-1">Sort by</span>
+            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 mr-1">Sort by</span>
             {[
               { id: "name", label: "Alphabetical" },
               { id: "ease", label: "Ease Score" },
@@ -221,8 +221,8 @@ export default function PolicyTrackerPage() {
                 onClick={() => setSortBy(opt.id as any)}
                 className={`px-3.5 py-1.5 rounded-xl border text-xs font-mono transition-all cursor-pointer ${
                   sortBy === opt.id
-                    ? "bg-[#FF6600] text-black border-transparent font-bold"
-                    : "bg-white/5 text-white/60 border-white/10 hover:text-white"
+                    ? "bg-[#FF6600] text-white border-transparent font-bold"
+                    : "bg-slate-100/80 text-slate-600 border-slate-200 hover:text-slate-900"
                 }`}
               >
                 {opt.label}
@@ -236,43 +236,43 @@ export default function PolicyTrackerPage() {
           {filteredStates.map((s, idx) => (
             <div
               key={idx}
-              className="p-6 rounded-3xl border border-white/10 bg-[#0A0A0A]/90 backdrop-blur-2xl flex flex-col justify-between gap-5 hover:border-[#FF6600]/40 hover:scale-[1.01] transition-all duration-200 shadow-2xl"
+              className="p-6 rounded-3xl border border-slate-200 bg-white backdrop-blur-2xl flex flex-col justify-between gap-5 hover:border-[#FF6600]/40 hover:scale-[1.01] transition-all duration-200 shadow-2xl"
             >
               <div className="space-y-4">
-                <div className="flex justify-between items-center border-b border-white/5 pb-3">
+                <div className="flex justify-between items-center border-b border-slate-200/70 pb-3">
                   <div>
-                    <h3 className="text-lg font-bold text-white">{s.state}</h3>
-                    <span className="text-[10px] font-mono text-white/40">DISCOMs: {s.discoms.slice(0, 3).join(", ")}{s.discoms.length > 3 ? "..." : ""}</span>
+                    <h3 className="text-lg font-bold text-slate-900">{s.state}</h3>
+                    <span className="text-[10px] font-mono text-slate-500">DISCOMs: {s.discoms.slice(0, 3).join(", ")}{s.discoms.length > 3 ? "..." : ""}</span>
                   </div>
                   <div className="flex flex-col items-end shrink-0">
-                    <span className="text-base font-bold text-white font-mono">{s.easeScore}</span>
+                    <span className="text-base font-bold text-slate-900 font-mono">{s.easeScore}</span>
                     <span className="text-[9px] font-mono uppercase tracking-wider text-[#FF6600]">Ease Score</span>
                   </div>
                 </div>
 
-                <p className="text-xs leading-relaxed text-white/60 line-clamp-3">
+                <p className="text-xs leading-relaxed text-slate-600 line-clamp-3">
                   {s.policySummary}
                 </p>
 
                 <div className="grid grid-cols-2 gap-3 pt-1">
-                  <div className="bg-white/[0.02] p-3 rounded-2xl border border-white/5">
-                    <span className="text-[9px] font-mono uppercase tracking-wider text-white/40 block mb-0.5">Net Metering Cap</span>
-                    <span className="text-xs text-white font-bold font-mono">{s.netMeteringLimitKw} kW</span>
+                  <div className="bg-slate-50/70 p-3 rounded-2xl border border-slate-200/70">
+                    <span className="text-[9px] font-mono uppercase tracking-wider text-slate-500 block mb-0.5">Net Metering Cap</span>
+                    <span className="text-xs text-slate-900 font-bold font-mono">{s.netMeteringLimitKw} kW</span>
                   </div>
-                  <div className="bg-white/[0.02] p-3 rounded-2xl border border-white/5">
-                    <span className="text-[9px] font-mono uppercase tracking-wider text-white/40 block mb-0.5">Export Rate</span>
-                    <span className="text-xs text-[#FF6600] font-bold font-mono">{s.exportTariff} <span className="text-[9px] text-white/30 font-normal">/ kWh</span></span>
+                  <div className="bg-slate-50/70 p-3 rounded-2xl border border-slate-200/70">
+                    <span className="text-[9px] font-mono uppercase tracking-wider text-slate-500 block mb-0.5">Export Rate</span>
+                    <span className="text-xs text-[#FF6600] font-bold font-mono">{s.exportTariff} <span className="text-[9px] text-slate-900/30 font-normal">/ kWh</span></span>
                   </div>
                 </div>
 
                 <div className="space-y-1 pt-1">
-                  <span className="text-[9px] font-mono uppercase tracking-wider text-white/40 block">State Boosters</span>
-                  <p className="text-xs text-emerald-400 font-mono font-medium">{s.stateSubsidy}</p>
+                  <span className="text-[9px] font-mono uppercase tracking-wider text-slate-500 block">State Boosters</span>
+                  <p className="text-xs text-emerald-600 font-mono font-medium">{s.stateSubsidy}</p>
                 </div>
               </div>
 
-              <div className="flex justify-between items-center border-t border-white/5 pt-4 text-xs font-mono">
-                <span className="text-white/40">Timeline: <strong className="text-white font-semibold">{s.processingTime}</strong></span>
+              <div className="flex justify-between items-center border-t border-slate-200/70 pt-4 text-xs font-mono">
+                <span className="text-slate-500">Timeline: <strong className="text-slate-900 font-semibold">{s.processingTime}</strong></span>
                 <a
                   href={s.officialPortal}
                   target="_blank"
@@ -286,35 +286,35 @@ export default function PolicyTrackerPage() {
           ))}
 
           {filteredStates.length === 0 && (
-            <div className="col-span-full py-16 text-center text-white/40 font-mono text-xs bg-[#0A0A0A]/60 border border-white/10 rounded-3xl">
+            <div className="col-span-full py-16 text-center text-slate-500 font-mono text-xs bg-white border border-slate-200 rounded-3xl">
               No state policies matching search criteria.
             </div>
           )}
         </section>
 
         {/* State Comparison Interface */}
-        <section className="p-6 sm:p-8 rounded-3xl border border-white/10 bg-[#0A0A0A]/90 backdrop-blur-2xl space-y-6 shadow-2xl">
+        <section className="p-6 sm:p-8 rounded-3xl border border-slate-200 bg-white backdrop-blur-2xl space-y-6 shadow-2xl">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-              <h2 className="text-lg font-bold text-white">Compare Regional Solar Policies</h2>
-              <p className="text-xs text-white/40 font-mono">Side-by-side analysis of metering rules, feed-in rates, and approval timelines.</p>
+              <h2 className="text-lg font-bold text-slate-900">Compare Regional Solar Policies</h2>
+              <p className="text-xs text-slate-500 font-mono">Side-by-side analysis of metering rules, feed-in rates, and approval timelines.</p>
             </div>
             
             <div className="flex items-center gap-3">
               <select
                 value={compareA}
                 onChange={(e) => setCompareA(e.target.value)}
-                className="p-2.5 bg-[#050505] border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-[#FF6600]/60 cursor-pointer"
+                className="p-2.5 bg-[#FAF9F6] border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#FF6600]/60 cursor-pointer"
               >
                 {states.map((s) => (
                   <option key={s.state} value={s.state}>{s.state}</option>
                 ))}
               </select>
-              <span className="text-xs text-white/30 font-mono font-bold">VS</span>
+              <span className="text-xs text-slate-900/30 font-mono font-bold">VS</span>
               <select
                 value={compareB}
                 onChange={(e) => setCompareB(e.target.value)}
-                className="p-2.5 bg-[#050505] border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-[#FF6600]/60 cursor-pointer"
+                className="p-2.5 bg-[#FAF9F6] border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#FF6600]/60 cursor-pointer"
               >
                 {states.map((s) => (
                   <option key={s.state} value={s.state} disabled={s.state === compareA}>{s.state}</option>
@@ -326,59 +326,59 @@ export default function PolicyTrackerPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-white/10 text-white/40 font-mono">
+                <tr className="border-b border-slate-200 text-slate-500 font-mono">
                   <th className="py-3 px-4 uppercase text-[10px] tracking-wider">Parameter</th>
-                  <th className="py-3 px-4 font-bold text-white text-sm" style={{ width: "40%" }}>{stateA.state}</th>
-                  <th className="py-3 px-4 font-bold text-white text-sm" style={{ width: "40%" }}>{stateB.state}</th>
+                  <th className="py-3 px-4 font-bold text-slate-900 text-sm" style={{ width: "40%" }}>{stateA.state}</th>
+                  <th className="py-3 px-4 font-bold text-slate-900 text-sm" style={{ width: "40%" }}>{stateB.state}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
                 <tr>
-                  <td className="py-3.5 px-4 font-semibold text-white/80">Grid Connection Ease</td>
+                  <td className="py-3.5 px-4 font-semibold text-slate-800">Grid Connection Ease</td>
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-3">
-                      <span className="font-mono font-bold text-white">{stateA.easeScore} / 100</span>
-                      <div className="w-24 h-1.5 bg-white/5 rounded-full overflow-hidden">
+                      <span className="font-mono font-bold text-slate-900">{stateA.easeScore} / 100</span>
+                      <div className="w-24 h-1.5 bg-slate-100/80 rounded-full overflow-hidden">
                         <div className="h-full bg-emerald-400 rounded-full" style={{ width: `${stateA.easeScore}%` }} />
                       </div>
                     </div>
                   </td>
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-3">
-                      <span className="font-mono font-bold text-white">{stateB.easeScore} / 100</span>
-                      <div className="w-24 h-1.5 bg-white/5 rounded-full overflow-hidden">
+                      <span className="font-mono font-bold text-slate-900">{stateB.easeScore} / 100</span>
+                      <div className="w-24 h-1.5 bg-slate-100/80 rounded-full overflow-hidden">
                         <div className="h-full bg-emerald-400 rounded-full" style={{ width: `${stateB.easeScore}%` }} />
                       </div>
                     </div>
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-3.5 px-4 font-semibold text-white/80">Net Metering Capacity Cap</td>
-                  <td className="py-3.5 px-4 font-mono text-white">{stateA.netMeteringLimitKw} kW limit</td>
-                  <td className="py-3.5 px-4 font-mono text-white">{stateB.netMeteringLimitKw} kW limit</td>
+                  <td className="py-3.5 px-4 font-semibold text-slate-800">Net Metering Capacity Cap</td>
+                  <td className="py-3.5 px-4 font-mono text-slate-900">{stateA.netMeteringLimitKw} kW limit</td>
+                  <td className="py-3.5 px-4 font-mono text-slate-900">{stateB.netMeteringLimitKw} kW limit</td>
                 </tr>
                 <tr>
-                  <td className="py-3.5 px-4 font-semibold text-white/80">Export Feed-in Tariff</td>
+                  <td className="py-3.5 px-4 font-semibold text-slate-800">Export Feed-in Tariff</td>
                   <td className="py-3.5 px-4 font-mono text-[#FF6600] font-bold">{stateA.exportTariff} / kWh</td>
                   <td className="py-3.5 px-4 font-mono text-[#FF6600] font-bold">{stateB.exportTariff} / kWh</td>
                 </tr>
                 <tr>
-                  <td className="py-3.5 px-4 font-semibold text-white/80">Approval Timeline</td>
-                  <td className="py-3.5 px-4 font-mono text-white">{stateA.processingTime} typical</td>
-                  <td className="py-3.5 px-4 font-mono text-white">{stateB.processingTime} typical</td>
+                  <td className="py-3.5 px-4 font-semibold text-slate-800">Approval Timeline</td>
+                  <td className="py-3.5 px-4 font-mono text-slate-900">{stateA.processingTime} typical</td>
+                  <td className="py-3.5 px-4 font-mono text-slate-900">{stateB.processingTime} typical</td>
                 </tr>
                 <tr>
-                  <td className="py-3.5 px-4 font-semibold text-white/80">State Subsidy Boosters</td>
-                  <td className="py-3.5 px-4 text-emerald-400 font-mono font-medium">{stateA.stateSubsidy}</td>
-                  <td className="py-3.5 px-4 text-emerald-400 font-mono font-medium">{stateB.stateSubsidy}</td>
+                  <td className="py-3.5 px-4 font-semibold text-slate-800">State Subsidy Boosters</td>
+                  <td className="py-3.5 px-4 text-emerald-600 font-mono font-medium">{stateA.stateSubsidy}</td>
+                  <td className="py-3.5 px-4 text-emerald-600 font-mono font-medium">{stateB.stateSubsidy}</td>
                 </tr>
                 <tr>
-                  <td className="py-3.5 px-4 font-semibold text-white/80">DISCOM Networks</td>
-                  <td className="py-3.5 px-4 text-white/50">{stateA.discoms.join(", ")}</td>
-                  <td className="py-3.5 px-4 text-white/50">{stateB.discoms.join(", ")}</td>
+                  <td className="py-3.5 px-4 font-semibold text-slate-800">DISCOM Networks</td>
+                  <td className="py-3.5 px-4 text-slate-500">{stateA.discoms.join(", ")}</td>
+                  <td className="py-3.5 px-4 text-slate-500">{stateB.discoms.join(", ")}</td>
                 </tr>
                 <tr>
-                  <td className="py-3.5 px-4 font-semibold text-white/80">DISCOM Portal</td>
+                  <td className="py-3.5 px-4 font-semibold text-slate-800">DISCOM Portal</td>
                   <td className="py-3.5 px-4">
                     <a
                       href={stateA.officialPortal}
@@ -408,12 +408,12 @@ export default function PolicyTrackerPage() {
       </main>
 
       {/* Footer */}
-      <footer className="mt-20 py-8 text-center border-t border-white/10 text-xs font-mono text-white/40 bg-[#050505]">
+      <footer className="mt-20 py-8 text-center border-t border-slate-200 text-xs font-mono text-slate-500 bg-[#FAF9F6]">
         <div className="max-w-[1280px] mx-auto px-4 md:px-12 flex flex-col md:flex-row justify-between items-center gap-4">
           <span>© {new Date().getFullYear()} SUNPOWER LINK. Rooftop solar analysis for India. All Rights Reserved.</span>
           <div className="flex gap-6">
-            <button onClick={() => navigate("/privacy")} className="hover:text-white transition-colors bg-transparent border-none cursor-pointer">Privacy Policy</button>
-            <button onClick={() => navigate("/market-insights")} className="hover:text-white transition-colors bg-transparent border-none cursor-pointer">Market Insights</button>
+            <button onClick={() => navigate("/privacy")} className="hover:text-slate-900 transition-colors bg-transparent border-none cursor-pointer">Privacy Policy</button>
+            <button onClick={() => navigate("/market-insights")} className="hover:text-slate-900 transition-colors bg-transparent border-none cursor-pointer">Market Insights</button>
           </div>
         </div>
       </footer>

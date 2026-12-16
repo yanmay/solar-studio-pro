@@ -101,26 +101,26 @@ import { recommendBattery, type BackupMode } from "@/lib/battery-calc";
 // ─── Color tokens from code.html ─────────────────────────────
 // ─── Institutional Design Tokens ─────────────────────────────
 const C = {
-  // Surfaces
-  background: "#050505",
-  charcoal: "#0A0A0A",
-  surfaceVariant: "#121215",
-  surfaceContainerHigh: "#1A1A1E",
+  // Surfaces (Daylight Architectural Light Mode)
+  background: "#FAF9F6",
+  charcoal: "#FFFFFF",
+  surfaceVariant: "#F3F2EE",
+  surfaceContainerHigh: "#FFFFFF",
   // Borders
-  outlineVariant: "rgba(255, 255, 255, 0.1)",
-  outline: "rgba(255, 255, 255, 0.15)",
+  outlineVariant: "rgba(15, 23, 42, 0.10)",
+  outline: "rgba(15, 23, 42, 0.18)",
   // Text
-  onSurface: "#F0EEE9",
-  onSurfaceVariant: "#C8C4BC",
-  mutedSand: "#8A8A99",
+  onSurface: "#0F172A",
+  onSurfaceVariant: "#334155",
+  mutedSand: "#64748B",
   // Accents
   primary: "#FF6600",   // Solar Orange
-  primaryContainer: "#E05800",
-  secondary: "#2BD4A0",   // teal — positive values
-  error: "#FF6B6B",   // red — negative / warning
+  primaryContainer: "#EA580C",
+  secondary: "#059669",   // emerald — positive values
+  error: "#DC2626",   // red — negative / warning
   // Text on accent surfaces
-  onPrimary: "#000000",
-  onSecondary: "#001A12",
+  onPrimary: "#FFFFFF",
+  onSecondary: "#FFFFFF",
 };
 
 interface FullResult extends SolarAnalysis {

@@ -27,17 +27,17 @@ export default function TermsPage() {
   }, []);
 
   return (
-    <div className="min-h-[100dvh] bg-[#050505] text-white antialiased overflow-x-clip">
+    <div className="min-h-[100dvh] bg-[#FAF9F6] text-slate-900 antialiased overflow-x-clip">
       <Header />
 
       <main className="mx-auto max-w-3xl px-6 pt-28 pb-20">
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#FF8B3D] mb-2">
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#EA580C] mb-2">
           Legal &amp; Marketplace Terms
         </p>
-        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
+        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-4">
           User Agreement
         </h1>
-        <p className="text-sm text-white/65 mb-10">
+        <p className="text-sm text-slate-600 mb-10">
           Effective Date: December 2026 · Governs use of the SolarScan AI rooftop solar marketplace and estimation tools.
         </p>
 
@@ -45,21 +45,21 @@ export default function TermsPage() {
           {CLAUSES.map((c) => (
             <section
               key={c.title}
-              className="rounded-2xl border border-white/10 bg-[#0B0B0F] p-6"
+              className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6"
             >
-              <h2 className="text-lg font-bold text-white mb-2">{c.title}</h2>
-              <p className="text-sm text-white/70 leading-relaxed">{c.body}</p>
+              <h2 className="text-lg font-bold text-slate-900 mb-2">{c.title}</h2>
+              <p className="text-sm text-slate-700 leading-relaxed">{c.body}</p>
             </section>
           ))}
         </div>
 
-        <div className="mt-10 text-xs text-white/60">
+        <div className="mt-10 text-xs text-slate-600">
           Questions about these terms?{" "}
-          <Link to="/contact" className="text-[#FF8B3D] underline hover:text-white">
+          <Link to="/contact" className="text-[#EA580C] underline hover:text-slate-900">
             Contact our team
           </Link>{" "}
           or review our{" "}
-          <Link to="/privacy" className="text-[#FF8B3D] underline hover:text-white">
+          <Link to="/privacy" className="text-[#EA580C] underline hover:text-slate-900">
             Privacy Policy
           </Link>
           .

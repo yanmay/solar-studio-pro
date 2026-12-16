@@ -56,36 +56,36 @@ export default function ContactPage() {
   };
 
   const inputCls =
-    "w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/45 focus:border-[#FF6600] focus:outline-none";
+    "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#FF6600] focus:outline-none";
 
   return (
-    <div className="min-h-[100dvh] bg-[#050505] text-white antialiased overflow-x-clip">
+    <div className="min-h-[100dvh] bg-[#FAF9F6] text-slate-900 antialiased overflow-x-clip">
       <Header />
 
       <main className="mx-auto max-w-2xl px-6 pt-28 pb-20">
         <div className="text-center mb-10">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6600]/35 bg-[#FF6600]/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FF8B3D] mb-4">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6600]/35 bg-[#FF6600]/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#EA580C] mb-4">
             24-Hour Expert Response
           </span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900">
             Start Your Solar Journey
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-white/65">
+          <p className="mt-3 text-sm sm:text-base text-slate-600">
             Questions before you order, Care+ diagnostics, or installer partnership inquiries — our engineering team responds within 24 hours.
           </p>
         </div>
 
-        <div className="rounded-3xl border border-white/10 bg-[#0B0B0F] p-6 sm:p-8 shadow-2xl">
+        <div className="rounded-3xl border border-slate-200 bg-white shadow-sm p-6 sm:p-8 shadow-2xl">
           {submitted ? (
             <div className="py-10 text-center space-y-4">
-              <CheckCircle2 className="h-12 w-12 text-emerald-400 mx-auto" />
-              <h2 className="text-2xl font-bold text-white">Request received</h2>
-              <p className="text-sm text-white/70 max-w-md mx-auto">
-                Thank you, {name}. A SolarScan AI specialist will reach out on <span className="font-mono text-white">{phone}</span> within 24 hours.
+              <CheckCircle2 className="h-12 w-12 text-emerald-600 mx-auto" />
+              <h2 className="text-2xl font-bold text-slate-900">Request received</h2>
+              <p className="text-sm text-slate-700 max-w-md mx-auto">
+                Thank you, {name}. A SolarScan AI specialist will reach out on <span className="font-mono text-slate-900">{phone}</span> within 24 hours.
               </p>
               <Link
                 to="/map"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#FF6600] px-6 py-3 text-xs font-bold text-black hover:bg-[#ff7a1a] transition-colors"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#FF6600] px-6 py-3 text-xs font-bold text-white hover:bg-[#ff7a1a] transition-colors"
               >
                 Launch Satellite Roof Designer
               </Link>
@@ -104,7 +104,7 @@ export default function ContactPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label htmlFor="contact-name" className="block text-xs font-semibold text-white/80">
+                  <label htmlFor="contact-name" className="block text-xs font-semibold text-slate-800">
                     Full Name
                   </label>
                   <input
@@ -118,7 +118,7 @@ export default function ContactPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="contact-phone" className="block text-xs font-semibold text-white/80">
+                  <label htmlFor="contact-phone" className="block text-xs font-semibold text-slate-800">
                     10-Digit Mobile Number
                   </label>
                   <input
@@ -136,7 +136,7 @@ export default function ContactPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label htmlFor="contact-city" className="block text-xs font-semibold text-white/80">
+                  <label htmlFor="contact-city" className="block text-xs font-semibold text-slate-800">
                     City &amp; State
                   </label>
                   <input
@@ -149,7 +149,7 @@ export default function ContactPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="contact-topic" className="block text-xs font-semibold text-white/80">
+                  <label htmlFor="contact-topic" className="block text-xs font-semibold text-slate-800">
                     How can we help?
                   </label>
                   <select
@@ -167,7 +167,7 @@ export default function ContactPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="contact-msg" className="block text-xs font-semibold text-white/80">
+                <label htmlFor="contact-msg" className="block text-xs font-semibold text-slate-800">
                   Message (optional)
                 </label>
                 <textarea
@@ -183,16 +183,16 @@ export default function ContactPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-12 rounded-xl bg-[#FF6600] text-sm font-bold text-black hover:bg-[#ff7a1a] active:scale-[0.98] disabled:opacity-50 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full h-12 rounded-xl bg-[#FF6600] text-sm font-bold text-white hover:bg-[#ff7a1a] active:scale-[0.98] disabled:opacity-50 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Submitting…</> : "Submit Request"}
               </button>
 
-              <p className="text-center text-[11px] text-white/55 flex items-center justify-center gap-1.5 pt-2">
+              <p className="text-center text-[11px] text-slate-500 flex items-center justify-center gap-1.5 pt-2">
                 <Lock className="h-3 w-3" />
                 256-bit SSL encrypted · Your contact details are never sold ·{" "}
-                <Link to="/terms" className="underline hover:text-white">Terms</Link> &amp;{" "}
-                <Link to="/privacy" className="underline hover:text-white">Privacy</Link>
+                <Link to="/terms" className="underline hover:text-slate-900">Terms</Link> &amp;{" "}
+                <Link to="/privacy" className="underline hover:text-slate-900">Privacy</Link>
               </p>
             </form>
           )}

@@ -57,7 +57,7 @@ export default function FinancingPage() {
   const paybackYrs = (netCost / (monthlySavings * 12)).toFixed(1);
 
   return (
-    <div className="min-h-[100dvh] bg-[#050505] text-white antialiased overflow-x-clip">
+    <div className="min-h-[100dvh] bg-[#FAF9F6] text-slate-900 antialiased overflow-x-clip">
       <Header />
 
       {/* Hero */}
@@ -76,7 +76,7 @@ export default function FinancingPage() {
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.08] text-balance">
             Solar has never been <span className="text-[#FF6600]">more accessible.</span>
           </h1>
-          <p className="mt-5 mx-auto max-w-2xl text-sm sm:text-lg text-white/70 leading-relaxed text-balance">
+          <p className="mt-5 mx-auto max-w-2xl text-sm sm:text-lg text-slate-700 leading-relaxed text-balance">
             Compare ₹0-Down 7% JanSamarth solar loans vs Pay-in-Full cash pricing on your exact system size — with up to ₹78,000 national subsidy auto-applied.
           </p>
         </div>
@@ -84,21 +84,21 @@ export default function FinancingPage() {
 
       {/* Interactive India Subsidy & Payment Comparison */}
       <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
-        <div className="rounded-2xl border border-white/12 bg-[#0B0B0F] p-6 sm:p-8 mb-8">
+        <div className="rounded-2xl border border-white/12 bg-white shadow-sm p-6 sm:p-8 mb-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[#FF8B3D]">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#EA580C]">
                 Live Subsidy & EMI Estimator
               </p>
-              <h2 className="text-2xl font-bold text-white mt-1">
-                System Size: <span className="font-mono text-[#FF8B3D]">{kwp} kWp</span>
+              <h2 className="text-2xl font-bold text-slate-900 mt-1">
+                System Size: <span className="font-mono text-[#EA580C]">{kwp} kWp</span>
               </h2>
             </div>
             <div className="flex items-center gap-4 font-mono text-xs">
               <span className="rounded-lg bg-emerald-500/15 px-3 py-1.5 text-emerald-300 font-bold">
                 PM Surya Ghar DBT: −{inr(subsidy)}
               </span>
-              <span className="rounded-lg bg-white/[0.06] px-3 py-1.5 text-white/85">
+              <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-slate-800">
                 Est. Savings: {inr(monthlySavings)}/mo
               </span>
             </div>
@@ -117,7 +117,7 @@ export default function FinancingPage() {
             onChange={(e) => setKwp(Number(e.target.value))}
             className="w-full accent-[#FF6600] cursor-pointer"
           />
-          <div className="mt-2 flex justify-between font-mono text-[11px] text-white/55">
+          <div className="mt-2 flex justify-between font-mono text-[11px] text-slate-500">
             <span>1 kWp</span>
             <span>3 kWp (Max ₹78k DBT)</span>
             <span>5 kWp</span>
@@ -131,32 +131,32 @@ export default function FinancingPage() {
           <div className="rounded-2xl border-2 border-[#FF6600]/60 bg-gradient-to-br from-[#FF6600]/12 via-[#0B0B0F] to-[#08080B] p-7 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-4">
-                <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#FF8B3D]">
+                <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#EA580C]">
                   <Landmark className="h-4 w-4" /> ₹0 Down 7% Solar Loan
                 </span>
-                <span className="rounded-full bg-[#FF6600] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-black">
+                <span className="rounded-full bg-[#FF6600] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-white">
                   Cash-Flow Positive
                 </span>
               </div>
-              <div className="font-mono text-4xl font-extrabold text-white">
+              <div className="font-mono text-4xl font-extrabold text-slate-900">
                 {inr(emi10Yr)}
-                <span className="text-sm font-normal text-white/60"> / month (10 yr @ 7%)</span>
+                <span className="text-sm font-normal text-slate-600"> / month (10 yr @ 7%)</span>
               </div>
               <p className="mt-2 text-xs text-emerald-300 font-mono">
                 Net monthly cashflow: +{inr(Math.max(0, monthlySavings - emi10Yr))}/mo from Day 1
               </p>
 
-              <ul className="mt-6 space-y-2.5 text-xs sm:text-sm text-white/80">
+              <ul className="mt-6 space-y-2.5 text-xs sm:text-sm text-slate-800">
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
                   ₹0 down payment · Collateral-free via JanSamarth / SBI
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
                   Full {inr(subsidy)} PM Surya Ghar subsidy credited to reduce principal
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
                   100% system ownership & zero prepayment penalty
                 </li>
               </ul>
@@ -165,42 +165,42 @@ export default function FinancingPage() {
             <button
               type="button"
               onClick={() => navigate("/get-started")}
-              className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#FF6600] text-xs font-bold text-black hover:bg-[#ff7a1a] transition-colors cursor-pointer"
+              className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#FF6600] text-xs font-bold text-white hover:bg-[#ff7a1a] transition-colors cursor-pointer"
             >
               Lock ₹0-Down Quote on My Roof <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
           {/* Option 2: Pay in Full */}
-          <div className="rounded-2xl border border-white/12 bg-[#0B0B0F] p-7 flex flex-col justify-between">
+          <div className="rounded-2xl border border-white/12 bg-white shadow-sm p-7 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-4">
-                <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-white/75">
-                  <Wallet className="h-4 w-4 text-emerald-400" /> Pay in Full (Cash / UPI)
+                <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-700">
+                  <Wallet className="h-4 w-4 text-emerald-600" /> Pay in Full (Cash / UPI)
                 </span>
-                <span className="rounded-full bg-white/[0.08] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-white/80">
+                <span className="rounded-full bg-white/[0.08] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-slate-800">
                   Max 25-Yr ROI
                 </span>
               </div>
-              <div className="font-mono text-4xl font-extrabold text-white">
+              <div className="font-mono text-4xl font-extrabold text-slate-900">
                 {inr(netCost)}
-                <span className="text-sm font-normal text-white/60"> net after subsidy</span>
+                <span className="text-sm font-normal text-slate-600"> net after subsidy</span>
               </div>
-              <p className="mt-2 text-xs text-white/65 font-mono">
+              <p className="mt-2 text-xs text-slate-600 font-mono">
                 Gross {inr(grossCost)} − {inr(subsidy)} DBT · Simple payback {paybackYrs} yrs
               </p>
 
-              <ul className="mt-6 space-y-2.5 text-xs sm:text-sm text-white/80">
+              <ul className="mt-6 space-y-2.5 text-xs sm:text-sm text-slate-800">
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
                   Zero interest · Highest 25-year cumulative returns
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
                   Milestone-based payments (survey → delivery → commissioning)
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
                   Same 30-year panel & 5-year workmanship coverage
                 </li>
               </ul>
@@ -209,7 +209,7 @@ export default function FinancingPage() {
             <button
               type="button"
               onClick={() => navigate("/map")}
-              className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] text-xs font-bold text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-100/80 text-xs font-bold text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
             >
               Calculate Exact Cash ROI <ArrowRight className="h-3.5 w-3.5" />
             </button>
@@ -219,29 +219,29 @@ export default function FinancingPage() {
 
       {/* FAQs */}
       <section className="mx-auto max-w-6xl px-6 py-20">
-        <h2 className="text-3xl font-extrabold tracking-tight text-white mb-8">
+        <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 mb-8">
           Plans & pricing, explained simply.
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-2">
           {FINANCING_FAQS.map((f, idx) => {
             const isOpen = openFaq === idx;
             return (
-              <div key={f.q} className="border-b border-white/10 py-4">
+              <div key={f.q} className="border-b border-slate-200 py-4">
                 <button
                   type="button"
                   onClick={() => setOpenFaq(isOpen ? null : idx)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-4 text-left text-sm font-semibold text-white hover:text-[#FF8B3D] transition-colors cursor-pointer"
+                  className="flex w-full items-center justify-between gap-4 text-left text-sm font-semibold text-slate-900 hover:text-[#EA580C] transition-colors cursor-pointer"
                 >
                   <span>{f.q}</span>
                   <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-white/60 transition-transform ${
+                    className={`h-4 w-4 shrink-0 text-slate-600 transition-transform ${
                       isOpen ? "rotate-180 text-[#FF6600]" : ""
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <p className="mt-3 text-xs sm:text-sm text-white/70 leading-relaxed">{f.a}</p>
+                  <p className="mt-3 text-xs sm:text-sm text-slate-700 leading-relaxed">{f.a}</p>
                 )}
               </div>
             );

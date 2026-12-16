@@ -197,11 +197,11 @@ export function MarketplaceSections() {
   const activeBattery = BATTERY_TABS.find((t) => t.id === batteryTab) || BATTERY_TABS[0];
 
   return (
-    <div className="bg-[#050505] text-white">
+    <div className="bg-[#FAF9F6] text-slate-900">
       {/* 1. Seamless Infinite Overlapping Trust Marquee Strip */}
       <section
         aria-label="Marketplace trust highlights"
-        className="relative z-20 -mt-6 overflow-hidden border-y border-white/10 bg-[#0A0A0D]/95 backdrop-blur-xl py-3.5"
+        className="relative z-20 -mt-6 overflow-hidden border-y border-slate-200 bg-white/95 backdrop-blur-xl py-3.5"
       >
         <div className="sp-animate-marquee flex w-max items-center">
           {[0, 1, 2].map((dup) => (
@@ -209,7 +209,7 @@ export function MarketplaceSections() {
               {MARQUEE_ITEMS.map((item) => (
                 <span
                   key={`${dup}-${item}`}
-                  className="inline-flex items-center gap-3 whitespace-nowrap font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white/80"
+                  className="inline-flex items-center gap-3 whitespace-nowrap font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-800"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-[#FF6600]" />
                   {item}
@@ -226,17 +226,17 @@ export function MarketplaceSections() {
         className="mx-auto max-w-6xl px-6 py-20 md:py-28 border-b border-white/[0.07]"
       >
         <div className="max-w-2xl mb-10">
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FF8B3D] mb-3">
+          <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EA580C] mb-3">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
             </span>
             Direct-to-Installer Marketplace
           </div>
-          <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white leading-[1.1] text-balance">
+          <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.1] text-balance">
             From address to install in 3 easy steps.
           </h2>
-          <p className="mt-4 text-sm md:text-base text-white/65">
+          <p className="mt-4 text-sm md:text-base text-slate-600">
             Try toggling your solar offset below — see how your system size, PM Surya Ghar subsidy, and monthly savings update live before you even map your roof.
           </p>
         </div>
@@ -248,8 +248,8 @@ export function MarketplaceSections() {
               <span
                 className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border font-mono text-xs font-bold ${
                   idx === 0
-                    ? "border-[#FF6600] bg-[#FF6600]/15 text-[#FF8B3D]"
-                    : "border-white/20 bg-white/[0.04] text-white/75"
+                    ? "border-[#FF6600] bg-[#FF6600]/15 text-[#EA580C]"
+                    : "border-slate-300 bg-slate-50 text-slate-700"
                 }`}
               >
                 {num}
@@ -263,16 +263,16 @@ export function MarketplaceSections() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Step 1: Interactive Offset Card + Live AI Roof Laser Scanner */}
-          <div className="rounded-2xl border border-[#FF6600]/45 bg-[#0B0B0F] p-6 flex flex-col justify-between shadow-[0_20px_60px_rgba(255,102,0,0.08)]">
+          <div className="rounded-2xl border border-[#FF6600]/45 bg-white shadow-sm p-6 flex flex-col justify-between shadow-[0_20px_60px_rgba(255,102,0,0.08)]">
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF8B3D]">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#EA580C]">
                   Step 01
                 </span>
-                <Layers className="h-4 w-4 text-[#FF8B3D]" />
+                <Layers className="h-4 w-4 text-[#EA580C]" />
               </div>
-              <h3 className="text-xl font-bold text-white">Design your system</h3>
-              <p className="mt-1.5 text-xs text-white/65 leading-relaxed">
+              <h3 className="text-xl font-bold text-slate-900">Design your system</h3>
+              <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
                 Choose your electricity bill offset. Our GIS engine places panels on your actual roof geometry.
               </p>
 
@@ -307,7 +307,7 @@ export function MarketplaceSections() {
                   className="sp-animate-scanline pointer-events-none absolute left-0 right-0 top-0 z-20 h-1 bg-gradient-to-r from-transparent via-[#FF6600] to-transparent shadow-[0_0_16px_rgba(255,102,0,0.9)]"
                   aria-hidden="true"
                 />
-                <span className="absolute bottom-2 left-2 z-20 inline-flex items-center gap-1.5 rounded-md bg-black/75 px-2 py-0.5 font-mono text-[10px] text-[#FF9A55] border border-white/10">
+                <span className="absolute bottom-2 left-2 z-20 inline-flex items-center gap-1.5 rounded-md bg-black/75 px-2 py-0.5 font-mono text-[10px] text-[#FF9A55] border border-slate-200">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#FF6600] animate-pulse" />
                   Scanning roof…
                 </span>
@@ -334,28 +334,28 @@ export function MarketplaceSections() {
                       className={`rounded-xl border px-2.5 py-2 text-center transition-all cursor-pointer ${
                         active
                           ? "border-[#FF6600] bg-[#FF6600]/15 text-white"
-                          : "border-white/10 bg-white/[0.03] text-white/65 hover:border-white/25 hover:text-white"
+                          : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900"
                       }`}
                     >
                       <div className="font-mono text-sm font-bold">{key}%</div>
-                      <div className="text-[10px] text-white/65 mt-0.5">{p.panels} panels</div>
+                      <div className="text-[10px] text-slate-600 mt-0.5">{p.panels} panels</div>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="mt-4 rounded-xl border border-white/10 bg-black/50 p-3.5 space-y-2 text-xs font-mono">
+              <div className="mt-4 rounded-xl border border-slate-200 bg-slate-100 p-3.5 space-y-2 text-xs font-mono">
                 <div className="flex justify-between">
-                  <span className="text-white/60">System Capacity</span>
-                  <span className="font-bold text-white">{activePreset.kwp} kWp ({activePreset.panels} × 550Wp)</span>
+                  <span className="text-slate-600">System Capacity</span>
+                  <span className="font-bold text-slate-900">{activePreset.kwp} kWp ({activePreset.panels} × 550Wp)</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-white/60">PM Surya Ghar DBT</span>
-                  <span className="font-bold text-emerald-400">−{inr(activePreset.subsidyInr)}</span>
+                  <span className="text-slate-600">PM Surya Ghar DBT</span>
+                  <span className="font-bold text-emerald-600">−{inr(activePreset.subsidyInr)}</span>
                 </div>
-                <div className="flex justify-between border-t border-white/10 pt-2">
-                  <span className="text-white/75">Est. Net Cost</span>
-                  <span className="font-bold text-[#FF8B3D]">{inr(activePreset.netInr)}</span>
+                <div className="flex justify-between border-t border-slate-200 pt-2">
+                  <span className="text-slate-700">Est. Net Cost</span>
+                  <span className="font-bold text-[#EA580C]">{inr(activePreset.netInr)}</span>
                 </div>
               </div>
             </div>
@@ -363,49 +363,49 @@ export function MarketplaceSections() {
             <button
               type="button"
               onClick={() => navigate("/get-started")}
-              className="mt-5 flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#FF6600] text-xs font-bold text-black hover:bg-[#ff7a1a] active:scale-[0.98] transition-all cursor-pointer"
+              className="mt-5 flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#FF6600] text-xs font-bold text-white hover:bg-[#ff7a1a] active:scale-[0.98] transition-all cursor-pointer"
             >
               Design on My Roof <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
           {/* Step 2: Live Pricing & Floating Order Summary Card */}
-          <div className="rounded-2xl border border-white/10 bg-[#0B0B0F] p-6 flex flex-col justify-between">
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-white/60">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-slate-600">
                   Step 02
                 </span>
-                <IndianRupee className="h-4 w-4 text-emerald-400" />
+                <IndianRupee className="h-4 w-4 text-emerald-600" />
               </div>
-              <h3 className="text-xl font-bold text-white">Lock transparent pricing</h3>
-              <p className="mt-1.5 text-xs text-white/65 leading-relaxed">
+              <h3 className="text-xl font-bold text-slate-900">Lock transparent pricing</h3>
+              <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
                 Compare Pay-in-Full vs ₹0-Down 7% JanSamarth / SBI Surya Ghar EMI side-by-side with zero hidden dealer commissions.
               </p>
 
               {/* Floating Order Summary Card */}
-              <div className="sp-animate-float mt-6 rounded-xl border border-white/15 bg-gradient-to-b from-[#131722] to-[#0B0D14] p-4 shadow-[0_18px_45px_rgba(0,0,0,0.45)] space-y-2.5 text-xs font-mono">
-                <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                  <span className="text-[10px] uppercase tracking-wider text-[#FF8B3D]">Live Order Summary</span>
+              <div className="sp-animate-float mt-6 rounded-xl border border-slate-200 bg-gradient-to-b from-[#131722] to-[#0B0D14] p-4 shadow-[0_18px_45px_rgba(0,0,0,0.45)] space-y-2.5 text-xs font-mono">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                  <span className="text-[10px] uppercase tracking-wider text-[#EA580C]">Live Order Summary</span>
                   <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
                     ₹0 Down Eligible
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-white/65">Est. Monthly Savings</span>
-                  <span className="font-bold text-emerald-400">{inr(activePreset.monthlySavingsInr)}/mo</span>
+                  <span className="text-slate-600">Est. Monthly Savings</span>
+                  <span className="font-bold text-emerald-600">{inr(activePreset.monthlySavingsInr)}/mo</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-white/65">Simple Payback</span>
-                  <span className="font-bold text-white">{activePreset.paybackYrs} Years</span>
+                  <span className="text-slate-600">Simple Payback</span>
+                  <span className="font-bold text-slate-900">{activePreset.paybackYrs} Years</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-white/65">Gross System Price</span>
-                  <span className="text-white/60 line-through">{inr(activePreset.grossInr)}</span>
+                  <span className="text-slate-600">Gross System Price</span>
+                  <span className="text-slate-600 line-through">{inr(activePreset.grossInr)}</span>
                 </div>
-                <div className="flex justify-between border-t border-white/10 pt-2">
-                  <span className="text-white/80">After Subsidy Net</span>
-                  <span className="font-bold text-white">{inr(activePreset.netInr)}</span>
+                <div className="flex justify-between border-t border-slate-200 pt-2">
+                  <span className="text-slate-800">After Subsidy Net</span>
+                  <span className="font-bold text-slate-900">{inr(activePreset.netInr)}</span>
                 </div>
               </div>
             </div>
@@ -413,42 +413,42 @@ export function MarketplaceSections() {
             <button
               type="button"
               onClick={() => navigate("/map")}
-              className="mt-5 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] text-xs font-semibold text-white hover:bg-white/10 active:scale-[0.98] transition-all cursor-pointer"
+              className="mt-5 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-900 hover:bg-slate-100 active:scale-[0.98] transition-all cursor-pointer"
             >
               See My Exact Price <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
           {/* Step 3: Get Matched with Vetted Local EPC */}
-          <div className="rounded-2xl border border-white/10 bg-[#0B0B0F] p-6 flex flex-col justify-between">
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-white/60">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-slate-600">
                   Step 03
                 </span>
                 <Wrench className="h-4 w-4 text-amber-400" />
               </div>
-              <h3 className="text-xl font-bold text-white">Get linked to a vetted EPC</h3>
-              <p className="mt-1.5 text-xs text-white/65 leading-relaxed">
+              <h3 className="text-xl font-bold text-slate-900">Get linked to a vetted EPC</h3>
+              <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
                 We route your locked design to a verified, MNRE-empanelled local installer who handles site survey, DISCOM net-metering, and 1-day install.
               </p>
 
-              <div className="mt-6 rounded-xl border border-white/10 bg-black/50 p-4">
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-white/60 mb-3">
+              <div className="mt-6 rounded-xl border border-slate-200 bg-slate-100 p-4">
+                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-600 mb-3">
                   <span>What happens next</span>
-                  <span className="text-emerald-400 font-bold">Verified Match</span>
+                  <span className="text-emerald-600 font-bold">Verified Match</span>
                 </div>
-                <ul className="space-y-2.5 text-xs text-white/80">
+                <ul className="space-y-2.5 text-xs text-slate-800">
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
                     Verified GSTIN & MNRE empanelment
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
                     DISCOM feasibility & net-meter filing
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
                     1–2 day install + PM Surya Ghar DBT
                   </li>
                 </ul>
@@ -458,7 +458,7 @@ export function MarketplaceSections() {
             <button
               type="button"
               onClick={() => navigate("/installer/signup")}
-              className="mt-5 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] text-xs font-semibold text-white hover:bg-white/10 active:scale-[0.98] transition-all cursor-pointer"
+              className="mt-5 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-900 hover:bg-slate-100 active:scale-[0.98] transition-all cursor-pointer"
             >
               Installer Partner Portal <ArrowRight className="h-3.5 w-3.5" />
             </button>
@@ -470,14 +470,14 @@ export function MarketplaceSections() {
       <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FF8B3D] mb-2">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EA580C] mb-2">
               Plans Built Around Your Roof
             </p>
-            <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white">
+            <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
               Find your perfect plan.
             </h2>
           </div>
-          <p className="text-sm text-white/65 max-w-md">
+          <p className="text-sm text-slate-600 max-w-md">
             Whether you want maximum monthly bill savings or uninterrupted backup during power cuts, every system is priced upfront.
           </p>
         </div>
@@ -485,18 +485,18 @@ export function MarketplaceSections() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="rounded-2xl border border-white/12 bg-gradient-to-br from-[#FF6600]/10 via-[#0B0B0F] to-[#08080B] p-7 flex flex-col justify-between">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FF6600]/15 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#FF8B3D]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FF6600]/15 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#EA580C]">
                 <Zap className="h-3 w-3" /> Most Popular
               </span>
-              <h3 className="mt-4 text-2xl font-bold text-white">Solar + Storage Plans</h3>
-              <p className="mt-2 text-sm text-white/65 leading-relaxed">
+              <h3 className="mt-4 text-2xl font-bold text-slate-900">Solar + Storage Plans</h3>
+              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
                 Generate your own clean electricity, claim up to ₹78,000 PM Surya Ghar subsidy, and optionally pair with LFP backup storage.
               </p>
             </div>
             <button
               type="button"
               onClick={() => navigate("/get-started")}
-              className="mt-6 inline-flex w-fit items-center gap-2 rounded-xl bg-[#FF6600] px-5 py-2.5 text-xs font-bold text-black hover:bg-[#ff7a1a] transition-colors cursor-pointer"
+              className="mt-6 inline-flex w-fit items-center gap-2 rounded-xl bg-[#FF6600] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#ff7a1a] transition-colors cursor-pointer"
             >
               Configure Solar System <ArrowRight className="h-3.5 w-3.5" />
             </button>
@@ -507,15 +507,15 @@ export function MarketplaceSections() {
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-300">
                 <BatteryCharging className="h-3 w-3" /> Outage Protection
               </span>
-              <h3 className="mt-4 text-2xl font-bold text-white">Backup Only & Retrofit Plans</h3>
-              <p className="mt-2 text-sm text-white/65 leading-relaxed">
+              <h3 className="mt-4 text-2xl font-bold text-slate-900">Backup Only & Retrofit Plans</h3>
+              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
                 Already have rooftop solar or face frequent grid outages? Add silent, zero-maintenance LFP lithium storage with 10ms switchover.
               </p>
             </div>
             <button
               type="button"
               onClick={() => navigate("/map?focus=battery")}
-              className="mt-6 inline-flex w-fit items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-5 py-2.5 text-xs font-bold text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="mt-6 inline-flex w-fit items-center gap-2 rounded-xl border border-slate-200 bg-slate-100/80 px-5 py-2.5 text-xs font-bold text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
             >
               Size Home Backup <ArrowRight className="h-3.5 w-3.5" />
             </button>
@@ -527,12 +527,12 @@ export function MarketplaceSections() {
       <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Solar Panels Tabbed Card */}
-          <div className="rounded-2xl border border-white/10 bg-[#0B0B0F] p-6 sm:p-8 flex flex-col justify-between">
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 sm:p-8 flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FF8B3D] mb-2">
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#EA580C] mb-2">
                 <Sun className="h-3.5 w-3.5" /> Hardware Deep-Dive
               </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Solar panels.</h2>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Solar panels.</h2>
 
               <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Solar panel features">
                 {PANEL_TABS.map((tab) => (
@@ -544,8 +544,8 @@ export function MarketplaceSections() {
                     onClick={() => setPanelTab(tab.id)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                       panelTab === tab.id
-                        ? "bg-[#FF6600] text-black"
-                        : "bg-white/[0.05] text-white/70 hover:bg-white/10 hover:text-white"
+                        ? "bg-[#FF6600] text-white"
+                        : "bg-slate-100/80 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
                     }`}
                   >
                     {tab.label}
@@ -553,16 +553,16 @@ export function MarketplaceSections() {
                 ))}
               </div>
 
-              <div className="mt-6 rounded-xl border border-white/10 bg-black/50 p-5">
-                <h3 className="text-lg font-bold text-white">{activePanel.headline}</h3>
-                <p className="mt-2 text-xs sm:text-sm text-white/65 leading-relaxed">
+              <div className="mt-6 rounded-xl border border-slate-200 bg-slate-100 p-5">
+                <h3 className="text-lg font-bold text-slate-900">{activePanel.headline}</h3>
+                <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
                   {activePanel.detail}
                 </p>
-                <div className="mt-4 grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
+                <div className="mt-4 grid grid-cols-3 gap-3 border-t border-slate-200 pt-4">
                   {activePanel.metrics.map((m) => (
                     <div key={m.k}>
-                      <div className="text-[10px] font-mono uppercase text-white/55">{m.k}</div>
-                      <div className="mt-0.5 text-xs font-bold font-mono text-white">{m.v}</div>
+                      <div className="text-[10px] font-mono uppercase text-slate-500">{m.k}</div>
+                      <div className="mt-0.5 text-xs font-bold font-mono text-slate-900">{m.v}</div>
                     </div>
                   ))}
                 </div>
@@ -571,12 +571,12 @@ export function MarketplaceSections() {
           </div>
 
           {/* Battery Storage Tabbed Card */}
-          <div className="rounded-2xl border border-white/10 bg-[#0B0B0F] p-6 sm:p-8 flex flex-col justify-between">
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 sm:p-8 flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-400 mb-2">
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-600 mb-2">
                 <CloudLightning className="h-3.5 w-3.5" /> 24×7 Energy Independence
               </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Battery storage.</h2>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Battery storage.</h2>
 
               <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Battery storage features">
                 {BATTERY_TABS.map((tab) => (
@@ -589,7 +589,7 @@ export function MarketplaceSections() {
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                       batteryTab === tab.id
                         ? "bg-emerald-400 text-black"
-                        : "bg-white/[0.05] text-white/70 hover:bg-white/10 hover:text-white"
+                        : "bg-slate-100/80 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
                     }`}
                   >
                     {tab.label}
@@ -597,16 +597,16 @@ export function MarketplaceSections() {
                 ))}
               </div>
 
-              <div className="mt-6 rounded-xl border border-white/10 bg-black/50 p-5">
-                <h3 className="text-lg font-bold text-white">{activeBattery.headline}</h3>
-                <p className="mt-2 text-xs sm:text-sm text-white/65 leading-relaxed">
+              <div className="mt-6 rounded-xl border border-slate-200 bg-slate-100 p-5">
+                <h3 className="text-lg font-bold text-slate-900">{activeBattery.headline}</h3>
+                <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
                   {activeBattery.detail}
                 </p>
-                <div className="mt-4 grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
+                <div className="mt-4 grid grid-cols-3 gap-3 border-t border-slate-200 pt-4">
                   {activeBattery.metrics.map((m) => (
                     <div key={m.k}>
-                      <div className="text-[10px] font-mono uppercase text-white/55">{m.k}</div>
-                      <div className="mt-0.5 text-xs font-bold font-mono text-white">{m.v}</div>
+                      <div className="text-[10px] font-mono uppercase text-slate-500">{m.k}</div>
+                      <div className="mt-0.5 text-xs font-bold font-mono text-slate-900">{m.v}</div>
                     </div>
                   ))}
                 </div>
@@ -643,10 +643,10 @@ export function MarketplaceSections() {
       {/* 6. Two-Column Homeowner FAQ Accordion */}
       <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
         <div className="mb-10">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FF8B3D] mb-2">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EA580C] mb-2">
             Straight Answers
           </p>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
             Marketplace FAQ
           </h2>
         </div>
@@ -655,22 +655,22 @@ export function MarketplaceSections() {
           {MARKETPLACE_FAQS.map((item, idx) => {
             const isOpen = openFaqIdx === idx;
             return (
-              <div key={item.q} className="border-b border-white/10 py-4">
+              <div key={item.q} className="border-b border-slate-200 py-4">
                 <button
                   type="button"
                   onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-4 text-left text-sm font-semibold text-white hover:text-[#FF8B3D] transition-colors cursor-pointer"
+                  className="flex w-full items-center justify-between gap-4 text-left text-sm font-semibold text-slate-900 hover:text-[#EA580C] transition-colors cursor-pointer"
                 >
                   <span>{item.q}</span>
                   <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-white/60 transition-transform duration-200 ${
+                    className={`h-4 w-4 shrink-0 text-slate-600 transition-transform duration-200 ${
                       isOpen ? "rotate-180 text-[#FF6600]" : ""
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <p className="mt-3 text-xs sm:text-sm text-white/70 leading-relaxed pr-6">
+                  <p className="mt-3 text-xs sm:text-sm text-slate-700 leading-relaxed pr-6">
                     {item.a}
                   </p>
                 )}

@@ -75,7 +75,7 @@ export default function BatteriesPage() {
   }, []);
 
   return (
-    <div className="min-h-[100dvh] bg-[#050505] text-white antialiased overflow-x-clip">
+    <div className="min-h-[100dvh] bg-[#FAF9F6] text-slate-900 antialiased overflow-x-clip">
       <Header />
 
       {/* Hero */}
@@ -92,9 +92,9 @@ export default function BatteriesPage() {
             <BatteryCharging className="h-3.5 w-3.5" /> LiFePO4 Home Storage · 10-Yr Warranty
           </span>
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.08] text-balance">
-            Power your home, <span className="text-emerald-400">day and night.</span>
+            Power your home, <span className="text-emerald-600">day and night.</span>
           </h1>
-          <p className="mt-5 mx-auto max-w-2xl text-sm sm:text-lg text-white/70 leading-relaxed text-balance">
+          <p className="mt-5 mx-auto max-w-2xl text-sm sm:text-lg text-slate-700 leading-relaxed text-balance">
             Store daytime sunshine for silent, zero-flicker outage backup and lower evening electricity bills — built for new solar systems or retrofits.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -108,7 +108,7 @@ export default function BatteriesPage() {
             <button
               type="button"
               onClick={() => navigate("/get-started")}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-3.5 text-sm font-semibold text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-6 py-3.5 text-sm font-semibold text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
             >
               Pair with Rooftop Solar
             </button>
@@ -119,13 +119,13 @@ export default function BatteriesPage() {
       {/* Interactive Battery Tier Configurator */}
       <section id="configure" className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
         <div className="max-w-2xl mb-10">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-400 mb-2">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-600 mb-2">
             Interactive Backup Sizer
           </p>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
             Choose your backup capacity.
           </h2>
-          <p className="mt-2 text-sm text-white/65">
+          <p className="mt-2 text-sm text-slate-600">
             Compare 5 kWh, 10 kWh, and 15 kWh wall-mounted LiFePO4 modules with live runtime and transparent pricing.
           </p>
         </div>
@@ -142,7 +142,7 @@ export default function BatteriesPage() {
                 className={`relative text-left rounded-2xl p-6 transition-all cursor-pointer ${
                   isSelected
                     ? "border-2 border-emerald-400 bg-emerald-400/[0.07] shadow-[0_16px_50px_rgba(16,185,129,0.12)]"
-                    : "border border-white/10 bg-[#0B0B0F] hover:border-white/25"
+                    : "border border-slate-200 bg-white shadow-sm hover:border-slate-300"
                 }`}
               >
                 {tier.recommended && (
@@ -150,36 +150,36 @@ export default function BatteriesPage() {
                     Most Popular
                   </span>
                 )}
-                <div className="font-mono text-xs uppercase tracking-wider text-white/60">
+                <div className="font-mono text-xs uppercase tracking-wider text-slate-600">
                   {tier.kwh} kWh LFP
                 </div>
-                <div className="mt-1 text-xl font-bold text-white">{tier.label}</div>
-                <div className="mt-3 font-mono text-2xl font-extrabold text-emerald-400">
+                <div className="mt-1 text-xl font-bold text-slate-900">{tier.label}</div>
+                <div className="mt-3 font-mono text-2xl font-extrabold text-emerald-600">
                   {inr(tier.priceInr)}
                 </div>
-                <div className="mt-4 space-y-2 border-t border-white/10 pt-4 text-xs text-white/75">
+                <div className="mt-4 space-y-2 border-t border-slate-200 pt-4 text-xs text-slate-700">
                   <div className="flex items-center gap-2">
-                    <Clock className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                    <span>Typical Backup: <strong className="text-white">{tier.backupHours}</strong></span>
+                    <Clock className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                    <span>Typical Backup: <strong className="text-slate-900">{tier.backupHours}</strong></span>
                   </div>
-                  <p className="text-white/65 leading-relaxed">{tier.loads}</p>
+                  <p className="text-slate-600 leading-relaxed">{tier.loads}</p>
                 </div>
               </button>
             );
           })}
         </div>
 
-        <div className="mt-6 rounded-2xl border border-white/10 bg-[#0B0B0F] p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
-            <div className="font-mono text-[11px] uppercase tracking-wider text-emerald-400">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-emerald-600">
               Selected: {active.label} ({active.kwh} kWh)
             </div>
-            <p className="mt-1 text-sm text-white/75">{active.bestFor}</p>
+            <p className="mt-1 text-sm text-slate-700">{active.bestFor}</p>
           </div>
           <button
             type="button"
             onClick={() => navigate("/map?focus=battery")}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#FF6600] px-6 py-3 text-xs font-bold text-black hover:bg-[#ff7a1a] transition-colors cursor-pointer shrink-0"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#FF6600] px-6 py-3 text-xs font-bold text-white hover:bg-[#ff7a1a] transition-colors cursor-pointer shrink-0"
           >
             Add {active.kwh} kWh to My Roof Design <ArrowRight className="h-3.5 w-3.5" />
           </button>
@@ -188,7 +188,7 @@ export default function BatteriesPage() {
 
       {/* 3 Ways Batteries Save Money */}
       <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
-        <h2 className="text-3xl font-extrabold tracking-tight text-white mb-10">
+        <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 mb-10">
           Batteries aren't just for outages.
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -199,10 +199,10 @@ export default function BatteriesPage() {
           ].map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="rounded-2xl border border-white/10 bg-[#0B0B0F] p-6">
-                <Icon className="h-5 w-5 text-emerald-400 mb-4" />
-                <h3 className="text-lg font-bold text-white">{item.title}</h3>
-                <p className="mt-2 text-xs sm:text-sm text-white/65 leading-relaxed">{item.desc}</p>
+              <div key={item.title} className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6">
+                <Icon className="h-5 w-5 text-emerald-600 mb-4" />
+                <h3 className="text-lg font-bold text-slate-900">{item.title}</h3>
+                <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">{item.desc}</p>
               </div>
             );
           })}
@@ -211,29 +211,29 @@ export default function BatteriesPage() {
 
       {/* FAQs */}
       <section className="mx-auto max-w-6xl px-6 py-20">
-        <h2 className="text-3xl font-extrabold tracking-tight text-white mb-8">
+        <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 mb-8">
           Battery backup, answered.
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-2">
           {BATTERY_FAQS.map((f, idx) => {
             const isOpen = openFaq === idx;
             return (
-              <div key={f.q} className="border-b border-white/10 py-4">
+              <div key={f.q} className="border-b border-slate-200 py-4">
                 <button
                   type="button"
                   onClick={() => setOpenFaq(isOpen ? null : idx)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-4 text-left text-sm font-semibold text-white hover:text-emerald-300 transition-colors cursor-pointer"
+                  className="flex w-full items-center justify-between gap-4 text-left text-sm font-semibold text-slate-900 hover:text-emerald-300 transition-colors cursor-pointer"
                 >
                   <span>{f.q}</span>
                   <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-white/60 transition-transform ${
-                      isOpen ? "rotate-180 text-emerald-400" : ""
+                    className={`h-4 w-4 shrink-0 text-slate-600 transition-transform ${
+                      isOpen ? "rotate-180 text-emerald-600" : ""
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <p className="mt-3 text-xs sm:text-sm text-white/70 leading-relaxed">{f.a}</p>
+                  <p className="mt-3 text-xs sm:text-sm text-slate-700 leading-relaxed">{f.a}</p>
                 )}
               </div>
             );

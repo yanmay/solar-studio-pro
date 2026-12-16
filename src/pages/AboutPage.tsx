@@ -34,19 +34,19 @@ export default function AboutPage() {
   }, []);
 
   return (
-    <div className="min-h-[100dvh] bg-[#050505] text-white antialiased overflow-x-clip">
+    <div className="min-h-[100dvh] bg-[#FAF9F6] text-slate-900 antialiased overflow-x-clip">
       <Header />
 
       {/* Hero */}
       <section className="relative pt-28 pb-20 px-6 border-b border-white/[0.07]">
         <div className="mx-auto max-w-5xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#FF6600]/35 bg-[#FF6600]/10 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FF8B3D] mb-5">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#FF6600]/35 bg-[#FF6600]/10 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#EA580C] mb-5">
             <Compass className="h-3.5 w-3.5" /> India's Neutral Rooftop Solar Marketplace
           </span>
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.08] text-balance">
             Traditional solar takes weeks. <span className="text-[#FF6600]">We take 60 seconds.</span>
           </h1>
-          <p className="mt-5 mx-auto max-w-2xl text-sm sm:text-lg text-white/70 leading-relaxed text-balance">
+          <p className="mt-5 mx-auto max-w-2xl text-sm sm:text-lg text-slate-700 leading-relaxed text-balance">
             Same Tier-1 ALMM panels. Same 30-year warranties. Radically transparent online pricing — because we are the neutral technology platform, not a commission-driven dealer.
           </p>
         </div>
@@ -55,10 +55,10 @@ export default function AboutPage() {
       {/* Legacy vs Marketplace Table */}
       <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
         <div className="mb-10">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FF8B3D] mb-2">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EA580C] mb-2">
             Why Solar Had to Move Online
           </p>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
             Legacy EPC sales vs. Direct Marketplace.
           </h2>
         </div>
@@ -67,17 +67,17 @@ export default function AboutPage() {
           {COMPARISON_ROWS.map((row) => (
             <div
               key={row.aspect}
-              className="grid grid-cols-1 md:grid-cols-12 gap-4 rounded-2xl border border-white/10 bg-[#0B0B0F] p-5 items-center"
+              className="grid grid-cols-1 md:grid-cols-12 gap-4 rounded-2xl border border-slate-200 bg-white shadow-sm p-5 items-center"
             >
-              <div className="md:col-span-3 font-mono text-xs font-bold uppercase tracking-wider text-white/80">
+              <div className="md:col-span-3 font-mono text-xs font-bold uppercase tracking-wider text-slate-800">
                 {row.aspect}
               </div>
-              <div className="md:col-span-4 flex items-start gap-2 text-xs sm:text-sm text-white/60">
+              <div className="md:col-span-4 flex items-start gap-2 text-xs sm:text-sm text-slate-600">
                 <XCircle className="h-4 w-4 text-red-400/80 shrink-0 mt-0.5" />
                 <span>{row.legacy}</span>
               </div>
-              <div className="md:col-span-5 flex items-start gap-2 text-xs sm:text-sm text-white/90">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+              <div className="md:col-span-5 flex items-start gap-2 text-xs sm:text-sm text-slate-900">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                 <span>{row.ours}</span>
               </div>
             </div>

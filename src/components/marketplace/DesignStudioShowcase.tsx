@@ -110,15 +110,15 @@ export const DesignStudioShowcase: React.FC = () => {
   return (
     <section
       aria-label="Interactive Solar Design Studio Preview"
-      className="relative w-full bg-[#07080D] text-white py-20 md:py-28 overflow-x-clip border-y border-white/10"
+      className="relative w-full bg-[#F4F2EC] text-slate-900 py-20 md:py-28 overflow-x-clip border-y border-slate-200/80"
     >
-      {/* Subtle Architectural Blueprint Grid + Ambient Solar/Teal Glow */}
+      {/* Subtle Sunlit Architectural Blueprint Grid + Warm Solar/Emerald Aura */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.18]"
+        className="pointer-events-none absolute inset-0 opacity-70"
         style={{
           backgroundImage:
-            "radial-gradient(circle at 20% 35%, rgba(255,102,0,0.22), transparent 42%), radial-gradient(circle at 80% 65%, rgba(43,212,160,0.16), transparent 45%), linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)",
+            "radial-gradient(circle at 18% 25%, rgba(255,102,0,0.10), transparent 42%), radial-gradient(circle at 82% 70%, rgba(16,185,129,0.09), transparent 45%), linear-gradient(to right, rgba(15,23,42,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.04) 1px, transparent 1px)",
           backgroundSize: "100% 100%, 100% 100%, 48px 48px, 48px 48px",
         }}
       />
@@ -168,31 +168,31 @@ export const DesignStudioShowcase: React.FC = () => {
       <div className="relative z-10 mx-auto max-w-[1220px] px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
         {/* ── Left Column: SolarScan AI Editorial Copy & Controls ── */}
         <div className="lg:col-span-5 flex flex-col items-start text-left">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6600]/35 bg-[#FF6600]/10 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF8B3D]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6600]/30 bg-[#FF6600]/10 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#EA580C]">
             <Sparkles className="w-3.5 h-3.5" /> Live Rooftop Studio
           </span>
 
-          <h2 className="mt-5 text-4xl sm:text-[2.85rem] font-extrabold tracking-[-0.03em] leading-[1.08] text-white">
+          <h2 className="mt-5 text-4xl sm:text-[2.85rem] font-extrabold tracking-[-0.03em] leading-[1.08] text-slate-900">
             Design your system, see your price, and order online.
           </h2>
 
-          <p className="mt-4 text-sm sm:text-base text-white/65 leading-relaxed max-w-md">
+          <p className="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed max-w-md">
             Watch SolarScan AI scan your roof geometry, snap ALMM Tier-1 panels into place, pair LiFePO4 backup, and apply PM Surya Ghar DBT automatically.
           </p>
 
-          {/* Distinct SolarScan Dark-Glass Action Pills */}
+          {/* Distinct SolarScan Light Action Pills */}
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => navigate("/get-started")}
-              className="inline-flex items-center gap-2 rounded-full bg-[#FF6600] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-black shadow-[0_0_28px_rgba(255,102,0,0.38)] hover:bg-[#FF7A1F] active:scale-[0.98] transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FF6600] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-[0_10px_24px_rgba(255,102,0,0.3)] hover:bg-[#EA580C] active:scale-[0.98] transition-all cursor-pointer"
             >
               100% Online <ArrowRight className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
               onClick={() => navigate("/financing")}
-              className="rounded-full bg-white/[0.05] border border-white/15 px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:border-[#2BD4A0]/50 hover:text-[#2BD4A0] active:scale-[0.98] transition-all cursor-pointer"
+              className="rounded-full bg-white border border-slate-200 px-5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 shadow-sm hover:border-[#059669]/50 hover:text-[#059669] active:scale-[0.98] transition-all cursor-pointer"
             >
               ₹0 Down Options
             </button>
@@ -200,13 +200,13 @@ export const DesignStudioShowcase: React.FC = () => {
 
           {/* Interactive Stage Stepper + Play/Pause */}
           <div className="mt-8 w-full max-w-md space-y-2">
-            <div className="flex items-center justify-between text-[11px] font-mono text-white/50">
+            <div className="flex items-center justify-between text-[11px] font-mono text-slate-500">
               <span>INTERACTIVE SIMULATION</span>
               <button
                 type="button"
                 onClick={() => setIsPlaying((p) => !p)}
                 aria-label={isPlaying ? "Pause animation" : "Play animation"}
-                className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] text-white/75 hover:border-white/25 hover:text-white cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] text-slate-700 hover:border-slate-300 hover:text-slate-900 cursor-pointer shadow-xs"
               >
                 {isPlaying ? (
                   <>
@@ -230,16 +230,16 @@ export const DesignStudioShowcase: React.FC = () => {
                     onClick={() => handleTabClick(t.id)}
                     className={`relative overflow-hidden rounded-xl border px-2.5 py-2 text-left transition-all cursor-pointer ${
                       active
-                        ? "border-[#FF6600]/60 bg-[#FF6600]/12 text-white"
-                        : "border-white/10 bg-white/[0.02] text-white/55 hover:border-white/20 hover:text-white/85"
+                        ? "border-[#FF6600] bg-white text-slate-900 shadow-sm"
+                        : "border-slate-200/90 bg-white/60 text-slate-600 hover:border-slate-300 hover:text-slate-900"
                     }`}
                   >
-                    <div className="font-mono text-[9px] text-[#FF8B3D]">{t.step}</div>
+                    <div className="font-mono text-[9px] font-bold text-[#EA580C]">{t.step}</div>
                     <div className="text-xs font-bold mt-0.5">{t.label}</div>
                     {active && isPlaying && (
                       <span
                         key={activeTab}
-                        className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#FF6600] ds-progress-bar"
+                        className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#FF6600] ds-progress-bar"
                       />
                     )}
                   </button>
@@ -249,32 +249,32 @@ export const DesignStudioShowcase: React.FC = () => {
           </div>
         </div>
 
-        {/* ── Right Column: Dark Titanium SolarScan Display + Floating Obsidian Order Card ── */}
+        {/* ── Right Column: Brushed Silver SolarScan Display + Floating White Order Card ── */}
         <div className="lg:col-span-7 relative pb-8 sm:pb-12 lg:pr-6">
-          {/* Ambient glow behind device */}
+          {/* Ambient soft shadow behind device */}
           <div
             aria-hidden="true"
-            className="absolute -inset-4 rounded-[36px] bg-gradient-to-tr from-[#FF6600]/18 via-transparent to-[#2BD4A0]/18 blur-2xl pointer-events-none"
+            className="absolute inset-x-8 -bottom-2 h-16 rounded-full bg-slate-900/12 blur-2xl pointer-events-none"
           />
 
-          {/* Dark Titanium Hardware Frame */}
-          <div className="relative rounded-[26px] bg-gradient-to-b from-[#252B3B] to-[#111520] p-[2px] shadow-[0_32px_80px_-20px_rgba(0,0,0,0.85)]">
-            <div className="rounded-[24px] bg-[#0D111A] overflow-hidden border border-white/10">
+          {/* Brushed Silver Hardware Frame */}
+          <div className="relative rounded-[26px] bg-gradient-to-b from-slate-200 to-slate-300 p-[3px] shadow-[0_28px_65px_-18px_rgba(15,23,42,0.18)]">
+            <div className="rounded-[23px] bg-white overflow-hidden border border-white">
               {/* Top Telemetry Chrome */}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-b border-white/10 bg-[#101522]">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-b border-slate-100 bg-white">
                 <div className="flex items-center gap-2.5">
                   <span className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#FF6600]" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#2BD4A0]/70" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#059669]" />
                   </span>
                   <div>
-                    <div className="text-xs font-bold text-white leading-tight flex items-center gap-1.5">
+                    <div className="text-xs font-bold text-slate-900 leading-tight flex items-center gap-1.5">
                       <span>SolarScan Studio</span>
-                      <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[9px] text-[#2BD4A0]">
+                      <span className="rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 font-mono text-[9px] font-bold text-emerald-700">
                         LIVE 3D
                       </span>
                     </div>
-                    <div className="flex items-center gap-1 text-[10px] text-white/55">
+                    <div className="flex items-center gap-1 text-[10px] text-slate-500">
                       <MapPin className="w-2.5 h-2.5 text-[#FF6600]" />
                       <span>Koregaon Park, Pune · 18.52°N</span>
                     </div>
@@ -285,7 +285,7 @@ export const DesignStudioShowcase: React.FC = () => {
                 <div
                   role="tablist"
                   aria-label="Design Studio Stages"
-                  className="flex items-center gap-1 bg-black/40 border border-white/10 p-1 rounded-full"
+                  className="flex items-center gap-1 bg-slate-100 border border-slate-200/80 p-1 rounded-full"
                 >
                   {TABS.map((tab) => {
                     const isActive = activeTab === tab.id;
@@ -298,8 +298,8 @@ export const DesignStudioShowcase: React.FC = () => {
                         onClick={() => handleTabClick(tab.id)}
                         className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-all cursor-pointer ${
                           isActive
-                            ? "bg-[#FF6600] text-black shadow-[0_0_14px_rgba(255,102,0,0.45)]"
-                            : "text-white/60 hover:text-white"
+                            ? "bg-[#FF6600] text-white shadow-sm"
+                            : "text-slate-600 hover:text-slate-900"
                         }`}
                       >
                         {tab.label}
@@ -309,8 +309,8 @@ export const DesignStudioShowcase: React.FC = () => {
                 </div>
               </div>
 
-              {/* ── High-Contrast Animated 3D Architectural Canvas ── */}
-              <div className="relative bg-gradient-to-b from-[#11192B] via-[#152036] to-[#0E1422] px-2 sm:px-4 pt-3 pb-6 overflow-hidden">
+              {/* ── High-Contrast Sunlit Animated 3D Architectural Canvas ── */}
+              <div className="relative bg-gradient-to-b from-[#DCEEFF] via-[#EEF6FF] to-[#F7F9FC] px-2 sm:px-4 pt-3 pb-6 overflow-hidden">
                 <svg
                   viewBox="0 0 640 345"
                   className="w-full h-auto max-h-[345px] select-none"
@@ -655,25 +655,25 @@ export const DesignStudioShowcase: React.FC = () => {
               </div>
 
               {/* Bottom Telemetry Strip */}
-              <div className="flex items-center justify-between px-5 py-2.5 bg-[#101522] border-t border-white/10 text-[11px] text-white/70">
+              <div className="flex items-center justify-between px-5 py-2.5 bg-white border-t border-slate-100 text-[11px] text-slate-600">
                 <div className="flex items-center gap-2">
                   <Sun className="w-3.5 h-3.5 text-[#FF6600] shrink-0" />
-                  <strong className="text-white">Your roof</strong>
+                  <strong className="text-slate-900">Your roof</strong>
                   <span className="truncate">{activeMeta.footerStatus}</span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* ── Overlapping Frosted-Obsidian Order Summary Card ── */}
+          {/* ── Overlapping Crisp-White Floating Order Summary Card ── */}
           <div
-            className={`mt-5 sm:mt-0 sm:absolute sm:right-0 sm:bottom-0 w-full sm:w-[254px] rounded-[22px] bg-[#111623]/95 backdrop-blur-xl p-4 sm:p-5 border shadow-[0_24px_55px_-12px_rgba(0,0,0,0.8)] sp-animate-float transition-colors duration-300 ${
-              isFinance ? "border-[#2BD4A0]/60" : "border-white/15"
+            className={`mt-5 sm:mt-0 sm:absolute sm:right-0 sm:bottom-0 w-full sm:w-[254px] rounded-[22px] bg-white/95 backdrop-blur-xl p-4 sm:p-5 border shadow-[0_24px_50px_-12px_rgba(15,23,42,0.2)] sp-animate-float transition-colors duration-300 ${
+              isFinance ? "border-emerald-500 ring-2 ring-emerald-500/20" : "border-slate-200"
             }`}
           >
-            <div className="flex items-center justify-between text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-white/55">
+            <div className="flex items-center justify-between text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-slate-500">
               <span>Order Summary</span>
-              <ShieldCheck className="w-3.5 h-3.5 text-[#2BD4A0]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
             </div>
 
             <div className="mt-3.5 space-y-2.5">
@@ -681,20 +681,20 @@ export const DesignStudioShowcase: React.FC = () => {
               <div
                 className={`flex items-center gap-3 rounded-xl p-2 transition-all ${
                   activeTab === "panels"
-                    ? "bg-[#FF6600]/15 ring-1 ring-[#FF6600]/60"
-                    : "bg-white/[0.04]"
+                    ? "bg-orange-50 ring-1 ring-[#FF6600]/40"
+                    : "bg-slate-50"
                 }`}
               >
-                <div className="w-8 h-9 rounded-md bg-[#18253C] border border-blue-400/35 grid grid-cols-2 grid-rows-3 gap-[1px] p-[2px] shrink-0">
+                <div className="w-8 h-9 rounded-md bg-slate-900 border border-slate-600 grid grid-cols-2 grid-rows-3 gap-[1px] p-[2px] shrink-0">
                   {Array.from({ length: 6 }).map((_, i) => (
-                    <span key={i} className="bg-blue-400/35 rounded-[1px]" />
+                    <span key={i} className="bg-blue-400/45 rounded-[1px]" />
                   ))}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-white leading-tight">
+                  <div className="text-xs font-bold text-slate-900 leading-tight">
                     12 solar panels
                   </div>
-                  <div className="text-[10px] text-white/60 leading-snug">
+                  <div className="text-[10px] text-slate-500 leading-snug">
                     Covers your whole electric bill
                   </div>
                 </div>
@@ -704,22 +704,22 @@ export const DesignStudioShowcase: React.FC = () => {
               <div
                 className={`flex items-center gap-3 rounded-xl p-2 transition-all ${
                   activeTab === "battery"
-                    ? "bg-[#2BD4A0]/15 ring-1 ring-[#2BD4A0]/60"
-                    : "bg-white/[0.04]"
+                    ? "bg-emerald-50 ring-1 ring-emerald-500/45"
+                    : "bg-slate-50"
                 }`}
               >
-                <div className="w-8 h-9 rounded-md bg-[#0B121E] border border-white/15 flex items-center justify-center shrink-0">
+                <div className="w-8 h-9 rounded-md bg-white border border-slate-200 flex items-center justify-center shrink-0">
                   <BatteryCharging
                     className={`w-4 h-4 ${
-                      showBattery ? "text-[#2BD4A0]" : "text-white/40"
+                      showBattery ? "text-emerald-600" : "text-slate-400"
                     }`}
                   />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-white leading-tight">
+                  <div className="text-xs font-bold text-slate-900 leading-tight">
                     1 LiFePO4 battery
                   </div>
-                  <div className="text-[10px] text-white/60 leading-snug">
+                  <div className="text-[10px] text-slate-500 leading-snug">
                     Lights stay on in an outage
                   </div>
                 </div>
@@ -727,14 +727,14 @@ export const DesignStudioShowcase: React.FC = () => {
             </div>
 
             {/* Live Price */}
-            <div className="mt-4 pt-3 border-t border-white/10">
+            <div className="mt-4 pt-3 border-t border-slate-100">
               <div className="flex items-baseline gap-1">
-                <span className="text-2xl font-extrabold tracking-tight text-white tabular-nums">
+                <span className="text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">
                   {monthlyPrice}
                 </span>
-                <span className="text-xs font-medium text-white/55">/mo</span>
+                <span className="text-xs font-medium text-slate-500">/mo</span>
               </div>
-              <div className="mt-0.5 text-[11px] font-semibold text-[#2BD4A0]">
+              <div className="mt-0.5 text-[11px] font-semibold text-emerald-600">
                 {monthlySavings}
               </div>
             </div>
@@ -742,12 +742,12 @@ export const DesignStudioShowcase: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate("/get-started")}
-              className="mt-3.5 w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FF6600] px-4 py-2.5 text-xs font-extrabold text-black shadow-[0_8px_22px_rgba(255,102,0,0.35)] hover:bg-[#FF7A1F] active:scale-[0.98] transition-all cursor-pointer"
+              className="mt-3.5 w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FF6600] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_20px_rgba(255,102,0,0.3)] hover:bg-[#EA580C] active:scale-[0.98] transition-all cursor-pointer"
             >
               Checkout <ArrowRight className="w-3.5 h-3.5" />
             </button>
 
-            <div className="mt-2 text-center text-[10px] text-white/50">
+            <div className="mt-2 text-center text-[10px] text-slate-500">
               ₹0 due today · PM Surya Ghar eligible
             </div>
           </div>

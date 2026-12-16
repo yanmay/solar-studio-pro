@@ -187,20 +187,20 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
   return (
     <section
       aria-label="Interactive Solar Marketplace Configurator"
-      className="rounded-3xl border border-white/10 bg-[#0B0B0F] p-5 sm:p-7 shadow-2xl sp-fade-up"
+      className="rounded-3xl border border-slate-200 bg-white shadow-sm p-5 sm:p-7 shadow-2xl sp-fade-up"
     >
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-white/10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-200">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6600]/35 bg-[#FF6600]/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#FF8B3D] mb-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6600]/35 bg-[#FF6600]/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#EA580C] mb-2">
             <Sparkles className="w-3 h-3" /> Direct Marketplace Configurator
           </span>
-          <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+          <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
             Customize your system &amp; lock direct pricing
           </h2>
         </div>
-        <div className="flex items-center gap-2 text-xs text-white/65 font-mono">
-          <ShieldCheck className="w-4 h-4 text-[#2BD4A0] shrink-0" />
+        <div className="flex items-center gap-2 text-xs text-slate-600 font-mono">
+          <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
           <span>ALMM Tier-1 · Zero Salesman Markup</span>
         </div>
       </div>
@@ -212,10 +212,10 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
           {/* 1. Energy Offset */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
-              <span className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-white/70">
+              <span className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-slate-700">
                 <Sun className="w-3.5 h-3.5 text-[#FF6600]" /> 1. Bill Offset Target
               </span>
-              <span className="text-xs font-mono text-[#2BD4A0] tabular-nums">
+              <span className="text-xs font-mono text-emerald-600 tabular-nums">
                 {calc.configuredKw.toFixed(1)} kWp · {calc.panelCount} × 550W Panels
               </span>
             </div>
@@ -231,13 +231,13 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
                     className={`rounded-2xl border px-3 py-3 text-left transition-all cursor-pointer ${
                       active
                         ? "border-[#FF6600] bg-[#FF6600]/15 text-white shadow-[0_0_20px_rgba(255,102,0,0.18)]"
-                        : "border-white/10 bg-white/[0.02] text-white/70 hover:border-white/25 hover:text-white"
+                        : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:text-slate-900"
                     }`}
                   >
                     <div className="text-base sm:text-lg font-extrabold tabular-nums">
                       {opt.label}
                     </div>
-                    <div className="text-[11px] text-white/55 mt-0.5">{opt.tag}</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">{opt.tag}</div>
                   </button>
                 );
               })}
@@ -247,10 +247,10 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
           {/* 2. Battery Backup */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
-              <span className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-white/70">
+              <span className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-slate-700">
                 <BatteryCharging className="w-3.5 h-3.5 text-[#FF6600]" /> 2. LiFePO4 Battery Backup
               </span>
-              <span className="text-xs font-mono text-white/55 tabular-nums">
+              <span className="text-xs font-mono text-slate-500 tabular-nums">
                 {batteryKwh === 0 ? "Grid-tied only" : `${batteryKwh} kWh hybrid`}
               </span>
             </div>
@@ -266,11 +266,11 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
                     className={`rounded-2xl border px-3.5 py-3 text-left transition-all cursor-pointer ${
                       active
                         ? "border-[#FF6600] bg-[#FF6600]/15 text-white shadow-[0_0_20px_rgba(255,102,0,0.18)]"
-                        : "border-white/10 bg-white/[0.02] text-white/70 hover:border-white/25 hover:text-white"
+                        : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:text-slate-900"
                     }`}
                   >
                     <div className="text-sm font-bold">{opt.label}</div>
-                    <div className="text-[11px] text-white/55 mt-0.5">{opt.sub}</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">{opt.sub}</div>
                   </button>
                 );
               })}
@@ -280,10 +280,10 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
           {/* 3. Payment Shape */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
-              <span className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-white/70">
+              <span className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-slate-700">
                 <Wallet className="w-3.5 h-3.5 text-[#FF6600]" /> 3. Payment Shape
               </span>
-              <span className="text-xs font-mono text-white/55">
+              <span className="text-xs font-mono text-slate-500">
                 PM Surya Ghar DBT auto-applied
               </span>
             </div>
@@ -295,13 +295,13 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
                 className={`rounded-2xl border px-4 py-3.5 text-left transition-all cursor-pointer flex items-start gap-3 ${
                   paymentShape === "loan"
                     ? "border-[#FF6600] bg-[#FF6600]/15 text-white shadow-[0_0_20px_rgba(255,102,0,0.18)]"
-                    : "border-white/10 bg-white/[0.02] text-white/70 hover:border-white/25 hover:text-white"
+                    : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:text-slate-900"
                 }`}
               >
-                <CreditCard className="w-4 h-4 text-[#FF8B3D] mt-0.5 shrink-0" />
+                <CreditCard className="w-4 h-4 text-[#EA580C] mt-0.5 shrink-0" />
                 <div>
                   <div className="text-sm font-bold">₹0 Down · 7% Loan</div>
-                  <div className="text-[11px] text-white/60 mt-0.5">
+                  <div className="text-[11px] text-slate-600 mt-0.5">
                     10-yr JanSamarth / SBI Solar Loan
                   </div>
                 </div>
@@ -314,13 +314,13 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
                 className={`rounded-2xl border px-4 py-3.5 text-left transition-all cursor-pointer flex items-start gap-3 ${
                   paymentShape === "cash"
                     ? "border-[#FF6600] bg-[#FF6600]/15 text-white shadow-[0_0_20px_rgba(255,102,0,0.18)]"
-                    : "border-white/10 bg-white/[0.02] text-white/70 hover:border-white/25 hover:text-white"
+                    : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:text-slate-900"
                 }`}
               >
-                <Zap className="w-4 h-4 text-[#2BD4A0] mt-0.5 shrink-0" />
+                <Zap className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
                 <div>
                   <div className="text-sm font-bold">Pay in Full</div>
-                  <div className="text-[11px] text-white/60 mt-0.5">
+                  <div className="text-[11px] text-slate-600 mt-0.5">
                     Fastest payback (~{calc.paybackYears} yrs) · Zero interest
                   </div>
                 </div>
@@ -329,14 +329,14 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
           </div>
 
           {/* 4. EV Home Charging + State Subsidy Selector */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 border-t border-white/10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 border-t border-slate-200">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-white/70">
+                <span className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-slate-700">
                   <Car className="w-3.5 h-3.5 text-[#FF6600]" /> 4. EV Home Charging
                 </span>
                 {calc.ev.monthlyFuelSavingsInr > 0 && (
-                  <span className="text-[11px] font-mono text-[#2BD4A0] tabular-nums">
+                  <span className="text-[11px] font-mono text-emerald-600 tabular-nums">
                     +₹{calc.ev.monthlyFuelSavingsInr.toLocaleString("en-IN")}/mo fuel saved
                   </span>
                 )}
@@ -353,11 +353,11 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
                       className={`rounded-xl border px-2.5 py-2 text-left transition-all cursor-pointer ${
                         active
                           ? "border-[#FF6600] bg-[#FF6600]/15 text-white"
-                          : "border-white/10 bg-white/[0.02] text-white/70 hover:border-white/25 hover:text-white"
+                          : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:text-slate-900"
                       }`}
                     >
                       <div className="text-xs font-bold">{ev.label}</div>
-                      <div className="text-[10px] text-white/50 truncate">{ev.sub}</div>
+                      <div className="text-[10px] text-slate-500 truncate">{ev.sub}</div>
                     </button>
                   );
                 })}
@@ -366,11 +366,11 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-white/70">
+                <span className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-slate-700">
                   <Landmark className="w-3.5 h-3.5 text-[#FF6600]" /> 5. State Subsidy
                 </span>
                 {calc.subsidy.stateTopUpInr > 0 && (
-                  <span className="text-[11px] font-mono text-[#2BD4A0] tabular-nums">
+                  <span className="text-[11px] font-mono text-emerald-600 tabular-nums">
                     +₹{calc.subsidy.stateTopUpInr.toLocaleString("en-IN")} top-up
                   </span>
                 )}
@@ -379,7 +379,7 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
                 value={stateCode}
                 onChange={(e) => setStateCode(e.target.value)}
                 aria-label="Select state for solar subsidy"
-                className="w-full rounded-xl border border-white/15 bg-[#0B0B0F] px-3 py-2.5 text-xs text-white focus:border-[#FF6600] focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white shadow-sm px-3 py-2.5 text-xs text-slate-900 focus:border-[#FF6600] focus:outline-none"
               >
                 {STATE_SUBSIDY_RULES.map((rule) => (
                   <option key={rule.code} value={rule.code}>
@@ -387,7 +387,7 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
                   </option>
                 ))}
               </select>
-              <p className="mt-2 text-[11px] text-white/55 leading-relaxed">
+              <p className="mt-2 text-[11px] text-slate-500 leading-relaxed">
                 {calc.subsidy.note}
               </p>
             </div>
@@ -395,33 +395,33 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
         </div>
 
         {/* Right Live Order Summary Card (5 cols) */}
-        <div className="lg:col-span-5 rounded-2xl border border-white/15 bg-[#121218] p-5 flex flex-col justify-between gap-5">
+        <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-slate-50 p-5 flex flex-col justify-between gap-5">
           <div>
-            <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-white/55 mb-1">
+            <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-1">
               <span>
                 {paymentShape === "loan" ? "Estimated Monthly EMI" : "Net Turnkey Price"}
               </span>
-              <span className="text-[#2BD4A0]">Price Locked 14 Days</span>
+              <span className="text-emerald-600">Price Locked 14 Days</span>
             </div>
 
             {paymentShape === "loan" ? (
               <div className="mt-1">
-                <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white tabular-nums">
+                <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 tabular-nums">
                   ₹{calc.monthlyEmiInr.toLocaleString("en-IN")}
-                  <span className="text-sm font-normal text-white/55">/mo</span>
+                  <span className="text-sm font-normal text-slate-500">/mo</span>
                 </div>
-                <p className="mt-1.5 text-xs text-white/70">
+                <p className="mt-1.5 text-xs text-slate-700">
                   vs{" "}
-                  <strong className="text-[#2BD4A0] tabular-nums">
+                  <strong className="text-emerald-600 tabular-nums">
                     ₹{calc.monthlySavingsInr.toLocaleString("en-IN")}/mo
                   </strong>{" "}
                   bill savings{" "}
                   {calc.netMonthlyCashflowInr >= 0 ? (
-                    <span className="text-[#2BD4A0] font-semibold">
+                    <span className="text-emerald-600 font-semibold">
                       (+₹{calc.netMonthlyCashflowInr.toLocaleString("en-IN")}/mo net surplus)
                     </span>
                   ) : (
-                    <span className="text-white/60">
+                    <span className="text-slate-600">
                       (₹{Math.abs(calc.netMonthlyCashflowInr).toLocaleString("en-IN")}/mo net outlay)
                     </span>
                   )}
@@ -429,12 +429,12 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
               </div>
             ) : (
               <div className="mt-1">
-                <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white tabular-nums">
+                <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 tabular-nums">
                   ₹{calc.netTotalInr.toLocaleString("en-IN")}
                 </div>
-                <p className="mt-1.5 text-xs text-white/70">
+                <p className="mt-1.5 text-xs text-slate-700">
                   After ₹{calc.subsidyInr.toLocaleString("en-IN")} PM Surya Ghar DBT · Payback in{" "}
-                  <strong className="text-[#2BD4A0] tabular-nums">
+                  <strong className="text-emerald-600 tabular-nums">
                     ~{calc.paybackYears} yrs
                   </strong>
                 </p>
@@ -442,8 +442,8 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
             )}
 
             {/* Line-item breakdown */}
-            <div className="mt-4 space-y-2 border-t border-white/10 pt-4 text-xs">
-              <div className="flex justify-between text-white/75">
+            <div className="mt-4 space-y-2 border-t border-slate-200 pt-4 text-xs">
+              <div className="flex justify-between text-slate-700">
                 <span>
                   {calc.configuredKw.toFixed(1)} kWp Solar ({calc.panelCount} panels)
                 </span>
@@ -452,21 +452,21 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
                 </span>
               </div>
               {calc.batteryCostInr > 0 && (
-                <div className="flex justify-between text-white/75">
+                <div className="flex justify-between text-slate-700">
                   <span>{batteryKwh} kWh LiFePO4 Backup</span>
                   <span className="font-mono tabular-nums">
                     ₹{calc.batteryCostInr.toLocaleString("en-IN")}
                   </span>
                 </div>
               )}
-              <div className="flex justify-between text-[#2BD4A0]">
+              <div className="flex justify-between text-emerald-600">
                 <span>PM Surya Ghar DBT Subsidy</span>
                 <span className="font-mono tabular-nums">
                   -₹{calc.subsidy.centralSubsidyInr.toLocaleString("en-IN")}
                 </span>
               </div>
               {calc.subsidy.stateTopUpInr > 0 && (
-                <div className="flex justify-between text-[#2BD4A0]">
+                <div className="flex justify-between text-emerald-600">
                   <span>{calc.subsidy.stateName} State Top-Up</span>
                   <span className="font-mono tabular-nums">
                     -₹{calc.subsidy.stateTopUpInr.toLocaleString("en-IN")}
@@ -474,14 +474,14 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
                 </div>
               )}
               {calc.ev.annualFuelSavingsInr > 0 && (
-                <div className="flex justify-between text-[#FF8B3D]">
+                <div className="flex justify-between text-[#EA580C]">
                   <span>EV Solar Charging Fuel Saved</span>
                   <span className="font-mono tabular-nums">
                     ₹{calc.ev.annualFuelSavingsInr.toLocaleString("en-IN")}/yr
                   </span>
                 </div>
               )}
-              <div className="flex justify-between border-t border-white/10 pt-2 font-bold text-white">
+              <div className="flex justify-between border-t border-slate-200 pt-2 font-bold text-slate-900">
                 <span>Net Turnkey Total</span>
                 <span className="font-mono tabular-nums">
                   ₹{calc.netTotalInr.toLocaleString("en-IN")}
@@ -496,11 +496,11 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
               role="status"
               className="rounded-2xl border border-[#2BD4A0]/40 bg-[#2BD4A0]/10 p-4 text-left space-y-2"
             >
-              <div className="flex items-center gap-2 text-sm font-bold text-[#2BD4A0]">
+              <div className="flex items-center gap-2 text-sm font-bold text-emerald-600">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Price Locked · Ref {lockedOrderId}</span>
               </div>
-              <p className="text-xs text-white/80 leading-relaxed">
+              <p className="text-xs text-slate-800 leading-relaxed">
                 Your <strong>{calc.configuredKw.toFixed(1)} kWp</strong>{" "}
                 {batteryKwh > 0 ? `+ ${batteryKwh} kWh battery ` : ""}configuration (₹
                 {calc.netTotalInr.toLocaleString("en-IN")} net) is reserved for 14 days. An
@@ -513,14 +513,14 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
                   setLockedOrderId(null);
                   setOrderOpen(false);
                 }}
-                className="text-[11px] font-mono underline text-white/70 hover:text-white cursor-pointer"
+                className="text-[11px] font-mono underline text-slate-700 hover:text-slate-900 cursor-pointer"
               >
                 Adjust configuration
               </button>
             </div>
           ) : orderOpen ? (
-            <form onSubmit={handleLockPrice} noValidate className="space-y-3 border-t border-white/10 pt-4">
-              <div className="text-xs font-semibold text-white">
+            <form onSubmit={handleLockPrice} noValidate className="space-y-3 border-t border-slate-200 pt-4">
+              <div className="text-xs font-semibold text-slate-900">
                 Lock ₹{calc.netTotalInr.toLocaleString("en-IN")} &amp; match MNRE installer
               </div>
               <input
@@ -529,7 +529,7 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Your full name"
                 aria-label="Full name"
-                className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2.5 text-xs text-white placeholder:text-white/45 focus:border-[#FF6600] focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#FF6600] focus:outline-none"
               />
               <input
                 type="tel"
@@ -539,13 +539,13 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
                 onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))}
                 placeholder="10-digit Indian mobile number"
                 aria-label="10-digit Indian mobile number"
-                className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2.5 text-xs text-white placeholder:text-white/45 focus:border-[#FF6600] focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#FF6600] focus:outline-none"
               />
               <select
                 value={callbackWindow}
                 onChange={(e) => setCallbackWindow(e.target.value)}
                 aria-label="Preferred callback window"
-                className="w-full rounded-xl border border-white/15 bg-[#0B0B0F] px-3.5 py-2.5 text-xs text-white focus:border-[#FF6600] focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white shadow-sm px-3.5 py-2.5 text-xs text-slate-900 focus:border-[#FF6600] focus:outline-none"
               >
                 <option value="Morning (10 AM – 1 PM)">Morning (10 AM – 1 PM)</option>
                 <option value="Afternoon (2 PM – 5 PM)">Afternoon (2 PM – 5 PM)</option>
@@ -553,7 +553,7 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
               </select>
 
               {formError && (
-                <p role="alert" className="text-xs font-medium text-[#FF6B6B]">
+                <p role="alert" className="text-xs font-medium text-red-600">
                   {formError}
                 </p>
               )}
@@ -562,14 +562,14 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 rounded-full bg-[#FF6600] px-4 py-2.5 text-xs font-bold text-black hover:bg-[#FF7A1F] transition-colors disabled:opacity-50 cursor-pointer"
+                  className="flex-1 rounded-full bg-[#FF6600] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#FF7A1F] transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? "Locking price..." : "Confirm & Lock Price"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setOrderOpen(false)}
-                  className="rounded-full border border-white/15 px-3.5 py-2.5 text-xs text-white/70 hover:text-white cursor-pointer"
+                  className="rounded-full border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 hover:text-slate-900 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -580,12 +580,12 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
               <button
                 type="button"
                 onClick={() => setOrderOpen(true)}
-                className="w-full flex items-center justify-center gap-2 rounded-full bg-[#FF6600] px-5 py-3.5 text-sm font-extrabold text-black hover:bg-[#FF7A1F] transition-all shadow-[0_0_24px_rgba(255,102,0,0.3)] cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 rounded-full bg-[#FF6600] px-5 py-3.5 text-sm font-extrabold text-white hover:bg-[#FF7A1F] transition-all shadow-[0_0_24px_rgba(255,102,0,0.3)] cursor-pointer"
               >
                 <Lock className="w-4 h-4" />
                 Lock Price &amp; Match Vetted Local Installer
               </button>
-              <p className="text-center text-[11px] text-white/50">
+              <p className="text-center text-[11px] text-slate-500">
                 ₹0 upfront · Your details are shared only with your matched MNRE EPC
               </p>
             </div>

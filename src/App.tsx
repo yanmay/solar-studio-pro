@@ -103,15 +103,15 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const queryClient = new QueryClient();
 
 const RouteFallback = () => (
-  <div className="min-h-[100dvh] flex flex-col bg-[#050505] p-6" role="status" aria-label="Loading">
+  <div className="min-h-[100dvh] flex flex-col bg-[#FAF9F6] p-6" role="status" aria-label="Loading">
     <div className="mx-auto w-full max-w-6xl space-y-6 pt-16 animate-pulse">
-      <div className="h-8 w-48 rounded-lg bg-white/[0.06]" />
+      <div className="h-8 w-48 rounded-lg bg-slate-200" />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="h-32 rounded-2xl bg-white/[0.04] border border-white/[0.06]" />
-        <div className="h-32 rounded-2xl bg-white/[0.04] border border-white/[0.06]" />
-        <div className="h-32 rounded-2xl bg-white/[0.04] border border-white/[0.06]" />
+        <div className="h-32 rounded-2xl bg-white border border-slate-200" />
+        <div className="h-32 rounded-2xl bg-white border border-slate-200" />
+        <div className="h-32 rounded-2xl bg-white border border-slate-200" />
       </div>
-      <div className="flex items-center gap-2 text-xs text-white/60">
+      <div className="flex items-center gap-2 text-xs text-slate-600">
         <Loader2 className="w-4 h-4 text-[#FF6600] animate-spin" />
         <span>Loading workspace…</span>
       </div>

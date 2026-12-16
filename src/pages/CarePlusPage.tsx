@@ -65,7 +65,7 @@ export default function CarePlusPage() {
   }, []);
 
   return (
-    <div className="min-h-[100dvh] bg-[#050505] text-white antialiased overflow-x-clip">
+    <div className="min-h-[100dvh] bg-[#FAF9F6] text-slate-900 antialiased overflow-x-clip">
       <Header />
 
       {/* Hero */}
@@ -78,27 +78,27 @@ export default function CarePlusPage() {
           }}
         />
         <div className="relative mx-auto max-w-5xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#FF6600]/35 bg-[#FF6600]/10 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FF8B3D] mb-5">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#FF6600]/35 bg-[#FF6600]/10 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#EA580C] mb-5">
             <HeartHandshake className="h-3.5 w-3.5" /> Solar Care+ · Lifetime AMC & Rescue
           </span>
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.08] text-balance">
             A team behind your home, <span className="text-[#FF6600]">for life.</span>
           </h1>
-          <p className="mt-5 mx-auto max-w-2xl text-sm sm:text-lg text-white/70 leading-relaxed text-balance">
+          <p className="mt-5 mx-auto max-w-2xl text-sm sm:text-lg text-slate-700 leading-relaxed text-balance">
             Monitoring, quarterly cleaning, inverter diagnostics, and OEM warranty support — built for both new systems and orphaned solar homeowners whose original installer disappeared.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <button
               type="button"
               onClick={() => navigate("/contact?topic=care-plus")}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#FF6600] px-6 py-3.5 text-sm font-bold text-black hover:bg-[#ff7a1a] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#FF6600] px-6 py-3.5 text-sm font-bold text-white hover:bg-[#ff7a1a] transition-colors cursor-pointer"
             >
               Book System Diagnostic <ArrowRight className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => navigate("/products/batteries")}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-3.5 text-sm font-semibold text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-6 py-3.5 text-sm font-semibold text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
             >
               Add Battery to Existing Solar
             </button>
@@ -109,13 +109,13 @@ export default function CarePlusPage() {
       {/* Sound Familiar? (Orphaned Solar Customers) */}
       <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
         <div className="max-w-2xl mb-10">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FF8B3D] mb-2">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EA580C] mb-2">
             Sound Familiar?
           </p>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
             Built for orphaned solar customers.
           </h2>
-          <p className="mt-2 text-sm text-white/65">
+          <p className="mt-2 text-sm text-slate-600">
             Thousands of Indian homeowners installed rooftop solar with small dealers who later shut down or stopped servicing. Care+ steps in as your permanent engineering team.
           </p>
         </div>
@@ -124,7 +124,7 @@ export default function CarePlusPage() {
           {PAIN_QUOTES.map((quote) => (
             <div
               key={quote}
-              className="rounded-2xl border border-white/10 bg-[#0B0B0F] p-6 text-sm sm:text-base font-medium text-white/85 italic"
+              className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 text-sm sm:text-base font-medium text-slate-800 italic"
             >
               {quote}
             </div>
@@ -134,25 +134,25 @@ export default function CarePlusPage() {
 
       {/* How Care+ Works */}
       <section className="mx-auto max-w-6xl px-6 py-20 border-b border-white/[0.07]">
-        <h2 className="text-3xl font-extrabold tracking-tight text-white mb-10">
+        <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 mb-10">
           How Care+ works.
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {CARE_STEPS.map((s) => (
-            <div key={s.step} className="rounded-2xl border border-white/10 bg-[#0B0B0F] p-6">
-              <div className="font-mono text-xs font-bold text-[#FF8B3D] mb-3">STEP {s.step}</div>
-              <h3 className="text-lg font-bold text-white">{s.title}</h3>
-              <p className="mt-2 text-xs sm:text-sm text-white/65 leading-relaxed">{s.desc}</p>
+            <div key={s.step} className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6">
+              <div className="font-mono text-xs font-bold text-[#EA580C] mb-3">STEP {s.step}</div>
+              <h3 className="text-lg font-bold text-slate-900">{s.title}</h3>
+              <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">{s.desc}</p>
             </div>
           ))}
         </div>
 
         <div className="mt-8 rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.05] p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <Activity className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" />
+            <Activity className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
             <div>
-              <div className="text-sm font-bold text-white">Residential Care+ AMC — ₹4,999 / year</div>
-              <p className="text-xs text-white/70 mt-0.5">
+              <div className="text-sm font-bold text-slate-900">Residential Care+ AMC — ₹4,999 / year</div>
+              <p className="text-xs text-slate-700 mt-0.5">
                 4× quarterly panel cleaning · Annual electrical & thermal health check · OEM warranty filing · 48-hr priority support.
               </p>
             </div>
@@ -169,29 +169,29 @@ export default function CarePlusPage() {
 
       {/* FAQs */}
       <section className="mx-auto max-w-6xl px-6 py-20">
-        <h2 className="text-3xl font-extrabold tracking-tight text-white mb-8">
+        <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 mb-8">
           Care+ FAQs.
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-2">
           {CARE_FAQS.map((f, idx) => {
             const isOpen = openFaq === idx;
             return (
-              <div key={f.q} className="border-b border-white/10 py-4">
+              <div key={f.q} className="border-b border-slate-200 py-4">
                 <button
                   type="button"
                   onClick={() => setOpenFaq(isOpen ? null : idx)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-4 text-left text-sm font-semibold text-white hover:text-[#FF8B3D] transition-colors cursor-pointer"
+                  className="flex w-full items-center justify-between gap-4 text-left text-sm font-semibold text-slate-900 hover:text-[#EA580C] transition-colors cursor-pointer"
                 >
                   <span>{f.q}</span>
                   <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-white/60 transition-transform ${
+                    className={`h-4 w-4 shrink-0 text-slate-600 transition-transform ${
                       isOpen ? "rotate-180 text-[#FF6600]" : ""
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <p className="mt-3 text-xs sm:text-sm text-white/70 leading-relaxed">{f.a}</p>
+                  <p className="mt-3 text-xs sm:text-sm text-slate-700 leading-relaxed">{f.a}</p>
                 )}
               </div>
             );

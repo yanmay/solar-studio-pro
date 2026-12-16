@@ -57,12 +57,12 @@ export default function GetStartedPage() {
   }, []);
 
   return (
-    <div className="min-h-[100dvh] bg-[#050505] text-white antialiased flex flex-col justify-between px-5 py-8 md:px-10 md:py-12 selection:bg-[#FF6600]/30">
+    <div className="min-h-[100dvh] bg-[#FAF9F6] text-white antialiased flex flex-col justify-between px-5 py-8 md:px-10 md:py-12 selection:bg-[#FF6600]/30">
       {/* Top minimal bar */}
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-white/70 hover:text-white transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-slate-900 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Home
@@ -70,14 +70,14 @@ export default function GetStartedPage() {
 
         <Link to="/" className="flex items-center gap-2" aria-label="SolarScan AI home">
           <img src="/logo.png" alt="" className="h-7 w-7 object-contain" />
-          <span className="text-sm font-bold tracking-tight text-white">
+          <span className="text-sm font-bold tracking-tight text-slate-900">
             SolarScan <span className="font-semibold text-[#FF6600]">AI</span>
           </span>
         </Link>
 
         <Link
           to="/auth/signin"
-          className="text-xs font-semibold text-white/70 hover:text-[#FF6600] transition-colors"
+          className="text-xs font-semibold text-slate-700 hover:text-[#FF6600] transition-colors"
         >
           Sign In
         </Link>
@@ -86,14 +86,14 @@ export default function GetStartedPage() {
       {/* Main 4-path fork */}
       <main className="mx-auto my-10 w-full max-w-5xl">
         <div className="text-center max-w-2xl mx-auto mb-10 md:mb-12">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6600]/30 bg-[#FF6600]/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FF8B3D] mb-4">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6600]/30 bg-[#FF6600]/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#EA580C] mb-4">
             <Sparkles className="h-3 w-3" />
             Free for homeowners · Zero sales visits
           </span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.1] text-balance">
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.1] text-balance">
             How do you want to start?
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-white/65 text-balance">
+          <p className="mt-3 text-sm sm:text-base text-slate-600 text-balance">
             Pick your fastest path to a transparent rooftop solar design, live PM Surya Ghar pricing, and vetted local installation.
           </p>
         </div>
@@ -110,7 +110,7 @@ export default function GetStartedPage() {
                 className={`group relative flex flex-col justify-between text-left rounded-2xl p-6 transition-all duration-200 cursor-pointer active:scale-[0.99] ${
                   isPrimary
                     ? "border border-[#FF6600]/60 bg-gradient-to-br from-[#FF6600]/14 via-[#0D0D10] to-[#0A0A0D] shadow-[0_16px_50px_rgba(255,102,0,0.14)] hover:border-[#FF6600]"
-                    : "border border-white/10 bg-[#0B0B0E] hover:border-white/25 hover:bg-[#101014]"
+                    : "border border-slate-200 bg-[#0B0B0E] hover:border-slate-300 hover:bg-[#101014]"
                 }`}
               >
                 <div>
@@ -118,8 +118,8 @@ export default function GetStartedPage() {
                     <span
                       className={`grid h-11 w-11 place-items-center rounded-xl border ${
                         isPrimary
-                          ? "border-[#FF6600]/40 bg-[#FF6600]/15 text-[#FF8B3D]"
-                          : "border-white/12 bg-white/[0.04] text-white/80 group-hover:text-[#FF8B3D] group-hover:border-[#FF6600]/30"
+                          ? "border-[#FF6600]/40 bg-[#FF6600]/15 text-[#EA580C]"
+                          : "border-white/12 bg-slate-50 text-slate-800 group-hover:text-[#EA580C] group-hover:border-[#FF6600]/30"
                       } transition-colors`}
                     >
                       <Icon className="h-5 w-5" />
@@ -128,25 +128,25 @@ export default function GetStartedPage() {
                       className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider uppercase ${
                         isPrimary
                           ? "bg-[#FF6600]/20 text-[#FF9A55]"
-                          : "bg-white/[0.06] text-white/65"
+                          : "bg-slate-100 text-slate-600"
                       }`}
                     >
                       {item.badge}
                     </span>
                   </div>
 
-                  <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                     {item.title}
                   </h2>
-                  <p className="mt-2 text-xs sm:text-sm text-white/65 leading-relaxed">
+                  <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
                     {item.description}
                   </p>
                 </div>
 
-                <div className="mt-6 flex items-center justify-between pt-4 border-t border-white/[0.08]">
+                <div className="mt-6 flex items-center justify-between pt-4 border-t border-slate-200">
                   <span
                     className={`text-xs font-bold ${
-                      isPrimary ? "text-[#FF8B3D]" : "text-white/85 group-hover:text-[#FF8B3D]"
+                      isPrimary ? "text-[#EA580C]" : "text-slate-800 group-hover:text-[#EA580C]"
                     } transition-colors`}
                   >
                     {item.cta}
@@ -154,8 +154,8 @@ export default function GetStartedPage() {
                   <span
                     className={`grid h-8 w-8 place-items-center rounded-full transition-transform duration-200 group-hover:translate-x-0.5 ${
                       isPrimary
-                        ? "bg-[#FF6600] text-black"
-                        : "bg-white/[0.08] text-white group-hover:bg-[#FF6600] group-hover:text-black"
+                        ? "bg-[#FF6600] text-white"
+                        : "bg-white/[0.08] text-white group-hover:bg-[#FF6600] group-hover:text-white"
                     }`}
                   >
                     <ArrowRight className="h-4 w-4" />
@@ -168,9 +168,9 @@ export default function GetStartedPage() {
       </main>
 
       {/* Bottom trust footer */}
-      <footer className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-white/55">
+      <footer className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500">
         <span className="inline-flex items-center gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
           MNRE ALMM-approved hardware
         </span>
         <span>·</span>

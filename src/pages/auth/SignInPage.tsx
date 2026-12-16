@@ -39,7 +39,7 @@ export default function SignInPage() {
     >
       <div className="w-full max-w-sm relative z-10 space-y-6">
         {/* Back link */}
-        <Link to="/" className="flex items-center gap-2 text-white/65 hover:text-white transition-colors duration-150 text-[12px] font-medium w-fit">
+        <Link to="/" className="flex items-center gap-2 text-slate-600 hover:text-slate-900 transition-colors duration-150 text-[12px] font-medium w-fit">
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
         </Link>
 
@@ -48,15 +48,15 @@ export default function SignInPage() {
           <div className="flex items-center justify-center gap-2.5 mb-3">
             <img src="/logo.png" alt="SolarScan AI logo" className="w-10 h-10 object-contain" />
           </div>
-          <h1 className="text-3xl font-bold text-white tracking-tight">
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
             SolarScan <span className="text-[#FF6600]">AI</span>
           </h1>
-          <p className="text-[13px] text-white/65">Sign in to your rooftop solar account</p>
+          <p className="text-[13px] text-slate-600">Sign in to your rooftop solar account</p>
         </div>
 
         {/* Card */}
         <div
-          className="rounded-3xl border border-white/[0.1] p-7 space-y-5 bg-white/[0.03] shadow-[0_24px_80px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.06)]"
+          className="rounded-3xl border border-white/[0.1] p-7 space-y-5 bg-slate-50 shadow-[0_24px_80px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.06)]"
         >
           {errorMsg && (
             <div role="alert" className="flex items-start gap-3 p-3.5 rounded-xl bg-red-500/[0.08] border border-red-500/20 text-red-300 text-[12px] leading-snug animate-in fade-in duration-200">
@@ -67,23 +67,23 @@ export default function SignInPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <fieldset className="space-y-1.5">
-              <label htmlFor="email" className="text-[11px] font-semibold text-white/75 uppercase tracking-widest flex items-center gap-1">
+              <label htmlFor="email" className="text-[11px] font-semibold text-slate-700 uppercase tracking-widest flex items-center gap-1">
                 <Mail className="w-3 h-3" /> Email
               </label>
               <input
                 id="email" type="email" required autoComplete="email"
                 value={email} onChange={e => setEmail(e.target.value)}
                 placeholder="name@example.com"
-                className="w-full px-4 py-3 rounded-xl text-[13px] text-white placeholder:text-white/45 border border-white/[0.12] bg-white/[0.04] focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/25 transition-all duration-150"
+                className="w-full px-4 py-3 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 border border-white/[0.12] bg-slate-50 focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/25 transition-all duration-150"
               />
             </fieldset>
 
             <fieldset className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label htmlFor="password" className="text-[11px] font-semibold text-white/75 uppercase tracking-widest flex items-center gap-1">
+                <label htmlFor="password" className="text-[11px] font-semibold text-slate-700 uppercase tracking-widest flex items-center gap-1">
                   <Lock className="w-3 h-3" /> Password
                 </label>
-                <Link to="/auth/forgot-password" className="text-[11px] text-[#FF6600] hover:text-orange-400 transition-colors duration-150">
+                <Link to="/auth/forgot-password" className="text-[11px] text-[#FF6600] hover:text-[#EA580C] transition-colors duration-150">
                   Forgot?
                 </Link>
               </div>
@@ -91,7 +91,7 @@ export default function SignInPage() {
                 id="password" type="password" required autoComplete="current-password"
                 value={password} onChange={e => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-4 py-3 rounded-xl text-[13px] text-white placeholder:text-white/45 border border-white/[0.12] bg-white/[0.04] focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/25 transition-all duration-150"
+                className="w-full px-4 py-3 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 border border-white/[0.12] bg-slate-50 focus:outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/25 transition-all duration-150"
               />
             </fieldset>
 
@@ -107,9 +107,9 @@ export default function SignInPage() {
             </button>
           </form>
 
-          <p className="text-center text-[12px] text-white/60 pt-2 border-t border-white/[0.08]">
+          <p className="text-center text-[12px] text-slate-600 pt-2 border-t border-slate-200">
             Don't have an account?{" "}
-            <Link to="/auth/signup" className="text-[#FF6600] hover:text-orange-400 font-semibold transition-colors duration-150">
+            <Link to="/auth/signup" className="text-[#FF6600] hover:text-[#EA580C] font-semibold transition-colors duration-150">
               Sign up
             </Link>
           </p>

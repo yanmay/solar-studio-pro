@@ -70,7 +70,7 @@ beforeEach(() => {
 });
 
 describe("Wave 1+2 UI/UX Audit — DOM Verification", () => {
-  it("index.html DOM has SolarScan AI branding and #050505 theme-color (no SUNPOWER LINK)", () => {
+  it("index.html DOM has SolarScan AI branding and #FAF9F6 light theme-color (no SUNPOWER LINK)", () => {
     const html = readFileSync(resolve(__dirname, "../../index.html"), "utf-8");
     const doc = new DOMParser().parseFromString(html, "text/html");
 
@@ -78,7 +78,7 @@ describe("Wave 1+2 UI/UX Audit — DOM Verification", () => {
     expect(doc.title).not.toContain("SUNPOWER LINK");
 
     const themeColor = doc.querySelector('meta[name="theme-color"]');
-    expect(themeColor?.getAttribute("content")).toBe("#050505");
+    expect(themeColor?.getAttribute("content")).toBe("#FAF9F6");
 
     const bodyText = doc.body.textContent || "";
     expect(bodyText).toContain("SolarScan AI");
