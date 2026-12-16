@@ -110,7 +110,7 @@ export const DesignStudioShowcase: React.FC = () => {
   return (
     <section
       aria-label="Interactive Solar Design Studio Preview"
-      className="relative w-full bg-[#F4F2EC] text-slate-900 py-20 md:py-28 overflow-x-clip border-y border-slate-200/80"
+      className="relative w-full bg-[#efeae0]/65 text-[#17140f] py-20 md:py-24 overflow-x-clip border-y border-[#17140f]/15"
     >
       {/* Subtle Sunlit Architectural Blueprint Grid + Warm Solar/Emerald Aura */}
       <div
@@ -118,7 +118,7 @@ export const DesignStudioShowcase: React.FC = () => {
         className="pointer-events-none absolute inset-0 opacity-70"
         style={{
           backgroundImage:
-            "radial-gradient(circle at 18% 25%, rgba(255,102,0,0.10), transparent 42%), radial-gradient(circle at 82% 70%, rgba(16,185,129,0.09), transparent 45%), linear-gradient(to right, rgba(15,23,42,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.04) 1px, transparent 1px)",
+            "radial-gradient(circle at 18% 25%, rgba(229,69,43,0.09), transparent 42%), radial-gradient(circle at 82% 70%, rgba(42,154,99,0.08), transparent 45%), linear-gradient(to right, rgba(23,20,15,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(23,20,15,0.04) 1px, transparent 1px)",
           backgroundSize: "100% 100%, 100% 100%, 48px 48px, 48px 48px",
         }}
       />

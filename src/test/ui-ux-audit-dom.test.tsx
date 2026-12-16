@@ -368,4 +368,29 @@ describe("Wave 1+2 UI/UX Audit — DOM Verification", () => {
 
     unmount();
   });
+
+  it("Tessel-inspired Homepage renders Sign In, Talk to Us, interactive Agent Queue Sign-off & Agent Canvas diagram", () => {
+    const { container, unmount } = render(
+      <MemoryRouter>
+        <LandingPage />
+      </MemoryRouter>
+    );
+
+    // Navbar Sign in + Talk to us links
+    const header = container.querySelector("header")!;
+    expect(header.textContent).toMatch(/Sign in/i);
+    expect(header.textContent).toMatch(/Talk to us/i);
+
+    // Agent Canvas scroll flow panel
+    expect(screen.getByText(/01 \/ Telemetry arrives/i)).toBeTruthy();
+    expect(screen.getByText(/02 \/ SolarScan Agent Desk/i)).toBeTruthy();
+    expect(screen.getByText(/03 \/ Deliverables ship/i)).toBeTruthy();
+
+    // Interactive Solar Agent Desk Queue Sign-off button transitions state
+    const signOffBtn = screen.getByRole("button", { name: /Sign off/i });
+    fireEvent.click(signOffBtn);
+    expect(screen.getAllByText(/Approved by you/i).length).toBeGreaterThanOrEqual(1);
+
+    unmount();
+  });
 });
