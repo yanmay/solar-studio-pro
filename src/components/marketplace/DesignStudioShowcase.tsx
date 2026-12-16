@@ -1,28 +1,53 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, BatteryCharging, MapPin, ShieldCheck, Wifi } from "lucide-react";
+import {
+  ArrowRight,
+  BatteryCharging,
+  MapPin,
+  Pause,
+  Play,
+  ShieldCheck,
+  Sparkles,
+  Sun,
+} from "lucide-react";
 
 export type StudioTab = "layout" | "panels" | "battery" | "finance";
 
-const TABS: { id: StudioTab; label: string; footerStatus: string }[] = [
+const STAGE_DURATION_MS = 3800;
+
+const TABS: {
+  id: StudioTab;
+  step: string;
+  label: string;
+  badge: string;
+  footerStatus: string;
+}[] = [
   {
     id: "layout",
+    step: "01",
     label: "Layout",
+    badge: "AI Roof Scan · 48 m² Usable · 0% Shade",
     footerStatus: "Scanning rooftop geometry · 48 m² usable · no shade problems",
   },
   {
     id: "panels",
+    step: "02",
     label: "Panels",
+    badge: "12 × 550Wp TOPCon Array · 6.6 kWp Peak",
     footerStatus: "12 × 550Wp ALMM TOPCon panels placed · 6.6 kWp peak output",
   },
   {
     id: "battery",
+    step: "03",
     label: "Battery",
+    badge: "5 kWh LiFePO4 Backup · <10ms Switchover",
     footerStatus: "5 kWh LiFePO4 wall backup active · <10ms outage switchover",
   },
   {
     id: "finance",
+    step: "04",
     label: "Finance",
+    badge: "PM Surya Ghar −₹78,000 DBT Applied",
     footerStatus: "PM Surya Ghar −₹78,000 DBT applied · ₹0 down 7% SBI solar loan",
   },
 ];
@@ -35,20 +60,19 @@ const ROOF_PANELS = Array.from({ length: 12 }, (_, idx) => {
     id: idx,
     row,
     col,
-    x: 204 + col * 37 - row * 9,
-    y: 118 + row * 45 + col * 1.1,
-    delayMs: idx * 55,
+    x: 198 + col * 37 - row * 9,
+    y: 120 + row * 45 + col * 1.1,
+    delayMs: idx * 65,
   };
 });
 
 export const DesignStudioShowcase: React.FC = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<StudioTab>("panels");
-  const [userPaused, setUserPaused] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
 
-  // Auto-cycle through Layout -> Panels -> Battery -> Finance unless user clicks a tab
   useEffect(() => {
-    if (userPaused) return;
+    if (!isPlaying) return;
     if (
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
@@ -62,13 +86,13 @@ export const DesignStudioShowcase: React.FC = () => {
         const nextIdx = (order.indexOf(prev) + 1) % order.length;
         return order[nextIdx];
       });
-    }, 3400);
+    }, STAGE_DURATION_MS);
 
     return () => window.clearInterval(timer);
-  }, [userPaused]);
+  }, [isPlaying]);
 
   const handleTabClick = (tab: StudioTab) => {
-    setUserPaused(true);
+    setIsPlaying(false);
     setActiveTab(tab);
   };
 
@@ -86,129 +110,182 @@ export const DesignStudioShowcase: React.FC = () => {
   return (
     <section
       aria-label="Interactive Solar Design Studio Preview"
-      className="relative w-full bg-[#F8F8FA] text-[#0D121F] py-20 md:py-28 overflow-x-clip border-y border-black/5"
+      className="relative w-full bg-[#07080D] text-white py-20 md:py-28 overflow-x-clip border-y border-white/10"
     >
-      {/* Subtle studio keyframes */}
+      {/* Subtle Architectural Blueprint Grid + Ambient Solar/Teal Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.18]"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 20% 35%, rgba(255,102,0,0.22), transparent 42%), radial-gradient(circle at 80% 65%, rgba(43,212,160,0.16), transparent 45%), linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)",
+          backgroundSize: "100% 100%, 100% 100%, 48px 48px, 48px 48px",
+        }}
+      />
+
+      {/* Crisp Studio Keyframes */}
       <style>{`
-        @keyframes ds-scan-sweep {
-          0%   { transform: translateX(-18px); opacity: 0; }
-          15%  { opacity: 0.95; }
-          85%  { opacity: 0.95; }
-          100% { transform: translateX(235px); opacity: 0; }
+        @keyframes ds-laser-sweep {
+          0%   { transform: translateX(-24px); opacity: 0; }
+          12%  { opacity: 1; }
+          88%  { opacity: 1; }
+          100% { transform: translateX(260px); opacity: 0; }
         }
-        @keyframes ds-glint {
-          0%   { transform: translateX(-120px) skewX(-22deg); opacity: 0; }
-          35%  { opacity: 0.35; }
-          70%  { opacity: 0.35; }
-          100% { transform: translateX(340px) skewX(-22deg); opacity: 0; }
+        @keyframes ds-panel-glint {
+          0%   { transform: translateX(-110px) skewX(-22deg); opacity: 0; }
+          30%  { opacity: 0.45; }
+          65%  { opacity: 0.45; }
+          100% { transform: translateX(350px) skewX(-22deg); opacity: 0; }
         }
-        @keyframes ds-energy-flow {
-          to { stroke-dashoffset: -28; }
+        @keyframes ds-energy-dash {
+          to { stroke-dashoffset: -32; }
         }
-        .ds-scan-line { animation: ds-scan-sweep 2.2s ease-in-out infinite; }
-        .ds-glint-bar { animation: ds-glint 3.6s ease-in-out infinite; }
-        .ds-energy-path { stroke-dasharray: 7 7; animation: ds-energy-flow 1.1s linear infinite; }
+        @keyframes ds-sun-pulse {
+          0%, 100% { opacity: 0.35; transform: scale(1); }
+          50%      { opacity: 0.78; transform: scale(1.06); }
+        }
+        @keyframes ds-charge-fill {
+          0%   { transform: scaleY(0.25); }
+          100% { transform: scaleY(1); }
+        }
+        @keyframes ds-tab-progress {
+          from { transform: scaleX(0); }
+          to   { transform: scaleX(1); }
+        }
+        .ds-laser-beam { animation: ds-laser-sweep 2.1s cubic-bezier(.4,0,.2,1) infinite; }
+        .ds-glint-wave { animation: ds-panel-glint 3.2s ease-in-out infinite; }
+        .ds-energy-flow { stroke-dasharray: 8 8; animation: ds-energy-dash 0.85s linear infinite; }
+        .ds-sun-rays { animation: ds-sun-pulse 2.6s ease-in-out infinite; transform-origin: 540px 58px; }
+        .ds-battery-fill { animation: ds-charge-fill 1.4s cubic-bezier(.22,1,.36,1) forwards; transform-origin: bottom; }
+        .ds-progress-bar { animation: ds-tab-progress ${STAGE_DURATION_MS}ms linear forwards; transform-origin: left; }
         @media (prefers-reduced-motion: reduce) {
-          .ds-scan-line, .ds-glint-bar, .ds-energy-path { animation: none !important; }
+          .ds-laser-beam, .ds-glint-wave, .ds-energy-flow, .ds-sun-rays, .ds-battery-fill, .ds-progress-bar {
+            animation: none !important;
+          }
         }
       `}</style>
 
-      <div className="mx-auto max-w-[1220px] px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-        {/* ── Left Column: Editorial Headline + Floating Pills ── */}
+      <div className="relative z-10 mx-auto max-w-[1220px] px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+        {/* ── Left Column: SolarScan AI Editorial Copy & Controls ── */}
         <div className="lg:col-span-5 flex flex-col items-start text-left">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#FF6600]">
-            A simpler way to go solar
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6600]/35 bg-[#FF6600]/10 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF8B3D]">
+            <Sparkles className="w-3.5 h-3.5" /> Live Rooftop Studio
           </span>
 
-          <h2 className="mt-4 text-4xl sm:text-[2.85rem] font-extrabold tracking-[-0.03em] leading-[1.08] text-[#0D121F]">
+          <h2 className="mt-5 text-4xl sm:text-[2.85rem] font-extrabold tracking-[-0.03em] leading-[1.08] text-white">
             Design your system, see your price, and order online.
           </h2>
 
-          <p className="mt-4 text-sm sm:text-base text-[#4A5264] leading-relaxed max-w-md">
-            Watch your rooftop configure live in 60 seconds — ALMM Tier-1 panels, LiFePO4 backup, and PM Surya Ghar DBT calculated automatically.
+          <p className="mt-4 text-sm sm:text-base text-white/65 leading-relaxed max-w-md">
+            Watch SolarScan AI scan your roof geometry, snap ALMM Tier-1 panels into place, pair LiFePO4 backup, and apply PM Surya Ghar DBT automatically.
           </p>
 
-          {/* Signature Pills */}
+          {/* Distinct SolarScan Dark-Glass Action Pills */}
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => navigate("/get-started")}
-              className="rounded-full bg-[#FF6600] px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_10px_24px_rgba(255,102,0,0.32)] hover:bg-[#EA5C00] active:scale-[0.98] transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FF6600] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-black shadow-[0_0_28px_rgba(255,102,0,0.38)] hover:bg-[#FF7A1F] active:scale-[0.98] transition-all cursor-pointer"
             >
-              100% Online
+              100% Online <ArrowRight className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
               onClick={() => navigate("/financing")}
-              className="rounded-full bg-white border border-black/10 px-5 py-2.5 text-xs sm:text-sm font-bold text-[#0D121F] shadow-[0_8px_20px_rgba(13,18,31,0.08)] hover:border-black/25 active:scale-[0.98] transition-all cursor-pointer"
+              className="rounded-full bg-white/[0.05] border border-white/15 px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:border-[#2BD4A0]/50 hover:text-[#2BD4A0] active:scale-[0.98] transition-all cursor-pointer"
             >
               ₹0 Down Options
             </button>
           </div>
 
-          {/* Interactive Step Dots */}
-          <div className="mt-8 flex items-center gap-2 text-[11px] font-mono text-[#647087]">
-            {TABS.map((t, i) => {
-              const active = t.id === activeTab;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => handleTabClick(t.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 transition-all cursor-pointer ${
-                    active
-                      ? "bg-[#0D121F] text-white font-semibold"
-                      : "hover:bg-black/5 text-[#647087]"
-                  }`}
-                >
-                  <span className="opacity-60">0{i + 1}</span>
-                  <span>{t.label}</span>
-                </button>
-              );
-            })}
+          {/* Interactive Stage Stepper + Play/Pause */}
+          <div className="mt-8 w-full max-w-md space-y-2">
+            <div className="flex items-center justify-between text-[11px] font-mono text-white/50">
+              <span>INTERACTIVE SIMULATION</span>
+              <button
+                type="button"
+                onClick={() => setIsPlaying((p) => !p)}
+                aria-label={isPlaying ? "Pause animation" : "Play animation"}
+                className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] text-white/75 hover:border-white/25 hover:text-white cursor-pointer"
+              >
+                {isPlaying ? (
+                  <>
+                    <Pause className="w-2.5 h-2.5" /> Auto-playing
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-2.5 h-2.5" /> Resume loop
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-4 gap-2">
+              {TABS.map((t) => {
+                const active = t.id === activeTab;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => handleTabClick(t.id)}
+                    className={`relative overflow-hidden rounded-xl border px-2.5 py-2 text-left transition-all cursor-pointer ${
+                      active
+                        ? "border-[#FF6600]/60 bg-[#FF6600]/12 text-white"
+                        : "border-white/10 bg-white/[0.02] text-white/55 hover:border-white/20 hover:text-white/85"
+                    }`}
+                  >
+                    <div className="font-mono text-[9px] text-[#FF8B3D]">{t.step}</div>
+                    <div className="text-xs font-bold mt-0.5">{t.label}</div>
+                    {active && isPlaying && (
+                      <span
+                        key={activeTab}
+                        className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#FF6600] ds-progress-bar"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* ── Right Column: iPad Design Studio + Overlapping Floating Order Summary ── */}
+        {/* ── Right Column: Dark Titanium SolarScan Display + Floating Obsidian Order Card ── */}
         <div className="lg:col-span-7 relative pb-8 sm:pb-12 lg:pr-6">
-          {/* Ambient soft ground shadow behind iPad */}
+          {/* Ambient glow behind device */}
           <div
             aria-hidden="true"
-            className="absolute inset-x-8 -bottom-2 h-16 rounded-full bg-[#0D121F]/12 blur-2xl pointer-events-none"
+            className="absolute -inset-4 rounded-[36px] bg-gradient-to-tr from-[#FF6600]/18 via-transparent to-[#2BD4A0]/18 blur-2xl pointer-events-none"
           />
 
-          {/* iPad Frame */}
-          <div className="relative rounded-[26px] bg-[#141821] p-[6px] sm:p-[8px] shadow-[0_28px_70px_-18px_rgba(13,18,31,0.28)] border border-black/15">
-            <div className="rounded-[20px] bg-white overflow-hidden">
-              {/* iPad Status Bar */}
-              <div className="flex items-center justify-between px-5 pt-2.5 pb-1 text-[10px] font-semibold text-[#5E687B] bg-white">
-                <span>9:41</span>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-mono tracking-tight">SolarScan OS</span>
-                  <Wifi className="w-3 h-3" />
-                  <span className="inline-block w-4 h-2 rounded-[2px] border border-[#5E687B] p-[1px]">
-                    <span className="block w-full h-full bg-[#0D121F] rounded-[1px]" />
+          {/* Dark Titanium Hardware Frame */}
+          <div className="relative rounded-[26px] bg-gradient-to-b from-[#252B3B] to-[#111520] p-[2px] shadow-[0_32px_80px_-20px_rgba(0,0,0,0.85)]">
+            <div className="rounded-[24px] bg-[#0D111A] overflow-hidden border border-white/10">
+              {/* Top Telemetry Chrome */}
+              <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-b border-white/10 bg-[#101522]">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF6600]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#2BD4A0]/70" />
                   </span>
-                </div>
-              </div>
-
-              {/* Design Studio Header Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-2.5 border-b border-black/5 bg-white">
-                <div>
-                  <div className="text-xs sm:text-sm font-bold text-[#0D121F] leading-tight">
-                    Design Studio
+                  <div>
+                    <div className="text-xs font-bold text-white leading-tight flex items-center gap-1.5">
+                      <span>SolarScan Studio</span>
+                      <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[9px] text-[#2BD4A0]">
+                        LIVE 3D
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 text-[10px] text-white/55">
+                      <MapPin className="w-2.5 h-2.5 text-[#FF6600]" />
+                      <span>Koregaon Park, Pune · 18.52°N</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1 text-[10px] text-[#6B768C]">
-                    <MapPin className="w-2.5 h-2.5 text-[#FF6600]" />
-                    <span>Koregaon Park, Pune</span>
-                  </div>
                 </div>
 
-                {/* 4 Animated Tabs */}
+                {/* 4 Interactive Stage Tabs */}
                 <div
                   role="tablist"
                   aria-label="Design Studio Stages"
-                  className="flex items-center gap-1 bg-[#F3F5F8] p-1 rounded-full"
+                  className="flex items-center gap-1 bg-black/40 border border-white/10 p-1 rounded-full"
                 >
                   {TABS.map((tab) => {
                     const isActive = activeTab === tab.id;
@@ -221,8 +298,8 @@ export const DesignStudioShowcase: React.FC = () => {
                         onClick={() => handleTabClick(tab.id)}
                         className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-all cursor-pointer ${
                           isActive
-                            ? "bg-[#0D121F] text-white shadow-sm"
-                            : "text-[#5D687D] hover:text-[#0D121F]"
+                            ? "bg-[#FF6600] text-black shadow-[0_0_14px_rgba(255,102,0,0.45)]"
+                            : "text-white/60 hover:text-white"
                         }`}
                       >
                         {tab.label}
@@ -232,186 +309,261 @@ export const DesignStudioShowcase: React.FC = () => {
                 </div>
               </div>
 
-              {/* ── Live 3D Isometric House Canvas ── */}
-              <div className="relative bg-gradient-to-b from-[#EDF3F9] via-[#F3F6FA] to-[#E8EEF5] px-2 sm:px-4 pt-3 pb-6 overflow-hidden">
+              {/* ── High-Contrast Animated 3D Architectural Canvas ── */}
+              <div className="relative bg-gradient-to-b from-[#11192B] via-[#152036] to-[#0E1422] px-2 sm:px-4 pt-3 pb-6 overflow-hidden">
                 <svg
-                  viewBox="0 0 640 340"
-                  className="w-full h-auto max-h-[340px] select-none"
+                  viewBox="0 0 640 345"
+                  className="w-full h-auto max-h-[345px] select-none"
                   role="img"
-                  aria-label="Animated 3D isometric home with solar panels and LiFePO4 battery"
+                  aria-label="Animated 3D architectural home with solar panels and LiFePO4 battery"
                 >
                   <defs>
-                    <linearGradient id="ds-roof-grad" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#262C38" />
-                      <stop offset="100%" stopColor="#171B24" />
+                    <linearGradient id="ds-dark-roof" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#1E2738" />
+                      <stop offset="100%" stopColor="#0F1521" />
                     </linearGradient>
-                    <linearGradient id="ds-panel-grad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#3B4559" />
-                      <stop offset="100%" stopColor="#1D2432" />
+                    <linearGradient id="ds-cell-grad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#26406B" />
+                      <stop offset="100%" stopColor="#111E36" />
                     </linearGradient>
-                    <linearGradient id="ds-tree-grad" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#84B86E" />
-                      <stop offset="100%" stopColor="#4F7F42" />
+                    <linearGradient id="ds-laser-grad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#FF6600" stopOpacity="0" />
+                      <stop offset="75%" stopColor="#FF6600" stopOpacity="0.45" />
+                      <stop offset="100%" stopColor="#FF9A4D" stopOpacity="0.95" />
                     </linearGradient>
-                    <radialGradient id="ds-shadow" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stopColor="#0D121F" stopOpacity="0.16" />
-                      <stop offset="100%" stopColor="#0D121F" stopOpacity="0" />
+                    <radialGradient id="ds-sun-glow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor="#FF8B3D" stopOpacity="0.55" />
+                      <stop offset="55%" stopColor="#FF6600" stopOpacity="0.16" />
+                      <stop offset="100%" stopColor="#FF6600" stopOpacity="0" />
                     </radialGradient>
-                    <clipPath id="ds-roof-clip">
-                      <polygon points="154,104 456,110 434,218 118,205" />
+                    <radialGradient id="ds-ground-glow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor="#000000" stopOpacity="0.65" />
+                      <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+                    </radialGradient>
+                    <clipPath id="ds-dark-roof-clip">
+                      <polygon points="150,106 456,112 434,220 116,207" />
                     </clipPath>
                   </defs>
 
+                  {/* Subtle Isometric Ground Grid */}
+                  <g opacity="0.14" stroke="#64748B" strokeWidth="1">
+                    <line x1="20" y1="286" x2="620" y2="286" />
+                    <line x1="60" y1="312" x2="580" y2="312" />
+                    <line x1="110" y1="336" x2="530" y2="336" />
+                  </g>
+
+                  {/* Animated Solar Orb & Rays (Brightest during Panels stage) */}
+                  <g
+                    className="ds-sun-rays"
+                    style={{
+                      opacity: showPanels ? 1 : 0.25,
+                      transition: "opacity 500ms ease",
+                    }}
+                  >
+                    <circle cx="540" cy="58" r="68" fill="url(#ds-sun-glow)" />
+                    <circle cx="540" cy="58" r="14" fill="#FF8B3D" />
+                    {/* Subtle sunbeams toward roof */}
+                    <line
+                      x1="522"
+                      y1="72"
+                      x2="380"
+                      y2="132"
+                      stroke="#FF8B3D"
+                      strokeOpacity="0.22"
+                      strokeWidth="2"
+                      strokeDasharray="4 6"
+                    />
+                    <line
+                      x1="526"
+                      y1="78"
+                      x2="412"
+                      y2="155"
+                      stroke="#FF8B3D"
+                      strokeOpacity="0.18"
+                      strokeWidth="2"
+                      strokeDasharray="4 6"
+                    />
+                  </g>
+
                   {/* Soft Ground Shadows */}
-                  <ellipse cx="300" cy="296" rx="215" ry="26" fill="url(#ds-shadow)" />
-                  <ellipse cx="104" cy="272" rx="34" ry="10" fill="url(#ds-shadow)" />
+                  <ellipse cx="300" cy="298" rx="220" ry="26" fill="url(#ds-ground-glow)" />
 
-                  {/* Subtle Driveway */}
-                  <polygon
-                    points="128,274 268,284 224,335 55,320"
-                    fill="#E2E7EF"
-                    opacity="0.7"
-                  />
-
-                  {/* Left Architectural Tree */}
+                  {/* Courtyard Tree (Left) */}
                   <g>
-                    <rect x="100" y="230" width="8" height="42" rx="3" fill="#6F5643" />
-                    <circle cx="104" cy="206" r="34" fill="url(#ds-tree-grad)" />
-                    <circle cx="94" cy="196" r="16" fill="#9ED188" opacity="0.4" />
+                    <rect x="96" y="232" width="8" height="44" rx="3" fill="#594333" />
+                    <circle cx="100" cy="206" r="34" fill="#2A6B52" />
+                    <circle cx="90" cy="196" r="17" fill="#3FA37D" opacity="0.45" />
                   </g>
 
-                  {/* House Main Body — Left/Front Stucco Wall */}
-                  <polygon points="134,205 426,216 426,288 134,274" fill="#ECEAE5" />
-                  {/* House Right Side Wall (Shaded) */}
-                  <polygon points="426,216 470,192 470,264 426,288" fill="#D5D2CA" />
-                  {/* Roof Under-eave Shadow */}
-                  <polygon points="134,205 426,216 426,225 134,213" fill="#B8B5AE" opacity="0.55" />
+                  {/* Modern Indian Bungalow Body — Warm Sandstone Plaster */}
+                  <polygon points="132,207 426,218 426,290 132,276" fill="#E4DDD3" />
+                  {/* Shaded Side Wall */}
+                  <polygon points="426,218 472,194 472,266 426,290" fill="#B7AFA4" />
+                  {/* Under-eave Architectural Shadow */}
+                  <polygon points="132,207 426,218 426,227 132,215" fill="#7D756C" opacity="0.55" />
 
-                  {/* Garage Door */}
+                  {/* Charcoal Slatted Garage / Carport */}
                   <g>
-                    <polygon points="152,226 240,230 240,279 152,275" fill="#1C2230" />
-                    <line x1="152" y1="242" x2="240" y2="246" stroke="#2D364A" strokeWidth="1.2" />
-                    <line x1="152" y1="258" x2="240" y2="262" stroke="#2D364A" strokeWidth="1.2" />
+                    <polygon points="150,228 240,232 240,281 150,277" fill="#151B28" />
+                    <line x1="150" y1="244" x2="240" y2="248" stroke="#2B354B" strokeWidth="1.2" />
+                    <line x1="150" y1="260" x2="240" y2="264" stroke="#2B354B" strokeWidth="1.2" />
                   </g>
 
-                  {/* Warm Timber Louver Accent */}
+                  {/* Teak Wood Facade Louvers */}
                   <g>
                     {[0, 1, 2, 3, 4, 5].map((slat) => (
                       <rect
                         key={slat}
-                        x="258"
-                        y={214 + slat * 9}
+                        x="256"
+                        y={216 + slat * 9}
                         width="24"
                         height="6"
                         rx="1"
-                        fill="#C8844A"
+                        fill="#C87D42"
                       />
                     ))}
                   </g>
 
-                  {/* Front Door */}
-                  <polygon points="304,234 328,235 328,283 304,282" fill="#8C5830" />
-                  <circle cx="323" cy="260" r="1.8" fill="#F3D6B3" />
+                  {/* Teak Front Entry Door */}
+                  <polygon points="302,236 326,237 326,285 302,284" fill="#784522" />
+                  <circle cx="321" cy="262" r="1.8" fill="#FDE68A" />
 
-                  {/* Dual Front Windows (Glow warm when Battery Backup is active!) */}
+                  {/* Dual Framed Windows — Glow Warm Amber on Battery Backup */}
                   <g>
                     <polygon
-                      points="350,234 373,235 373,268 350,267"
-                      fill={showBattery ? "#FDE68A" : "#9BB3C9"}
-                      stroke="#1F2633"
-                      strokeWidth="2"
+                      points="348,236 372,237 372,270 348,269"
+                      fill={showBattery ? "#FCD34D" : "#385273"}
+                      stroke="#182030"
+                      strokeWidth="2.2"
                       className="transition-colors duration-500"
                     />
                     <polygon
-                      points="380,235 403,236 403,269 380,268"
-                      fill={showBattery ? "#FDE68A" : "#9BB3C9"}
-                      stroke="#1F2633"
-                      strokeWidth="2"
+                      points="379,237 403,238 403,271 379,270"
+                      fill={showBattery ? "#FCD34D" : "#385273"}
+                      stroke="#182030"
+                      strokeWidth="2.2"
                       className="transition-colors duration-500"
                     />
+                    {showBattery && (
+                      <rect
+                        x="344"
+                        y="232"
+                        width="64"
+                        height="44"
+                        rx="4"
+                        fill="#FCD34D"
+                        opacity="0.18"
+                      />
+                    )}
                   </g>
 
-                  {/* Front Hedge Planter */}
-                  <polygon points="324,274 440,280 440,295 324,289" fill="#8CC084" />
-                  <polygon points="324,274 440,280 448,274 334,269" fill="#A6D49F" />
+                  {/* Courtyard Hedge Planter */}
+                  <polygon points="322,276 440,282 440,296 322,290" fill="#2D7A5B" />
+                  <polygon points="322,276 440,282 448,276 332,271" fill="#3FA37D" />
 
-                  {/* LiFePO4 Wall Battery on Side Wall (Animates in on Battery & Finance tabs) */}
+                  {/* LiFePO4 Wall Battery + Live Charge Fill + Glowing Energy Conduit */}
                   <g
                     style={{
-                      opacity: showBattery ? 1 : 0,
-                      transform: showBattery ? "translateY(0px)" : "translateY(10px)",
+                      opacity: showBattery ? 1 : 0.15,
+                      transform: showBattery ? "translateY(0px)" : "translateY(8px)",
                       transition: "opacity 450ms ease, transform 450ms cubic-bezier(.22,1,.36,1)",
                     }}
                   >
+                    {/* Battery Enclosure */}
                     <polygon
-                      points="436,226 458,215 458,258 436,269"
-                      fill="#FFFFFF"
-                      stroke="#CBD5E1"
-                      strokeWidth="1.5"
+                      points="434,224 460,211 460,260 434,273"
+                      fill="#0F172A"
+                      stroke={showBattery ? "#2BD4A0" : "#475569"}
+                      strokeWidth="1.8"
                     />
-                    {/* Pulsing Emerald Status Strip */}
-                    <line
-                      x1="441"
-                      y1="232"
-                      x2="441"
-                      y2="262"
-                      stroke="#10B981"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                    />
-                    {/* Animated Energy Flow Line from Roof -> Battery */}
-                    <path
-                      d="M 412,196 L 447,204 L 447,222"
-                      fill="none"
-                      stroke="#10B981"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      className="ds-energy-path"
-                    />
+                    {/* Animated Charge Level Fill Bar */}
+                    {showBattery && (
+                      <rect
+                        key={activeTab}
+                        x="441"
+                        y="228"
+                        width="8"
+                        height="34"
+                        rx="2"
+                        fill="#2BD4A0"
+                        className="ds-battery-fill"
+                      />
+                    )}
+                    {/* High-visibility Glowing Energy Flow: Roof -> Battery -> Home */}
+                    {showBattery && (
+                      <>
+                        <path
+                          d="M 404,200 L 448,204 L 448,220"
+                          fill="none"
+                          stroke="#2BD4A0"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                          className="ds-energy-flow"
+                        />
+                        <path
+                          d="M 434,254 L 403,254"
+                          fill="none"
+                          stroke="#FCD34D"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          className="ds-energy-flow"
+                        />
+                      </>
+                    )}
                   </g>
 
                   {/* Sloped Isometric Roof */}
                   <polygon
-                    points="154,104 456,110 434,218 118,205"
-                    fill="url(#ds-roof-grad)"
+                    points="150,106 456,112 434,220 116,207"
+                    fill="url(#ds-dark-roof)"
                   />
-                  {/* Roof Side Gable Depth */}
-                  <polygon points="456,110 478,190 434,218" fill="#12161F" />
-                  {/* Roof Ridge Highlight */}
+                  <polygon points="456,112 478,192 434,220" fill="#0B0F18" />
                   <line
-                    x1="154"
-                    y1="104"
+                    x1="150"
+                    y1="106"
                     x2="456"
-                    y2="110"
+                    y2="112"
                     stroke="#475569"
                     strokeWidth="2"
                   />
 
-                  {/* Layout Stage: Animated Orange Roof Scan Grid & Laser */}
+                  {/* Stage 1 (Layout): High-Contrast Orange Laser Scan + Corner Reticles */}
                   {isLayout && (
-                    <g clipPath="url(#ds-roof-clip)">
+                    <g clipPath="url(#ds-dark-roof-clip)">
                       <polygon
-                        points="182,114 428,120 412,208 164,200"
+                        points="178,116 426,122 410,210 160,202"
                         fill="#FF6600"
-                        fillOpacity="0.12"
+                        fillOpacity="0.14"
                         stroke="#FF6600"
-                        strokeWidth="2"
-                        strokeDasharray="6 5"
+                        strokeWidth="2.2"
+                        strokeDasharray="7 5"
                       />
+                      {/* Glowing Trailing Scan Beam */}
                       <rect
-                        x="175"
+                        x="145"
                         y="102"
-                        width="14"
-                        height="120"
-                        fill="#FF6600"
-                        opacity="0.45"
-                        className="ds-scan-line"
+                        width="56"
+                        height="122"
+                        fill="url(#ds-laser-grad)"
+                        className="ds-laser-beam"
                       />
+                      {/* 4 Corner GIS Target Reticles */}
+                      {[
+                        [178, 116],
+                        [426, 122],
+                        [410, 210],
+                        [160, 202],
+                      ].map(([cx, cy], idx) => (
+                        <g key={idx}>
+                          <circle cx={cx} cy={cy} r="5" fill="#FF6600" fillOpacity="0.3" />
+                          <circle cx={cx} cy={cy} r="2.2" fill="#FF9A4D" />
+                        </g>
+                      ))}
                     </g>
                   )}
 
-                  {/* Panels Stage+: 12 Staggered Solar Panels Snapping onto Roof */}
-                  <g clipPath="url(#ds-roof-clip)">
+                  {/* Stage 2+ (Panels): Crisp Staggered Solar Array Drop-In + Sunlight Glint */}
+                  <g clipPath="url(#ds-dark-roof-clip)">
                     {ROOF_PANELS.map((p) => (
                       <g
                         key={p.id}
@@ -419,25 +571,24 @@ export const DesignStudioShowcase: React.FC = () => {
                           opacity: showPanels ? 1 : 0,
                           transform: showPanels
                             ? "translateY(0px) scale(1)"
-                            : "translateY(-18px) scale(0.92)",
+                            : "translateY(-28px) scale(0.9)",
                           transformOrigin: `${p.x + 16}px ${p.y + 20}px`,
-                          transition: `opacity 380ms ease ${p.delayMs}ms, transform 420ms cubic-bezier(.22,1,.36,1) ${p.delayMs}ms`,
+                          transition: `opacity 420ms ease ${p.delayMs}ms, transform 480ms cubic-bezier(.22,1,.36,1) ${p.delayMs}ms`,
                         }}
                       >
                         <polygon
                           points={`${p.x},${p.y} ${p.x + 33},${p.y + 1} ${p.x + 25},${p.y + 41} ${p.x - 8},${p.y + 40}`}
-                          fill="url(#ds-panel-grad)"
-                          stroke="#64748B"
-                          strokeWidth="1"
+                          fill="url(#ds-cell-grad)"
+                          stroke={activeTab === "panels" ? "#60A5FA" : "#475569"}
+                          strokeWidth="1.2"
                         />
-                        {/* Subtle Busbar Cell Grid */}
                         <line
                           x1={p.x + 16}
                           y1={p.y + 1}
                           x2={p.x + 9}
                           y2={p.y + 40}
-                          stroke="#94A3B8"
-                          strokeOpacity="0.32"
+                          stroke="#93C5FD"
+                          strokeOpacity="0.38"
                           strokeWidth="0.7"
                         />
                         <line
@@ -445,126 +596,130 @@ export const DesignStudioShowcase: React.FC = () => {
                           y1={p.y + 20}
                           x2={p.x + 29}
                           y2={p.y + 21}
-                          stroke="#94A3B8"
-                          strokeOpacity="0.32"
+                          stroke="#93C5FD"
+                          strokeOpacity="0.38"
                           strokeWidth="0.7"
                         />
                       </g>
                     ))}
 
-                    {/* Specular Sunlight Glint Sweep Across Array */}
                     {showPanels && (
                       <rect
-                        x="170"
-                        y="100"
-                        width="38"
+                        x="155"
+                        y="102"
+                        width="44"
                         height="125"
                         fill="#FFFFFF"
-                        className="ds-glint-bar"
+                        className="ds-glint-wave"
                       />
                     )}
                   </g>
 
-                  {/* Floating Stage Pill inside Canvas */}
-                  {isLayout && (
-                    <g>
-                      <rect x="206" y="64" width="184" height="28" rx="14" fill="#0D121F" />
-                      <text
-                        x="298"
-                        y="82"
-                        textAnchor="middle"
-                        fill="#FFFFFF"
-                        fontSize="11"
-                        fontWeight="600"
-                        fontFamily="Inter, system-ui, sans-serif"
-                      >
-                        48 m² usable · 98% sun exposure
-                      </text>
-                    </g>
-                  )}
-
-                  {isFinance && (
-                    <g>
-                      <rect x="190" y="64" width="222" height="28" rx="14" fill="#059669" />
-                      <text
-                        x="301"
-                        y="82"
-                        textAnchor="middle"
-                        fill="#FFFFFF"
-                        fontSize="11"
-                        fontWeight="700"
-                        fontFamily="Inter, system-ui, sans-serif"
-                      >
-                        PM Surya Ghar −₹78,000 DBT Applied
-                      </text>
-                    </g>
-                  )}
+                  {/* Dynamic High-Contrast HUD Pill Above Roof (Always Visible & Stage-Specific!) */}
+                  <g>
+                    <rect
+                      x="158"
+                      y="54"
+                      width="284"
+                      height="32"
+                      rx="16"
+                      fill={
+                        isFinance
+                          ? "#059669"
+                          : activeTab === "battery"
+                          ? "#0F2E28"
+                          : "#121826"
+                      }
+                      stroke={
+                        isFinance
+                          ? "#34D399"
+                          : activeTab === "battery"
+                          ? "#2BD4A0"
+                          : "#FF6600"
+                      }
+                      strokeWidth="1.2"
+                    />
+                    <text
+                      x="300"
+                      y="74"
+                      textAnchor="middle"
+                      fill="#FFFFFF"
+                      fontSize="11.5"
+                      fontWeight="700"
+                      fontFamily="Inter, system-ui, sans-serif"
+                    >
+                      {activeMeta.badge}
+                    </text>
+                  </g>
                 </svg>
               </div>
 
-              {/* iPad Bottom Footer Bar */}
-              <div className="flex items-center justify-between px-5 py-2.5 bg-white border-t border-black/5 text-[11px] text-[#525D73]">
-                <div>
-                  <strong className="text-[#0D121F] mr-2">Your roof</strong>
-                  <span>{activeMeta.footerStatus}</span>
+              {/* Bottom Telemetry Strip */}
+              <div className="flex items-center justify-between px-5 py-2.5 bg-[#101522] border-t border-white/10 text-[11px] text-white/70">
+                <div className="flex items-center gap-2">
+                  <Sun className="w-3.5 h-3.5 text-[#FF6600] shrink-0" />
+                  <strong className="text-white">Your roof</strong>
+                  <span className="truncate">{activeMeta.footerStatus}</span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* ── Overlapping Floating Order Summary Card ── */}
+          {/* ── Overlapping Frosted-Obsidian Order Summary Card ── */}
           <div
-            className="mt-5 sm:mt-0 sm:absolute sm:right-0 sm:bottom-0 w-full sm:w-[248px] rounded-[22px] bg-white p-4 sm:p-5 border border-black/10 shadow-[0_24px_50px_-12px_rgba(13,18,31,0.24)] sp-animate-float"
+            className={`mt-5 sm:mt-0 sm:absolute sm:right-0 sm:bottom-0 w-full sm:w-[254px] rounded-[22px] bg-[#111623]/95 backdrop-blur-xl p-4 sm:p-5 border shadow-[0_24px_55px_-12px_rgba(0,0,0,0.8)] sp-animate-float transition-colors duration-300 ${
+              isFinance ? "border-[#2BD4A0]/60" : "border-white/15"
+            }`}
           >
-            <div className="flex items-center justify-between text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-[#7A8499]">
+            <div className="flex items-center justify-between text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-white/55">
               <span>Order Summary</span>
-              <ShieldCheck className="w-3.5 h-3.5 text-[#059669]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#2BD4A0]" />
             </div>
 
             <div className="mt-3.5 space-y-2.5">
-              {/* Panels Line */}
+              {/* Panels Row */}
               <div
                 className={`flex items-center gap-3 rounded-xl p-2 transition-all ${
                   activeTab === "panels"
-                    ? "bg-[#FF6600]/8 ring-1 ring-[#FF6600]/35"
-                    : "bg-[#F8F9FB]"
+                    ? "bg-[#FF6600]/15 ring-1 ring-[#FF6600]/60"
+                    : "bg-white/[0.04]"
                 }`}
               >
-                <div className="w-8 h-9 rounded-md bg-[#181D27] border border-slate-500/40 grid grid-cols-2 grid-rows-3 gap-[1px] p-[2px] shrink-0">
+                <div className="w-8 h-9 rounded-md bg-[#18253C] border border-blue-400/35 grid grid-cols-2 grid-rows-3 gap-[1px] p-[2px] shrink-0">
                   {Array.from({ length: 6 }).map((_, i) => (
-                    <span key={i} className="bg-slate-600/50 rounded-[1px]" />
+                    <span key={i} className="bg-blue-400/35 rounded-[1px]" />
                   ))}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#0D121F] leading-tight">
+                  <div className="text-xs font-bold text-white leading-tight">
                     12 solar panels
                   </div>
-                  <div className="text-[10px] text-[#647087] leading-snug">
+                  <div className="text-[10px] text-white/60 leading-snug">
                     Covers your whole electric bill
                   </div>
                 </div>
               </div>
 
-              {/* Battery Line */}
+              {/* Battery Row */}
               <div
                 className={`flex items-center gap-3 rounded-xl p-2 transition-all ${
                   activeTab === "battery"
-                    ? "bg-[#059669]/10 ring-1 ring-[#059669]/40"
-                    : "bg-[#F8F9FB]"
+                    ? "bg-[#2BD4A0]/15 ring-1 ring-[#2BD4A0]/60"
+                    : "bg-white/[0.04]"
                 }`}
               >
-                <div className="w-8 h-9 rounded-md bg-white border border-black/15 shadow-inner flex items-center justify-center shrink-0">
+                <div className="w-8 h-9 rounded-md bg-[#0B121E] border border-white/15 flex items-center justify-center shrink-0">
                   <BatteryCharging
                     className={`w-4 h-4 ${
-                      showBattery ? "text-[#059669]" : "text-[#94A3B8]"
+                      showBattery ? "text-[#2BD4A0]" : "text-white/40"
                     }`}
                   />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#0D121F] leading-tight">
+                  <div className="text-xs font-bold text-white leading-tight">
                     1 LiFePO4 battery
                   </div>
-                  <div className="text-[10px] text-[#647087] leading-snug">
+                  <div className="text-[10px] text-white/60 leading-snug">
                     Lights stay on in an outage
                   </div>
                 </div>
@@ -572,14 +727,14 @@ export const DesignStudioShowcase: React.FC = () => {
             </div>
 
             {/* Live Price */}
-            <div className="mt-4 pt-3 border-t border-black/5">
+            <div className="mt-4 pt-3 border-t border-white/10">
               <div className="flex items-baseline gap-1">
-                <span className="text-2xl font-extrabold tracking-tight text-[#0D121F] tabular-nums">
+                <span className="text-2xl font-extrabold tracking-tight text-white tabular-nums">
                   {monthlyPrice}
                 </span>
-                <span className="text-xs font-medium text-[#647087]">/mo</span>
+                <span className="text-xs font-medium text-white/55">/mo</span>
               </div>
-              <div className="mt-0.5 text-[11px] font-semibold text-[#059669]">
+              <div className="mt-0.5 text-[11px] font-semibold text-[#2BD4A0]">
                 {monthlySavings}
               </div>
             </div>
@@ -587,12 +742,12 @@ export const DesignStudioShowcase: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate("/get-started")}
-              className="mt-3.5 w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FF6600] px-4 py-2.5 text-xs font-bold text-white shadow-[0_8px_18px_rgba(255,102,0,0.3)] hover:bg-[#EA5C00] active:scale-[0.98] transition-all cursor-pointer"
+              className="mt-3.5 w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FF6600] px-4 py-2.5 text-xs font-extrabold text-black shadow-[0_8px_22px_rgba(255,102,0,0.35)] hover:bg-[#FF7A1F] active:scale-[0.98] transition-all cursor-pointer"
             >
               Checkout <ArrowRight className="w-3.5 h-3.5" />
             </button>
 
-            <div className="mt-2 text-center text-[10px] text-[#7A8499]">
+            <div className="mt-2 text-center text-[10px] text-white/50">
               ₹0 due today · PM Surya Ghar eligible
             </div>
           </div>
