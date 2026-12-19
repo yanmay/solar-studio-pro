@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Download, Gauge, Layers, Pause, Play, RotateCcw, RotateCw, Upload } from "lucide-react";
 import { localizeRoofPolygons } from "@/components/RooftopARViewer";
+import { downloadOgcStandardsBundle } from "@/lib/ogc-standards";
 import {
   appendTelemetrySample,
   createCalibrationProfiles,
@@ -641,13 +642,28 @@ export default function Google3DView({
             slabMesh.receiveShadow = true;
             buildingGroup.add(slabMesh);
 
-            // Boundary parapet wall along perimeter
-            const parapetGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.35, bevelEnabled: false });
-            const parapetMesh = new THREE.Mesh(parapetGeo, parapetMat);
-            parapetMesh.rotation.x = -Math.PI / 2;
-            parapetMesh.position.set(0, houseH + 0.15, 0);
-            parapetMesh.castShadow = true;
-            buildingGroup.add(parapetMesh);
+            // True hollow perimeter parapet walls along each roof edge (never fills the roof deck!)
+            const parapetH = 0.42;
+            const parapetThickness = 0.18;
+            for (let i = 0; i < pts.length; i++) {
+              const p1 = pts[i];
+              const p2 = pts[(i + 1) % pts.length];
+              const dx = p2[0] - p1[0];
+              const dy = p2[1] - p1[1];
+              const segLen = Math.hypot(dx, dy);
+              if (segLen < 0.05) continue;
+              const wallGeo = new THREE.BoxGeometry(segLen, parapetH, parapetThickness);
+              const wallMesh = new THREE.Mesh(wallGeo, parapetMat);
+              wallMesh.position.set(
+                (p1[0] + p2[0]) / 2,
+                houseH + 0.15 + parapetH / 2,
+                -((p1[1] + p2[1]) / 2)
+              );
+              wallMesh.rotation.y = Math.atan2(dy, dx);
+              wallMesh.castShadow = true;
+              wallMesh.receiveShadow = true;
+              buildingGroup.add(wallMesh);
+            }
           } else {
             // Ground-mount solar farm / agricultural field foundation
             const farmBedGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.25, bevelEnabled: false });
@@ -720,36 +736,81 @@ export default function Google3DView({
             buildingGroup.add(coolerMesh);
           }
 
-          // Solar panel grid placement
+          // Solar panel grid placement — elevated cleanly above roof deck with 4-corner boundary clamping
           const panelW = 1.1;
           const panelL = 1.9;
-          const stepX = panelW + 0.18;
-          const stepY = panelL + 0.22;
+          const stepX = panelW + 0.22;
+          const stepY = panelL + 0.36;
+          const roofDeckY = isFarm ? 0.25 : houseH + 0.15;
+          const tiltRad = (Math.min(40, Math.max(8, tilt || 20)) * Math.PI) / 180;
+          const frontClearance = isFarm ? 0.55 : 0.38;
+          const panelCenterY = roofDeckY + frontClearance + (panelL / 2) * Math.sin(tiltRad);
+          const halfW = panelW / 2 + 0.28;
+          const halfL = (panelL * Math.cos(tiltRad)) / 2 + 0.28;
 
-          for (let px = minX + 0.7; px <= maxX - 0.7; px += stepX) {
-            for (let py = minY + 1.0; py <= maxY - 1.0; py += stepY) {
-              const inObstacle = localObstacles.some((obs) => isPointInPolygon([px, py], obs));
-              const inMumty = !isFarm && spanX > 8 && spanY > 8 && Math.abs(px - mx) < (mumtyW / 2 + 0.5) && Math.abs(py - my) < (mumtyL / 2 + 0.5);
+          for (let px = minX + 0.85; px <= maxX - 0.85; px += stepX) {
+            for (let py = minY + 1.05; py <= maxY - 1.05; py += stepY) {
+              const corners: [number, number][] = [
+                [px - halfW, py - halfL],
+                [px + halfW, py - halfL],
+                [px + halfW, py + halfL],
+                [px - halfW, py + halfL],
+              ];
+              const allCornersInside =
+                isPointInPolygon([px, py], pts) &&
+                corners.every((c) => isPointInPolygon(c, pts));
+              const inObstacle = localObstacles.some(
+                (obs) => isPointInPolygon([px, py], obs) || corners.some((c) => isPointInPolygon(c, obs))
+              );
+              const inMumty =
+                !isFarm &&
+                spanX > 8 &&
+                spanY > 8 &&
+                Math.abs(px - mx) < mumtyW / 2 + halfW + 0.35 &&
+                Math.abs(py - my) < mumtyL / 2 + halfL + 0.35;
 
-              if (isPointInPolygon([px, py], pts) && !inObstacle && !inMumty) {
-                const panel = new THREE.Mesh(new THREE.BoxGeometry(panelW, 0.05, panelL), panelGlassMat);
-                panel.position.set(px, houseH + 0.20, -py);
-                panel.rotation.x = ((tilt || 25) * Math.PI) / 180 * 0.45;
+              if (allCornersInside && !inObstacle && !inMumty) {
+                // Aluminum outer frame slightly larger than glass
+                const frame = new THREE.Mesh(
+                  new THREE.BoxGeometry(panelW + 0.05, 0.045, panelL + 0.05),
+                  frameMat
+                );
+                frame.position.set(px, panelCenterY - 0.01, -py);
+                frame.rotation.x = tiltRad;
+                frame.castShadow = true;
+                buildingGroup.add(frame);
+
+                // Dark monocrystalline solar glass resting flush on frame
+                const panel = new THREE.Mesh(
+                  new THREE.BoxGeometry(panelW, 0.045, panelL),
+                  panelGlassMat
+                );
+                panel.position.set(px, panelCenterY + 0.01, -py);
+                panel.rotation.x = tiltRad;
                 panel.castShadow = true;
                 panel.receiveShadow = true;
                 buildingGroup.add(panel);
 
-                const rail = new THREE.Mesh(new THREE.BoxGeometry(panelW * 0.95, 0.04, 0.05), frameMat);
-                rail.position.set(px, houseH + 0.14, -py);
-                buildingGroup.add(rail);
+                // Front & rear aluminum mounting legs resting directly on roofDeckY
+                const legFrontH = Math.max(0.25, frontClearance);
+                const legRearH = Math.max(0.35, frontClearance + panelL * Math.sin(tiltRad) * 0.78);
+                const zOff = (panelL * Math.cos(tiltRad)) * 0.36;
 
-                if (isFarm) {
-                  // Steel ground mounting pilings
-                  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, houseH + 0.14, 6), postMat);
-                  leg.position.set(px, (houseH + 0.14) / 2, -py);
-                  leg.castShadow = true;
-                  buildingGroup.add(leg);
-                }
+                const frontLeg = new THREE.Mesh(
+                  new THREE.BoxGeometry(0.05, legFrontH, 0.05),
+                  postMat
+                );
+                frontLeg.position.set(px, roofDeckY + legFrontH / 2, -py + zOff);
+                frontLeg.castShadow = true;
+                buildingGroup.add(frontLeg);
+
+                const rearLeg = new THREE.Mesh(
+                  new THREE.BoxGeometry(0.05, legRearH, 0.05),
+                  postMat
+                );
+                rearLeg.position.set(px, roofDeckY + legRearH / 2, -py - zOff);
+                rearLeg.castShadow = true;
+                buildingGroup.add(rearLeg);
               }
             }
           }
@@ -1067,6 +1128,26 @@ export default function Google3DView({
           className="inline-flex h-8 w-8 items-center justify-center rounded text-white/80 transition hover:bg-white/15 hover:text-white"
         >
           <RotateCcw className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          aria-label="Export OGC 3D Tiles 1.1 and Features package"
+          title="Export OGC 3D Tiles 1.1 (22-025r4) · OGC API Features · Records · Tiles"
+          onClick={() => {
+            downloadOgcStandardsBundle({
+              id: `roof-${Date.now()}`,
+              roofPolygons: roofPolygons ?? [],
+              obstaclePolygons: exclusionZones ?? [],
+              buildingHeightM: 4.5,
+              panelCount: Math.max(4, Math.round((roofVertices ?? 4) * 3)),
+              tiltDeg: tilt ?? 20,
+            });
+          }}
+          disabled={!hasValidRoof}
+          className="inline-flex h-8 items-center justify-center gap-1 rounded border border-[#e5452b]/50 bg-[#e5452b]/20 px-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-white transition hover:bg-[#e5452b] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Layers className="h-3.5 w-3.5" />
+          <span>OGC 3D Tiles 1.1</span>
         </button>
         <button
           type="button"

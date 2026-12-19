@@ -1,6 +1,10 @@
 import * as React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { DesignStudioShowcase } from "@/components/marketplace/DesignStudioShowcase";
+import {
+  SolarQuoteWizardModal,
+  type SolarQuoteIntake,
+} from "@/components/solar/SolarQuoteWizardModal";
 
 const SANS = '"Inter","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif';
 const MONO = 'ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace';
@@ -1112,9 +1116,37 @@ const LandingPage: React.FC = () => {
     return () => window.clearInterval(t);
   }, []);
 
+  const [quoteOpen, setQuoteOpen] = React.useState(false);
+  const [quoteMode, setQuoteMode] = React.useState<"homepage" | "scan-roof">("homepage");
+
+  // Auto-open the 4-step Tessel Solar Quotation popup once per session on the home screen
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      if (sessionStorage.getItem("sunpowerlink_home_quote_shown") === "1") return;
+    } catch {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      try {
+        sessionStorage.setItem("sunpowerlink_home_quote_shown", "1");
+      } catch {
+        // ignore
+      }
+      setQuoteMode("homepage");
+      setQuoteOpen(true);
+    }, 1600);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const handleHeroSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    const q = searchQuery.trim();
+    setQuoteMode("scan-roof");
+    setQuoteOpen(true);
+  };
+
+  const handleQuoteComplete = (intake: SolarQuoteIntake) => {
+    const q = searchQuery.trim() || [intake.city, intake.state].filter(Boolean).join(", ");
     navigate(q ? `/map?q=${encodeURIComponent(q)}` : "/map");
   };
 
@@ -1346,6 +1378,7 @@ const LandingPage: React.FC = () => {
   const gid = "tdg" + React.useId().replace(/[^a-zA-Z0-9]/g, "");
 
   return (
+    <>
     <div
       ref={root}
       className={
@@ -1529,7 +1562,15 @@ const LandingPage: React.FC = () => {
             </form>
 
             <div className="td-hero-links td-mono">
-              <Link to="/get-started">01 / Open 3D Design Studio →</Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuoteMode("homepage");
+                  setQuoteOpen(true);
+                }}
+              >
+                01 / Instant 4-Step Solar Quote →
+              </button>
               <Link to="/financing">02 / ₹0-Down 7% Loan Calculator →</Link>
               <Link to="/contact">03 / Talk to an Engineer →</Link>
             </div>
@@ -1805,6 +1846,20 @@ const LandingPage: React.FC = () => {
         </footer>
       </div>
     </div>
+
+    <SolarQuoteWizardModal
+      open={quoteOpen}
+      mode={quoteMode}
+      onClose={() => {
+        setQuoteOpen(false);
+        if (quoteMode === "scan-roof") {
+          const q = searchQuery.trim();
+          navigate(q ? `/map?q=${encodeURIComponent(q)}` : "/map");
+        }
+      }}
+      onComplete={handleQuoteComplete}
+    />
+    </>
   );
 };
 

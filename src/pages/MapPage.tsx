@@ -393,6 +393,7 @@ const MapPage = () => {
 
   // â”€â”€ Remote yield states & BESS settings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [tiltDeg, setTiltDeg] = useState(20);             // degrees, 0-45
+  const [openHint, setOpenHint] = useState<string | null>(null);
   const [azimuth, setAzimuth] = useState<Azimuth>("S");
   const [backupMode, setBackupMode] = useState<BackupMode>("none");
   const [photoEstOpen, setPhotoEstOpen] = useState(false);
@@ -590,16 +591,16 @@ const MapPage = () => {
       "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
       { attribution: "Tiles &copy; Esri", maxNativeZoom: 19, maxZoom: 21, updateWhenZooming: false }
     );
-    const esriLabels = L.tileLayer(
-      "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
-      { maxNativeZoom: 19, maxZoom: 21, opacity: 0.85, pane: "overlayPane", updateWhenZooming: false }
-    );
     const street = L.tileLayer(
-      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-      { attribution: "&copy; OpenStreetMap contributors", maxZoom: 20 },
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+      {
+        attribution: "Tiles &copy; Esri",
+        maxNativeZoom: 19,
+        maxZoom: 21,
+        updateWhenZooming: false,
+      },
     );
-    const hybrid = L.layerGroup([esriSat, esriLabels]) as unknown as L.TileLayer;
-    basemapLayersRef.current = { satellite: esriSat, hybrid, street };
+    basemapLayersRef.current = { satellite: esriSat, street };
     esriSat.addTo(map);
 
     // â”€â”€ Click handler â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -1804,7 +1805,7 @@ const MapPage = () => {
             className="absolute top-[max(1rem,env(safe-area-inset-top))] sm:top-6 left-14 sm:left-1/2 right-3 sm:right-auto sm:-translate-x-1/2 sm:w-[560px] z-[1000]"
           >
             <div
-              className={`flex items-center p-1 transition-all duration-200 ease-out border border-[#17140f]/25 bg-[#fffdf8] backdrop-blur-md shadow-[0_18px_40px_-18px_rgba(60,30,10,0.35)] focus-within:border-[#e5452b] overflow-hidden ${searchError ? "ring-2 ring-destructive" : ""
+              className={`flex items-center p-1 transition-all duration-200 ease-out border border-[#17140f]/25 bg-[#fffdf8] backdrop-blur-md shadow-[0_18px_40px_-18px_rgba(60,30,10,0.35)] overflow-hidden ${searchError ? "ring-2 ring-destructive" : ""
                 }`}
               role="search"
               aria-label="Location search"
@@ -1972,7 +1973,7 @@ const MapPage = () => {
 
           <Card
             data-tour="drawing-workspace"
-            className={`absolute top-[88px] bottom-20 right-4 w-[360px] z-[1000] border border-[#17140f]/24 shadow-[0_28px_60px_-24px_rgba(60,30,10,0.4)] flex flex-col overflow-hidden transition-[opacity,transform] duration-240 ease-out bg-[#fffdf8]/97 text-[#17140f] backdrop-blur-md ${sidebarExpanded ? "opacity-100 translate-x-0" : "opacity-0 translate-x-[40px] pointer-events-none"
+            className={`absolute top-[88px] bottom-20 right-4 w-[360px] z-[1000] border border-[#17140f]/25 shadow-[0_28px_60px_-24px_rgba(60,30,10,0.4)] flex flex-col overflow-hidden transition-[opacity,transform] duration-240 ease-out bg-[#fffdf8]/85 text-[#17140f] backdrop-blur-xl ${sidebarExpanded ? "opacity-100 translate-x-0" : "opacity-0 translate-x-[40px] pointer-events-none"
               }`}
             onMouseDown={(e) => e.stopPropagation()}
             onPointerDown={(e) => e.stopPropagation()}
@@ -2241,18 +2242,23 @@ const MapPage = () => {
                     {/* Tilt Slider */}
                     <div className="space-y-1.5">
                       <div className="flex justify-between text-[11px]">
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span className="text-muted-foreground font-medium cursor-help hover:text-foreground transition-colors flex items-center gap-1">
-                              Structure Tilt <Info className="w-3.5 h-3.5 text-muted-foreground/60" />
-                            </span>
-                          </TooltipTrigger>
-                          <TooltipContent side="left" className="max-w-[200px] text-[10px]">
-                            The angle your panels sit at. Flat roofs use 10-20 degrees. Steeper = more sun capture but needs more row spacing.
-                          </TooltipContent>
-                        </Tooltip>
-                        <span className="font-mono font-bold text-primary">{tiltDeg}Â°</span>
+                        <button
+                          type="button"
+                          onMouseEnter={() => setOpenHint("tilt")}
+                          onMouseLeave={() => setOpenHint((cur) => (cur === "tilt" ? null : cur))}
+                          onClick={() => setOpenHint((cur) => (cur === "tilt" ? null : "tilt"))}
+                          className="text-[#17140f] font-semibold cursor-pointer hover:text-[#e5452b] transition-colors flex items-center gap-1.5 bg-transparent border-0 p-0 text-left"
+                          aria-expanded={openHint === "tilt"}
+                        >
+                          Structure Tilt <Info className="w-3.5 h-3.5 text-[#e5452b]" />
+                        </button>
+                        <span className="font-mono font-bold text-[#e5452b]">{tiltDeg}°</span>
                       </div>
+                      {openHint === "tilt" && (
+                        <div className="bg-[#fffdf8] border border-[#17140f]/20 border-l-[3px] border-l-[#e5452b] px-3 py-2 text-[11px] leading-relaxed text-[#17140f] shadow-sm">
+                          <strong className="font-semibold">In simple terms:</strong> How slanted your solar panels sit. Just like tilting your face toward the sun, a gentle 15°–20° slant catches maximum sunlight all year and lets rainwater naturally wash dust off the glass.
+                        </div>
+                      )}
                       <Slider
                         value={[tiltDeg]}
                         min={0}
@@ -2266,18 +2272,23 @@ const MapPage = () => {
                     {/* Setback Slider */}
                     <div className="space-y-1.5">
                       <div className="flex justify-between text-[11px]">
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span className="text-muted-foreground font-medium cursor-help hover:text-foreground transition-colors flex items-center gap-1">
-                              Boundary Setback <Info className="w-3.5 h-3.5 text-muted-foreground/60" />
-                            </span>
-                          </TooltipTrigger>
-                          <TooltipContent side="left" className="max-w-[200px] text-[10px]">
-                            Safety gap left empty around the roof edges. Required by installation codes. Typically 0.5m from each edge.
-                          </TooltipContent>
-                        </Tooltip>
-                        <span className="font-mono font-bold text-primary">{setbackM} m</span>
+                        <button
+                          type="button"
+                          onMouseEnter={() => setOpenHint("setback")}
+                          onMouseLeave={() => setOpenHint((cur) => (cur === "setback" ? null : cur))}
+                          onClick={() => setOpenHint((cur) => (cur === "setback" ? null : "setback"))}
+                          className="text-[#17140f] font-semibold cursor-pointer hover:text-[#e5452b] transition-colors flex items-center gap-1.5 bg-transparent border-0 p-0 text-left"
+                          aria-expanded={openHint === "setback"}
+                        >
+                          Boundary Setback <Info className="w-3.5 h-3.5 text-[#e5452b]" />
+                        </button>
+                        <span className="font-mono font-bold text-[#e5452b]">{setbackM} m</span>
                       </div>
+                      {openHint === "setback" && (
+                        <div className="bg-[#fffdf8] border border-[#17140f]/20 border-l-[3px] border-l-[#e5452b] px-3 py-2 text-[11px] leading-relaxed text-[#17140f] shadow-sm">
+                          <strong className="font-semibold">In simple terms:</strong> The safe empty space left around the outer parapet wall of your terrace. Leaving 0.5m–1m keeps panels safe from strong wind gusts, avoids parapet wall shadows, and lets you walk safely around the roof edges.
+                        </div>
+                      )}
                       <Slider
                         value={[setbackM]}
                         min={0.2}
@@ -2289,59 +2300,74 @@ const MapPage = () => {
                     </div>
 
                     {/* Walkways Toggle */}
-                    <div className="flex justify-between items-center pt-0.5 pb-0.5">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="text-muted-foreground font-medium cursor-help hover:text-foreground transition-colors flex items-center gap-1 text-[11px]">
-                            Maintenance Walkways <Info className="w-3.5 h-3.5 text-muted-foreground/60" />
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent side="left" className="max-w-[200px] text-[10px]">
-                          Integrate 0.8 meter gaps between rows to allow technical maintenance and washing clearance.
-                        </TooltipContent>
-                      </Tooltip>
-                      <Switch
-                        checked={walkways}
-                        onCheckedChange={setWalkways}
-                      />
+                    <div className="space-y-1.5 pt-0.5 pb-0.5">
+                      <div className="flex justify-between items-center">
+                        <button
+                          type="button"
+                          onMouseEnter={() => setOpenHint("walkways")}
+                          onMouseLeave={() => setOpenHint((cur) => (cur === "walkways" ? null : cur))}
+                          onClick={() => setOpenHint((cur) => (cur === "walkways" ? null : "walkways"))}
+                          className="text-[#17140f] font-semibold cursor-pointer hover:text-[#e5452b] transition-colors flex items-center gap-1.5 text-[11px] bg-transparent border-0 p-0 text-left"
+                          aria-expanded={openHint === "walkways"}
+                        >
+                          Maintenance Walkways <Info className="w-3.5 h-3.5 text-[#e5452b]" />
+                        </button>
+                        <Switch
+                          checked={walkways}
+                          onCheckedChange={setWalkways}
+                        />
+                      </div>
+                      {openHint === "walkways" && (
+                        <div className="bg-[#fffdf8] border border-[#17140f]/20 border-l-[3px] border-l-[#e5452b] px-3 py-2 text-[11px] leading-relaxed text-[#17140f] shadow-sm">
+                          <strong className="font-semibold">In simple terms:</strong> Narrow walking paths left between panel rows so you or a cleaner can easily hose off dust and check wiring without ever stepping on a panel.
+                        </div>
+                      )}
                     </div>
 
                     {/* Roof Shading Dropdown */}
-                    <div className="flex justify-between items-center pt-0.5 pb-0.5 gap-2">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="text-muted-foreground font-medium cursor-help hover:text-foreground transition-colors flex items-center gap-1 text-[11px]">
-                            Shading Estimate <Info className="w-3.5 h-3.5 text-muted-foreground/60" />
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent side="left" className="max-w-[200px] text-[10px]">
-                          Select roof shading level (Auto-detected uses dynamic OSM building data; otherwise manual override).
-                        </TooltipContent>
-                      </Tooltip>
+                    <div className="space-y-1.5 pt-0.5 pb-0.5">
+                      <div className="flex justify-between items-center gap-2">
+                        <button
+                          type="button"
+                          onMouseEnter={() => setOpenHint("shading")}
+                          onMouseLeave={() => setOpenHint((cur) => (cur === "shading" ? null : cur))}
+                          onClick={() => setOpenHint((cur) => (cur === "shading" ? null : "shading"))}
+                          className="text-[#17140f] font-semibold cursor-pointer hover:text-[#e5452b] transition-colors flex items-center gap-1.5 text-[11px] bg-transparent border-0 p-0 text-left"
+                          aria-expanded={openHint === "shading"}
+                        >
+                          Shading Estimate <Info className="w-3.5 h-3.5 text-[#e5452b]" />
+                        </button>
                       <select
                         value={shading}
                         onChange={(e) => setShading(e.target.value as any)}
-                        className="bg-muted text-foreground text-[10px] font-bold px-2 py-0.5 rounded-lg border border-border/50 focus:outline-none focus:ring-1 focus:ring-primary h-7 w-28 cursor-pointer"
+                        className="bg-[#fffdf8] text-[#17140f] text-[10px] font-bold px-2 py-0.5 rounded border border-[#17140f]/20 focus:outline-none focus:ring-1 focus:ring-[#e5452b] h-7 w-28 cursor-pointer"
                       >
-                        <option value="auto" className="bg-background">Auto-detected from nearby buildings</option>
-                        <option value="none" className="bg-background">None — full sun</option>
-                        <option value="partial" className="bg-background">Partial — moderate shade</option>
-                        <option value="heavy" className="bg-background">Heavy — significant shade</option>
+                        <option value="auto">Auto-detected from nearby buildings</option>
+                        <option value="none">None — full sun</option>
+                        <option value="partial">Partial — moderate shade</option>
+                        <option value="heavy">Heavy — significant shade</option>
                       </select>
+                      </div>
+                      {openHint === "shading" && (
+                        <div className="bg-[#fffdf8] border border-[#17140f]/20 border-l-[3px] border-l-[#e5452b] px-3 py-2 text-[11px] leading-relaxed text-[#17140f] shadow-sm">
+                          <strong className="font-semibold">In simple terms:</strong> Whether nearby tall trees, water tanks, or taller neighbouring buildings block sunlight on your roof during the day. Leave on Auto unless you know your roof stays shaded.
+                        </div>
+                      )}
                     </div>
 
                     {/* Roof Pitch Selector */}
-                    <div className="flex justify-between items-center pt-0.5 pb-0.5 gap-2">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="text-muted-foreground font-medium cursor-help hover:text-foreground transition-colors flex items-center gap-1 text-[11px]">
-                            Roof Pitch <Info className="w-3.5 h-3.5 text-muted-foreground/60" />
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent side="left" className="max-w-[200px] text-[10px]">
-                          Is your roof flat or sloped? A sloped roof has more actual surface area than satellites measure from above.
-                        </TooltipContent>
-                      </Tooltip>
+                    <div className="space-y-1.5 pt-0.5 pb-0.5">
+                      <div className="flex justify-between items-center gap-2">
+                        <button
+                          type="button"
+                          onMouseEnter={() => setOpenHint("pitch")}
+                          onMouseLeave={() => setOpenHint((cur) => (cur === "pitch" ? null : cur))}
+                          onClick={() => setOpenHint((cur) => (cur === "pitch" ? null : "pitch"))}
+                          className="text-[#17140f] font-semibold cursor-pointer hover:text-[#e5452b] transition-colors flex items-center gap-1.5 text-[11px] bg-transparent border-0 p-0 text-left"
+                          aria-expanded={openHint === "pitch"}
+                        >
+                          Roof Pitch <Info className="w-3.5 h-3.5 text-[#e5452b]" />
+                        </button>
                       <select
                         value={pitchDegrees}
                         onChange={(e) => {
@@ -2349,12 +2375,18 @@ const MapPage = () => {
                           setPitchDegrees(val);
                           if (val === 0) setIsExplicitlyFlat(true);
                         }}
-                        className="bg-muted text-foreground text-[10px] font-bold px-2 py-0.5 rounded-lg border border-border/50 focus:outline-none focus:ring-1 focus:ring-primary h-7 w-28 cursor-pointer"
+                        className="bg-[#fffdf8] text-[#17140f] text-[10px] font-bold px-2 py-0.5 rounded border border-[#17140f]/20 focus:outline-none focus:ring-1 focus:ring-[#e5452b] h-7 w-28 cursor-pointer"
                       >
-                        <option value="0" className="bg-background">Flat roof (0°)</option>
-                        <option value="15" className="bg-background">Gently pitched (15°)</option>
-                        <option value="30" className="bg-background">Steeply pitched (30°)</option>
+                        <option value="0">Flat roof (0°)</option>
+                        <option value="15">Gently pitched (15°)</option>
+                        <option value="30">Steeply pitched (30°)</option>
                       </select>
+                      </div>
+                      {openHint === "pitch" && (
+                        <div className="bg-[#fffdf8] border border-[#17140f]/20 border-l-[3px] border-l-[#e5452b] px-3 py-2 text-[11px] leading-relaxed text-[#17140f] shadow-sm">
+                          <strong className="font-semibold">In simple terms:</strong> Whether your terrace is flat concrete (0°) or a sloped metal/tile shed. Sloped roofs actually have slightly more usable area than a top-down satellite photo shows.
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}

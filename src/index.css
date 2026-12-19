@@ -1943,6 +1943,14 @@
     outline-offset: 2px !important;
   }
 
+  /* Suppress harsh focus outline box inside the floating MapPage location search bar */
+  #location-search:focus,
+  #location-search:focus-visible {
+    outline: none !important;
+    outline-offset: 0 !important;
+    box-shadow: none !important;
+  }
+
   /* Tabular numerals for data-heavy financial/kWh tables and mono readouts */
   table,
   .font-mono {
