@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Download, Gauge, Layers, Pause, Play, RotateCcw, RotateCw, Upload } from "lucide-react";
+import "maplibre-gl/dist/maplibre-gl.css";
 import { localizeRoofPolygons } from "@/components/RooftopARViewer";
-import { nearbyOsmBuildings } from "@/lib/osm-buildings";
+import {
+  buildOgcCity3DStyle,
+  createSolarRoofCustomLayer,
+  type City3DRenderMode,
+} from "@/lib/ogc-city-3d-style";
 import {
   computeOgc3DTilesSSE,
   computeWebMercatorResolutionM,
@@ -136,6 +141,7 @@ export default function Google3DView({
   const [telemetryUploading, setTelemetryUploading] = useState(false);
   const [calibrationActive, setCalibrationActive] = useState(false);
   const [mapRenderer, setMapRenderer] = useState<"photorealistic-3d" | "three-fallback" | "css-fallback" | "unavailable">("unavailable");
+  const [cityMode, setCityMode] = useState<City3DRenderMode>("satellite-city");
   const [mapError, setMapError] = useState<string | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const mapRendererRef = useRef(mapRenderer);
@@ -401,17 +407,18 @@ export default function Google3DView({
       map.tilt = tilt;
       map.range = Math.max(250, 2400 / Math.max(3, Math.min(maxZoom, Math.round(zoom)) - 2));
       if (center) map.center = { ...center, altitude: 0 };
-    } else if (mapRenderer === "three-fallback" && threeSceneRef.current) {
-      const { camera, target, camDistance } = threeSceneRef.current;
-      const pitch = Math.max(0.25, Math.min(1.35, ((90 - tilt) * Math.PI) / 180));
-      const distance = Math.max(camDistance || 25, 45 - Math.min(maxZoom, 21));
-      camera.position.set(
-        target.x + Math.sin((headingRef.current * Math.PI) / 180) * distance * Math.cos(pitch),
-        target.y + distance * Math.sin(pitch),
-        target.z + Math.cos((headingRef.current * Math.PI) / 180) * distance * Math.cos(pitch),
-      );
-      camera.lookAt(target);
-      camera.updateProjectionMatrix();
+    } else if (mapRenderer === "three-fallback" && threeSceneRef.current?.mlMap) {
+      const mlMap = threeSceneRef.current.mlMap;
+      const targetPitch = Math.max(38, Math.min(72, tilt));
+      if (
+        Math.abs(mlMap.getBearing() - headingRef.current) > 0.4 ||
+        Math.abs(mlMap.getPitch() - targetPitch) > 0.4
+      ) {
+        mlMap.jumpTo({
+          bearing: headingRef.current,
+          pitch: targetPitch,
+        });
+      }
     }
   }, [center, zoom, heading, tilt, maxZoom, mapRenderer]);
 
@@ -424,686 +431,104 @@ export default function Google3DView({
   useEffect(() => {
     if (mapRenderer !== "three-fallback" || !threeRootRef.current || className.includes("hidden")) return;
     let disposed = false;
-    let animationFrame = 0;
     let observer: ResizeObserver | null = null;
-    import("three").then((THREE) => {
-      if (disposed || !threeRootRef.current) return;
-      const root = threeRootRef.current;
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xdbe7f4);
-      scene.fog = new THREE.FogExp2(0xdbe7f4, 0.0022);
 
-      const width = Math.max(root.clientWidth || window.innerWidth, 1);
-      const height = Math.max(root.clientHeight || window.innerHeight, 1);
-      const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1200);
+    import("maplibre-gl")
+      .then((mod) => {
+        if (disposed || !threeRootRef.current) return;
+        const maplibregl = mod.default || mod;
+        const root = threeRootRef.current;
+        root.replaceChildren();
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(width, height);
-      renderer.setClearColor(0xdbe7f4, 1);
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.06;
-      root.replaceChildren(renderer.domElement);
-      renderer.domElement.style.width = "100%";
-      renderer.domElement.style.height = "100%";
-      renderer.domElement.style.display = "block";
-      renderer.domElement.style.cursor = "grab";
+        const validSections = normalizedSections;
+        const hasRoof = validSections.length > 0;
+        const isDefaultIndiaCenter =
+          !center ||
+          (Math.abs(center.lat - DEFAULT_CENTER.lat) < 0.05 &&
+            Math.abs(center.lng - DEFAULT_CENTER.lng) < 0.05);
 
-      // ── Daylight Architectural Sky & Golden-Hour Sun Lighting ──
-      const hemiLight = new THREE.HemisphereLight(0xf0f6ff, 0x6b6358, 1.35);
-      scene.add(hemiLight);
+        // Land straight inside a vibrant 3D city skyline when clicked before searching
+        const cityDefault = { lat: 18.928, lng: 72.832 };
+        const allPts = hasRoof ? validSections.flat() : [isDefaultIndiaCenter ? cityDefault : center!];
+        const refLat = allPts.reduce((sum, p) => sum + p.lat, 0) / allPts.length;
+        const refLng = allPts.reduce((sum, p) => sum + p.lng, 0) / allPts.length;
 
-      const sun = new THREE.DirectionalLight(0xfff4dc, 2.6);
-      sun.position.set(42, 68, 48);
-      sun.castShadow = true;
-      sun.shadow.mapSize.set(2048, 2048);
-      sun.shadow.camera.left = -95;
-      sun.shadow.camera.right = 95;
-      sun.shadow.camera.top = 95;
-      sun.shadow.camera.bottom = -95;
-      sun.shadow.camera.near = 2;
-      sun.shadow.camera.far = 260;
-      sun.shadow.bias = -0.0004;
-      scene.add(sun);
+        const targetZoom = hasRoof
+          ? Math.max(17.7, Math.min(19.2, zoom))
+          : isDefaultIndiaCenter
+            ? 15.9
+            : Math.max(16.1, Math.min(18.2, zoom));
 
-      const rimLight = new THREE.DirectionalLight(0x9ec5e8, 0.55);
-      rimLight.position.set(-40, 28, -35);
-      scene.add(rimLight);
-
-      // ── 5x5 High-Resolution OGC WebMercatorQuad Satellite Ground Mosaic ──
-      const centerCoords = center || DEFAULT_CENTER;
-      const validSections = normalizedSections;
-      const hasRoof = validSections.length > 0;
-
-      const allPts = hasRoof ? validSections.flat() : [centerCoords];
-      const refLat = allPts.reduce((sum, p) => sum + p.lat, 0) / allPts.length;
-      const refLng = allPts.reduce((sum, p) => sum + p.lng, 0) / allPts.length;
-
-      const latRad = (refLat * Math.PI) / 180;
-      const latMeters = 111320;
-      const lngMeters = 111320 * Math.cos(latRad);
-
-      const zoomLevel = 19;
-      const nTiles = Math.pow(2, zoomLevel);
-      const centerTileX = ((refLng + 180) / 360) * nTiles;
-      const centerTileY = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * nTiles;
-      const baseTileX = Math.floor(centerTileX);
-      const baseTileY = Math.floor(centerTileY);
-
-      const gridSpan = 5; // 5x5 tiles = 1280x1280 crisp satellite mosaic
-      const halfSpan = Math.floor(gridSpan / 2);
-      const metersPerTile = (Math.cos(latRad) * 2 * Math.PI * 6378137) / nTiles;
-      const groundSize = metersPerTile * gridSpan;
-
-      const groundGeo = new THREE.PlaneGeometry(groundSize, groundSize, 1, 1);
-      const groundMat = new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        roughness: 0.92,
-        metalness: 0.02,
-      });
-
-      const tileSize = 256;
-      const canvas = document.createElement("canvas");
-      canvas.width = tileSize * gridSpan;
-      canvas.height = tileSize * gridSpan;
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        ctx.fillStyle = "#c9c3b8";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
-      const groundTex = new THREE.CanvasTexture(canvas);
-      groundTex.wrapS = THREE.ClampToEdgeWrapping;
-      groundTex.wrapT = THREE.ClampToEdgeWrapping;
-      groundTex.generateMipmaps = true;
-      groundTex.colorSpace = THREE.SRGBColorSpace;
-      groundTex.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
-      groundMat.map = groundTex;
-
-      for (let dy = -halfSpan; dy <= halfSpan; dy++) {
-        for (let dx = -halfSpan; dx <= halfSpan; dx++) {
-          const tx = baseTileX + dx;
-          const ty = baseTileY + dy;
-          const img = new Image();
-          img.crossOrigin = "anonymous";
-          img.onload = () => {
-            if (disposed) return;
-            ctx?.drawImage(img, (dx + halfSpan) * tileSize, (dy + halfSpan) * tileSize);
-            groundTex.needsUpdate = true;
-          };
-          img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoomLevel}/${ty}/${tx}`;
-        }
-      }
-
-      const groundMesh = new THREE.Mesh(groundGeo, groundMat);
-      groundMesh.rotation.x = -Math.PI / 2;
-      groundMesh.receiveShadow = true;
-
-      const pixelOffsetX = (centerTileX - (baseTileX + 0.5)) * metersPerTile;
-      const pixelOffsetZ = (centerTileY - (baseTileY + 0.5)) * metersPerTile;
-      groundMesh.position.set(-pixelOffsetX, 0, pixelOffsetZ);
-      scene.add(groundMesh);
-
-      // Wide horizon skirt beneath the 5x5 satellite mosaic so the ground never clips sharply against sky
-      const skirtMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(2400, 2400),
-        new THREE.MeshStandardMaterial({ color: 0xb9b4a8, roughness: 1.0, metalness: 0.0 })
-      );
-      skirtMesh.rotation.x = -Math.PI / 2;
-      skirtMesh.position.y = -0.06;
-      scene.add(skirtMesh);
-
-      // Helper: project any rooftop Shape's world (x, z) onto the 5x5 satellite mosaic UVs
-      const groundOriginX = -pixelOffsetX - groundSize / 2;
-      const groundOriginZ = pixelOffsetZ - groundSize / 2;
-      const createSatelliteRoofMesh = (shape: THREE.Shape, roofY: number) => {
-        const capGeo = new THREE.ShapeGeometry(shape);
-        const pos = capGeo.attributes.position;
-        const uvs = new Float32Array(pos.count * 2);
-        for (let i = 0; i < pos.count; i++) {
-          const wx = pos.getX(i);
-          const wy = pos.getY(i); // maps to world -z after rotation.x = -PI/2
-          const wz = -wy;
-          const u = (wx - groundOriginX) / groundSize;
-          const v = 1 - (wz - groundOriginZ) / groundSize;
-          uvs[i * 2] = Math.max(0.001, Math.min(0.999, u));
-          uvs[i * 2 + 1] = Math.max(0.001, Math.min(0.999, v));
-        }
-        capGeo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
-        const capMesh = new THREE.Mesh(
-          capGeo,
-          new THREE.MeshStandardMaterial({
-            map: groundTex,
-            roughness: 0.9,
-            metalness: 0.04,
-            polygonOffset: true,
-            polygonOffsetFactor: -1,
-          })
-        );
-        capMesh.rotation.x = -Math.PI / 2;
-        capMesh.position.y = roofY;
-        capMesh.receiveShadow = true;
-        return capMesh;
-      };
-
-      // Procedural architectural warm concrete/stucco plaster with subtle slab reveal lines
-      const createFacadeTexture = (wallHex: string, trimHex: string) => {
-        const fc = document.createElement("canvas");
-        fc.width = 256;
-        fc.height = 256;
-        const fctx = fc.getContext("2d");
-        if (fctx) {
-          fctx.fillStyle = wallHex;
-          fctx.fillRect(0, 0, 256, 256);
-          for (let i = 0; i < 900; i++) {
-            fctx.fillStyle = i % 2 === 0 ? "rgba(0,0,0,0.025)" : "rgba(255,255,255,0.035)";
-            fctx.fillRect((i * 37) % 256, (i * 71) % 256, 4, 2);
-          }
-          // Clean subtle architectural floor reveals & shadow bands
-          fctx.fillStyle = trimHex;
-          for (let row = 0; row < 4; row++) {
-            const y = row * 64;
-            fctx.fillRect(0, y, 256, 3);
-            fctx.fillStyle = "rgba(23,20,15,0.06)";
-            fctx.fillRect(0, y + 3, 256, 5);
-            fctx.fillStyle = trimHex;
-          }
-        }
-        const tex = new THREE.CanvasTexture(fc);
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(0.22, 0.22);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        return tex;
-      };
-
-      // Procedural photorealistic monocrystalline 6x12 solar panel cell grid texture
-      const createSolarPanelTexture = () => {
-        const pc = document.createElement("canvas");
-        pc.width = 256;
-        pc.height = 512;
-        const pctx = pc.getContext("2d");
-        if (pctx) {
-          const grad = pctx.createLinearGradient(0, 0, 256, 512);
-          grad.addColorStop(0, "#0b2447");
-          grad.addColorStop(0.5, "#071a36");
-          grad.addColorStop(1, "#0d2b54");
-          pctx.fillStyle = grad;
-          pctx.fillRect(0, 0, 256, 512);
-          // 6x12 monocrystalline cell grid lines
-          pctx.strokeStyle = "rgba(180, 210, 240, 0.45)";
-          pctx.lineWidth = 2;
-          for (let c = 1; c < 6; c++) {
-            const x = (c * 256) / 6;
-            pctx.beginPath();
-            pctx.moveTo(x, 0);
-            pctx.lineTo(x, 512);
-            pctx.stroke();
-          }
-          for (let r = 1; r < 12; r++) {
-            const y = (r * 512) / 12;
-            pctx.beginPath();
-            pctx.moveTo(0, y);
-            pctx.lineTo(256, y);
-            pctx.stroke();
-          }
-          // Fine silver busbars inside each cell column
-          pctx.strokeStyle = "rgba(215, 232, 250, 0.2)";
-          pctx.lineWidth = 1;
-          for (let c = 0; c < 6; c++) {
-            const cx = (c * 256) / 6;
-            pctx.beginPath();
-            pctx.moveTo(cx + 14, 0);
-            pctx.lineTo(cx + 14, 512);
-            pctx.moveTo(cx + 28, 0);
-            pctx.lineTo(cx + 28, 512);
-            pctx.stroke();
-          }
-        }
-        const tex = new THREE.CanvasTexture(pc);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-        return tex;
-      };
-
-      // ── 3D Architectural / Agricultural Digital Twin ──
-      const buildingGroup = new THREE.Group();
-      scene.add(buildingGroup);
-
-      const totalSurveyArea = validSections.reduce((sum, sec) => sum + calcShoelaceArea(sec), 0);
-      const isFarm = totalSurveyArea > 1200;
-      const houseH = isFarm ? 0.9 : 5.2;
-
-      const wallMat = new THREE.MeshStandardMaterial({
-        map: createFacadeTexture("#e7dfd2", "#cfc5b4"),
-        roughness: 0.82,
-        metalness: 0.06,
-      });
-      const roofMat = new THREE.MeshStandardMaterial({ color: 0x6f685e, roughness: 0.94 });
-      const parapetMat = new THREE.MeshStandardMaterial({ color: 0xd9d1c5, roughness: 0.85 });
-      const mumtyMat = new THREE.MeshStandardMaterial({ color: 0xe2dbd0, roughness: 0.82 });
-      const tankMat = new THREE.MeshStandardMaterial({ color: 0x1d3557, roughness: 0.4, metalness: 0.2 });
-      const platformMat = new THREE.MeshStandardMaterial({ color: 0x8d99ae, roughness: 0.7, metalness: 0.5 });
-      const coolerMat = new THREE.MeshStandardMaterial({ color: 0xadb5bd, roughness: 0.3, metalness: 0.7 });
-      const panelGlassMat = new THREE.MeshStandardMaterial({
-        map: createSolarPanelTexture(),
-        metalness: 0.72,
-        roughness: 0.16,
-      });
-      const frameMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.88, roughness: 0.22 });
-      const postMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.65, metalness: 0.82 });
-
-      // Convert exclusion zones to local 2D coordinate obstacles
-      const localObstacles = normalizedExclusions.map((zone) => {
-        return zone.map((pt) => [
-          (pt.lng - refLng) * lngMeters,
-          (pt.lat - refLat) * latMeters,
-        ] as [number, number]);
-      });
-
-      // Render user-drawn exclusion / obstacle zones in 3D
-      localObstacles.forEach((obsPts) => {
-        if (obsPts.length < 3) return;
-        const obsShape = new THREE.Shape();
-        obsShape.moveTo(obsPts[0][0], obsPts[0][1]);
-        for (let i = 1; i < obsPts.length; i++) obsShape.lineTo(obsPts[i][0], obsPts[i][1]);
-        obsShape.closePath();
-
-        const obsH = 1.4;
-        const obsGeo = new THREE.ExtrudeGeometry(obsShape, { depth: obsH, bevelEnabled: false });
-        const obsMesh = new THREE.Mesh(obsGeo, platformMat);
-        obsMesh.rotation.x = -Math.PI / 2;
-        obsMesh.position.set(0, houseH + 0.15, 0);
-        obsMesh.castShadow = true;
-        obsMesh.receiveShadow = true;
-        buildingGroup.add(obsMesh);
-
-        // Water tank on top of obstacle platform
-        const cX = obsPts.reduce((s, p) => s + p[0], 0) / obsPts.length;
-        const cY = obsPts.reduce((s, p) => s + p[1], 0) / obsPts.length;
-        const tankGeo = new THREE.CylinderGeometry(0.55, 0.55, 1.1, 16);
-        const tankMesh = new THREE.Mesh(tankGeo, tankMat);
-        tankMesh.position.set(cX, houseH + 0.15 + obsH + 0.55, -cY);
-        tankMesh.castShadow = true;
-        buildingGroup.add(tankMesh);
-      });
-
-      let maxRoofExtent = 15;
-
-      if (hasRoof) {
-        validSections.forEach((section) => {
-          const localPts = section.map((pt) => [
-            (pt.lng - refLng) * lngMeters,
-            (pt.lat - refLat) * latMeters,
-          ] as [number, number]);
-
-          // Check winding order (Shoelace in local 2D)
-          let signedArea = 0;
-          for (let i = 0; i < localPts.length; i++) {
-            const j = (i + 1) % localPts.length;
-            signedArea += localPts[i][0] * localPts[j][1] - localPts[j][0] * localPts[i][1];
-          }
-          const pts = signedArea < 0 ? [...localPts].reverse() : localPts;
-
-          // Three.js shape
-          const shape = new THREE.Shape();
-          shape.moveTo(pts[0][0], pts[0][1]);
-          for (let i = 1; i < pts.length; i++) {
-            shape.lineTo(pts[i][0], pts[i][1]);
-          }
-          shape.closePath();
-
-          if (!isFarm) {
-            // Extrude building walls
-            const houseGeo = new THREE.ExtrudeGeometry(shape, { depth: houseH, bevelEnabled: false });
-            const houseMesh = new THREE.Mesh(houseGeo, wallMat);
-            houseMesh.rotation.x = -Math.PI / 2;
-            houseMesh.position.set(0, 0, 0);
-            houseMesh.castShadow = true;
-            houseMesh.receiveShadow = true;
-            buildingGroup.add(houseMesh);
-
-            // Roof slab + real satellite rooftop photo UV-projected onto top surface
-            const slabGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.15, bevelEnabled: false });
-            const slabMesh = new THREE.Mesh(slabGeo, roofMat);
-            slabMesh.rotation.x = -Math.PI / 2;
-            slabMesh.position.set(0, houseH, 0);
-            slabMesh.castShadow = true;
-            slabMesh.receiveShadow = true;
-            buildingGroup.add(slabMesh);
-            buildingGroup.add(createSatelliteRoofMesh(shape, houseH + 0.16));
-
-            // True hollow perimeter parapet walls along each roof edge (never fills the roof deck!)
-            const parapetH = 0.42;
-            const parapetThickness = 0.18;
-            for (let i = 0; i < pts.length; i++) {
-              const p1 = pts[i];
-              const p2 = pts[(i + 1) % pts.length];
-              const dx = p2[0] - p1[0];
-              const dy = p2[1] - p1[1];
-              const segLen = Math.hypot(dx, dy);
-              if (segLen < 0.05) continue;
-              const wallGeo = new THREE.BoxGeometry(segLen, parapetH, parapetThickness);
-              const wallMesh = new THREE.Mesh(wallGeo, parapetMat);
-              wallMesh.position.set(
-                (p1[0] + p2[0]) / 2,
-                houseH + 0.15 + parapetH / 2,
-                -((p1[1] + p2[1]) / 2)
-              );
-              wallMesh.rotation.y = Math.atan2(dy, dx);
-              wallMesh.castShadow = true;
-              wallMesh.receiveShadow = true;
-              buildingGroup.add(wallMesh);
-            }
-          } else {
-            // Ground-mount solar farm / agricultural field foundation
-            const farmBedGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.25, bevelEnabled: false });
-            const farmBedMesh = new THREE.Mesh(farmBedGeo, roofMat);
-            farmBedMesh.rotation.x = -Math.PI / 2;
-            farmBedMesh.position.set(0, 0, 0);
-            farmBedMesh.receiveShadow = true;
-            buildingGroup.add(farmBedMesh);
-
-            // Boundary fence posts
-            for (let i = 0; i < pts.length; i++) {
-              const p1 = pts[i];
-              const p2 = pts[(i + 1) % pts.length];
-              const edgeDist = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
-              const postCount = Math.max(2, Math.floor(edgeDist / 4));
-              for (let k = 0; k < postCount; k++) {
-                const t = k / postCount;
-                const fx = p1[0] + (p2[0] - p1[0]) * t;
-                const fy = p1[1] + (p2[1] - p1[1]) * t;
-                const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.4, 6), postMat);
-                post.position.set(fx, 0.7, -fy);
-                post.castShadow = true;
-                buildingGroup.add(post);
-              }
-            }
-          }
-
-          // Bounds of this section
-          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-          pts.forEach(([x, y]) => {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-          });
-
-          const spanX = maxX - minX;
-          const spanY = maxY - minY;
-          if (spanX > maxRoofExtent) maxRoofExtent = spanX;
-          if (spanY > maxRoofExtent) maxRoofExtent = spanY;
-
-          // Rooftop Mumty (Staircase penthouse), Water Tank & Cooler platform
-          const mumtyW = Math.min(2.8, spanX * 0.28);
-          const mumtyL = Math.min(2.4, spanY * 0.25);
-          const mumtyH = 2.4;
-          const mx = minX + mumtyW / 2 + 1.0;
-          const my = maxY - mumtyL / 2 - 1.0;
-
-          if (!isFarm && spanX > 8 && spanY > 8 && isPointInPolygon([mx, my], pts)) {
-            // Mumty staircase penthouse
-            const mumtyGeo = new THREE.BoxGeometry(mumtyW, mumtyH, mumtyL);
-            const mumtyMesh = new THREE.Mesh(mumtyGeo, mumtyMat);
-            mumtyMesh.position.set(mx, houseH + mumtyH / 2 + 0.15, -my);
-            mumtyMesh.castShadow = true;
-            mumtyMesh.receiveShadow = true;
-            buildingGroup.add(mumtyMesh);
-
-            // Elevated Water Tank on Mumty
-            const tankGeo = new THREE.CylinderGeometry(0.55, 0.55, 1.1, 16);
-            const tankMesh = new THREE.Mesh(tankGeo, tankMat);
-            tankMesh.position.set(mx, houseH + mumtyH + 0.7, -my);
-            tankMesh.castShadow = true;
-            buildingGroup.add(tankMesh);
-
-            // Water cooler / AC outdoor condenser unit on roof deck
-            const coolerGeo = new THREE.BoxGeometry(0.9, 0.7, 0.5);
-            const coolerMesh = new THREE.Mesh(coolerGeo, coolerMat);
-            coolerMesh.position.set(minX + 2.2, houseH + 0.5, -(minY + 2.2));
-            coolerMesh.castShadow = true;
-            buildingGroup.add(coolerMesh);
-          }
-
-          // Solar panel grid placement — uses actual user panelTiltDeg (NOT camera tilt!)
-          const panelW = 1.1;
-          const panelL = 1.9;
-          const stepX = panelW + 0.22;
-          const stepY = panelL + 0.36;
-          const roofDeckY = isFarm ? 0.25 : houseH + 0.15;
-          const tiltRad = (Math.min(35, Math.max(5, panelTiltDeg || 15)) * Math.PI) / 180;
-          const frontClearance = isFarm ? 0.45 : 0.22;
-          const panelCenterY = roofDeckY + frontClearance + (panelL / 2) * Math.sin(tiltRad);
-          const halfW = panelW / 2 + 0.28;
-          const halfL = (panelL * Math.cos(tiltRad)) / 2 + 0.28;
-
-          for (let px = minX + 0.85; px <= maxX - 0.85; px += stepX) {
-            for (let py = minY + 1.05; py <= maxY - 1.05; py += stepY) {
-              const corners: [number, number][] = [
-                [px - halfW, py - halfL],
-                [px + halfW, py - halfL],
-                [px + halfW, py + halfL],
-                [px - halfW, py + halfL],
-              ];
-              const allCornersInside =
-                isPointInPolygon([px, py], pts) &&
-                corners.every((c) => isPointInPolygon(c, pts));
-              const inObstacle = localObstacles.some(
-                (obs) => isPointInPolygon([px, py], obs) || corners.some((c) => isPointInPolygon(c, obs))
-              );
-              const inMumty =
-                !isFarm &&
-                spanX > 8 &&
-                spanY > 8 &&
-                Math.abs(px - mx) < mumtyW / 2 + halfW + 0.35 &&
-                Math.abs(py - my) < mumtyL / 2 + halfL + 0.35;
-
-              if (allCornersInside && !inObstacle && !inMumty) {
-                // Aluminum outer frame slightly larger than glass
-                const frame = new THREE.Mesh(
-                  new THREE.BoxGeometry(panelW + 0.05, 0.045, panelL + 0.05),
-                  frameMat
-                );
-                frame.position.set(px, panelCenterY - 0.01, -py);
-                frame.rotation.x = tiltRad;
-                frame.castShadow = true;
-                buildingGroup.add(frame);
-
-                // Dark monocrystalline solar glass resting flush on frame
-                const panel = new THREE.Mesh(
-                  new THREE.BoxGeometry(panelW, 0.045, panelL),
-                  panelGlassMat
-                );
-                panel.position.set(px, panelCenterY + 0.01, -py);
-                panel.rotation.x = tiltRad;
-                panel.castShadow = true;
-                panel.receiveShadow = true;
-                buildingGroup.add(panel);
-
-                // Front & rear aluminum mounting legs resting directly on roofDeckY
-                const legFrontH = Math.max(0.25, frontClearance);
-                const legRearH = Math.max(0.35, frontClearance + panelL * Math.sin(tiltRad) * 0.78);
-                const zOff = (panelL * Math.cos(tiltRad)) * 0.36;
-
-                const frontLeg = new THREE.Mesh(
-                  new THREE.BoxGeometry(0.05, legFrontH, 0.05),
-                  postMat
-                );
-                frontLeg.position.set(px, roofDeckY + legFrontH / 2, -py + zOff);
-                frontLeg.castShadow = true;
-                buildingGroup.add(frontLeg);
-
-                const rearLeg = new THREE.Mesh(
-                  new THREE.BoxGeometry(0.05, legRearH, 0.05),
-                  postMat
-                );
-                rearLeg.position.set(px, roofDeckY + legRearH / 2, -py - zOff);
-                rearLeg.castShadow = true;
-                buildingGroup.add(rearLeg);
-              }
-            }
-          }
+        const mlMap = new maplibregl.Map({
+          container: root,
+          style: buildOgcCity3DStyle(cityMode),
+          center: [refLng, refLat],
+          zoom: targetZoom,
+          pitch: Math.max(56, Math.min(70, tilt || 60)),
+          bearing: headingRef.current,
+          maxPitch: 78,
+          antialias: true,
+          attributionControl: false,
         });
-      }
 
-      // ── Real Surrounding 3D Neighborhood Buildings (OGC API Features / OSM Overpass) ──
-      const neighborhoodGroup = new THREE.Group();
-      scene.add(neighborhoodGroup);
+        threeSceneRef.current = { mlMap };
 
-      const neighborPalettes = [
-        createFacadeTexture("#dfd5c7", "#c4b7a4"),
-        createFacadeTexture("#d6cfc5", "#b9afa2"),
-        createFacadeTexture("#e3d6c4", "#c7b69f"),
-      ];
-
-      nearbyOsmBuildings(refLat, refLng, 145).then((buildings) => {
-        if (disposed || !buildings.length) return;
-        buildings.slice(0, 60).forEach((b, idx) => {
-          if (!b.polygon || b.polygon.length < 3) return;
-          const bPts = b.polygon.map((pt) => [
-            (pt.lng - refLng) * lngMeters,
-            (pt.lat - refLat) * latMeters,
-          ] as [number, number]);
-          let areaSigned = 0;
-          for (let i = 0; i < bPts.length; i++) {
-            const j = (i + 1) % bPts.length;
-            areaSigned += bPts[i][0] * bPts[j][1] - bPts[j][0] * bPts[i][1];
-          }
-          if (Math.abs(areaSigned) < 12) return;
-          const ordered = areaSigned < 0 ? [...bPts].reverse() : bPts;
-          const bShape = new THREE.Shape();
-          bShape.moveTo(ordered[0][0], ordered[0][1]);
-          for (let i = 1; i < ordered.length; i++) bShape.lineTo(ordered[i][0], ordered[i][1]);
-          bShape.closePath();
-
-          const levels = b.approxLevels && b.approxLevels > 0 ? Math.min(12, b.approxLevels) : 2 + (idx % 3);
-          const bHeight = levels * 3.1;
-          const bGeo = new THREE.ExtrudeGeometry(bShape, { depth: bHeight, bevelEnabled: false });
-          const bMat = new THREE.MeshStandardMaterial({
-            map: neighborPalettes[idx % neighborPalettes.length],
-            roughness: 0.88,
-            metalness: 0.04,
+        mlMap.on("style.load", () => {
+          if (disposed) return;
+          const customSolarLayer = createSolarRoofCustomLayer({
+            sections: validSections,
+            exclusions: normalizedExclusions,
+            panelTiltDeg,
           });
-          const bMesh = new THREE.Mesh(bGeo, bMat);
-          bMesh.rotation.x = -Math.PI / 2;
-          bMesh.castShadow = true;
-          bMesh.receiveShadow = true;
-          neighborhoodGroup.add(bMesh);
-          neighborhoodGroup.add(createSatelliteRoofMesh(bShape, bHeight + 0.03));
+          if (customSolarLayer && !mlMap.getLayer(customSolarLayer.id)) {
+            mlMap.addLayer(customSolarLayer);
+          }
+          setMapReady(true);
         });
-      }).catch(() => {});
 
-      // Camera target and orbital distance
-      const target = new THREE.Vector3(0, hasRoof ? houseH * 0.8 : 0, 0);
-      const camDistance = Math.max(22, Math.min(120, maxRoofExtent * 2.2));
-      threeSceneRef.current = { camera, target, renderer, scene, camDistance };
+        mlMap.on("rotate", () => {
+          if (disposed) return;
+          const b = ((mlMap.getBearing() % 360) + 360) % 360;
+          headingRef.current = b;
+          setHeading(Math.round(b));
+        });
 
-      const updateCamera = () => {
-        const pitch = Math.max(0.25, Math.min(1.35, ((90 - tilt) * Math.PI) / 180));
-        const distance = Math.max(camDistance, 45 - Math.min(maxZoom, 21));
-        const currentH = headingRef.current;
-        camera.position.set(
-          target.x + Math.sin((currentH * Math.PI) / 180) * distance * Math.cos(pitch),
-          target.y + distance * Math.sin(pitch),
-          target.z + Math.cos((currentH * Math.PI) / 180) * distance * Math.cos(pitch),
-        );
-        camera.lookAt(target);
-      };
-      updateCamera();
+        observer = new ResizeObserver(() => {
+          if (!disposed) mlMap.resize();
+        });
+        observer.observe(root);
+      })
+      .catch(() => {
+        setMapError("GPU 3D unavailable; CSS 3D scene active.");
+        setMapRenderer("css-fallback");
+        setMapReady(true);
+      });
 
-      // ── Interactive Mouse Orbit & Drag Controls ──
-      let isDragging = false;
-      let startX = 0;
-      let startY = 0;
-
-      const handlePointerDown = (e: PointerEvent) => {
-        if (e.button !== 0) return;
-        isDragging = true;
-        startX = e.clientX;
-        startY = e.clientY;
-        renderer.domElement.style.cursor = "grabbing";
-        setAutoRotate(false);
-      };
-
-      const handlePointerMove = (e: PointerEvent) => {
-        if (!isDragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        startX = e.clientX;
-        startY = e.clientY;
-
-        const nextH = headingRef.current - dx * 0.45;
-        setNormalizedHeading(nextH, false);
-        setTilt((curTilt) => Math.max(20, Math.min(78, curTilt + dy * 0.25)));
-        updateCamera();
-      };
-
-      const handlePointerUp = () => {
-        if (!isDragging) return;
-        isDragging = false;
-        renderer.domElement.style.cursor = "grab";
-      };
-
-      const handleWheel = (e: WheelEvent) => {
-        e.preventDefault();
-        const delta = Math.sign(e.deltaY);
-        setMaxZoom((z) => Math.max(14, Math.min(22, z - delta)));
-        updateCamera();
-      };
-
-      const domElem = renderer.domElement;
-      domElem.addEventListener("pointerdown", handlePointerDown);
-      window.addEventListener("pointermove", handlePointerMove);
-      window.addEventListener("pointerup", handlePointerUp);
-      domElem.addEventListener("wheel", handleWheel, { passive: false });
-
-      // Resize handler
-      const resize = () => {
-        const w = Math.max(root.clientWidth || window.innerWidth, 1);
-        const h = Math.max(root.clientHeight || window.innerHeight, 1);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h, false);
-      };
-      observer = new ResizeObserver(resize);
-      observer.observe(root);
-      resize();
-
-      const renderFrame = () => {
-        if (disposed) return;
-        renderer.render(scene, camera);
-        animationFrame = requestAnimationFrame(renderFrame);
-      };
-      renderFrame();
-      setMapReady(true);
-    }).catch(() => {
-      setMapError("GPU 3D unavailable; CSS 3D scene active.");
-      setMapRenderer("css-fallback");
-      setMapReady(true);
-    });
     return () => {
       disposed = true;
-      cancelAnimationFrame(animationFrame);
       observer?.disconnect();
-      threeSceneRef.current?.renderer?.dispose?.();
+      try {
+        threeSceneRef.current?.mlMap?.remove?.();
+      } catch {
+        // ignore cleanup error
+      }
       threeSceneRef.current = null;
     };
-  }, [mapRenderer, JSON.stringify(roofPolygons), center?.lat, center?.lng, zoom, className]);
+  }, [
+    mapRenderer,
+    cityMode,
+    panelTiltDeg,
+    JSON.stringify(roofPolygons),
+    JSON.stringify(exclusionZones),
+    center?.lat,
+    center?.lng,
+    zoom,
+    className,
+  ]);
 
   useEffect(() => {
-    if (className.includes("hidden") || !threeSceneRef.current) return;
-    const { renderer, camera } = threeSceneRef.current;
-    const root = threeRootRef.current;
-    if (root && renderer && camera) {
-      const w = Math.max(root.clientWidth || window.innerWidth, 1);
-      const h = Math.max(root.clientHeight || window.innerHeight, 1);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h, false);
-    }
+    if (className.includes("hidden") || !threeSceneRef.current?.mlMap) return;
+    threeSceneRef.current.mlMap.resize();
   }, [className]);
 
   const style: CSSProperties = { pointerEvents: (mapRenderer === "photorealistic-3d" || mapRenderer === "three-fallback") ? "auto" : "none", width: "100%", height: "100%" };
@@ -1150,25 +575,38 @@ export default function Google3DView({
           </div>
         </div>
       )}
-      <div ref={threeRootRef} className={mapRenderer === "three-fallback" ? "absolute inset-0 z-[1]" : "hidden"} />
-      {mapRenderer === "three-fallback" && !hasValidRoof && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none p-4">
-          <div className="pointer-events-auto max-w-sm rounded-2xl border border-white/10 bg-[#0c1420]/95 p-6 text-center backdrop-blur-md shadow-2xl">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-orange-500/20 text-[#FF6600]">
-              <Layers className="h-6 w-6" />
-            </div>
-            <h3 className="text-base font-bold text-white mb-1.5">No Rooftop Boundary Traced</h3>
-            <p className="text-xs text-slate-300 leading-relaxed mb-5">
-              Draw your rooftop perimeter on the 2D Satellite Map first. Your custom 3D building and solar array will generate here automatically.
-            </p>
+      <div ref={threeRootRef} className={mapRenderer === "three-fallback" ? "absolute inset-0 z-[1] w-full h-full" : "hidden"} />
+      {mapRenderer === "three-fallback" && (
+        <div className="absolute left-4 top-[116px] z-10 flex flex-wrap items-center gap-1 border border-[#17140f]/25 bg-[#fffdf8]/95 p-1 shadow-md backdrop-blur-sm pointer-events-auto">
+          {(
+            [
+              ["satellite-city", "Satellite + 3D City"],
+              ["solar-heatmap", "Solar Heatmap 3D"],
+              ["architectural", "3D Vector City"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setCityMode(id)}
+              className={`h-7 px-2.5 font-mono text-[10px] uppercase tracking-[0.08em] transition cursor-pointer ${
+                cityMode === id
+                  ? "bg-[#e5452b] text-white font-bold"
+                  : "text-[#6d665a] hover:text-[#17140f]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+          {!hasValidRoof && onSwitchTo2D && (
             <button
               type="button"
               onClick={onSwitchTo2D}
-              className="w-full rounded-xl bg-gradient-to-r from-[#FF6600] to-amber-500 py-2.5 px-4 text-xs font-bold text-black shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+              className="ml-1 h-7 bg-[#17140f] px-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#fffdf8] hover:bg-[#e5452b] transition cursor-pointer"
             >
-              Open 2D Satellite Map
+              + Trace Roof on 2D
             </button>
-          </div>
+          )}
         </div>
       )}
       {mapError && (
