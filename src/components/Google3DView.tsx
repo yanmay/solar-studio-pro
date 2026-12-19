@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Download, Gauge, Layers, Pause, Play, RotateCcw, RotateCw, Upload } from "lucide-react";
 import { localizeRoofPolygons } from "@/components/RooftopARViewer";
+import { nearbyOsmBuildings } from "@/lib/osm-buildings";
 import {
   computeOgc3DTilesSSE,
   computeWebMercatorResolutionM,
@@ -427,52 +428,53 @@ export default function Google3DView({
       if (disposed || !threeRootRef.current) return;
       const root = threeRootRef.current;
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x0c1420);
-      scene.fog = new THREE.FogExp2(0x0c1420, 0.008);
+      scene.background = new THREE.Color(0xdbe7f4);
+      scene.fog = new THREE.FogExp2(0xdbe7f4, 0.0022);
 
       const width = Math.max(root.clientWidth || window.innerWidth, 1);
       const height = Math.max(root.clientHeight || window.innerHeight, 1);
-      const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+      const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1200);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(width, height);
-      renderer.setClearColor(0x0c1420, 1);
+      renderer.setClearColor(0xdbe7f4, 1);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.06;
       root.replaceChildren(renderer.domElement);
       renderer.domElement.style.width = "100%";
       renderer.domElement.style.height = "100%";
       renderer.domElement.style.display = "block";
       renderer.domElement.style.cursor = "grab";
 
-      // ── Atmosphere & Lighting ──
-      const hemiLight = new THREE.HemisphereLight(0xd9e8ff, 0x1f2e3d, 1.4);
+      // ── Daylight Architectural Sky & Golden-Hour Sun Lighting ──
+      const hemiLight = new THREE.HemisphereLight(0xf0f6ff, 0x6b6358, 1.35);
       scene.add(hemiLight);
 
-      const sun = new THREE.DirectionalLight(0xfff5dd, 2.5);
-      sun.position.set(24, 45, 30);
+      const sun = new THREE.DirectionalLight(0xfff4dc, 2.6);
+      sun.position.set(42, 68, 48);
       sun.castShadow = true;
       sun.shadow.mapSize.set(2048, 2048);
-      sun.shadow.camera.left = -40;
-      sun.shadow.camera.right = 40;
-      sun.shadow.camera.top = 40;
-      sun.shadow.camera.bottom = -40;
-      sun.shadow.camera.near = 1;
-      sun.shadow.camera.far = 150;
-      sun.shadow.bias = -0.0005;
+      sun.shadow.camera.left = -95;
+      sun.shadow.camera.right = 95;
+      sun.shadow.camera.top = 95;
+      sun.shadow.camera.bottom = -95;
+      sun.shadow.camera.near = 2;
+      sun.shadow.camera.far = 260;
+      sun.shadow.bias = -0.0004;
       scene.add(sun);
 
-      const rimLight = new THREE.DirectionalLight(0x406080, 0.6);
-      rimLight.position.set(-30, 20, -30);
+      const rimLight = new THREE.DirectionalLight(0x9ec5e8, 0.55);
+      rimLight.position.set(-40, 28, -35);
       scene.add(rimLight);
 
-      // ── Satellite Ground Plane (High-res photographic ground terrain) ──
+      // ── 5x5 High-Resolution OGC WebMercatorQuad Satellite Ground Mosaic ──
       const centerCoords = center || DEFAULT_CENTER;
       const validSections = normalizedSections;
       const hasRoof = validSections.length > 0;
 
-      // Centroid of all valid roof sections (or searched map center)
       const allPts = hasRoof ? validSections.flat() : [centerCoords];
       const refLat = allPts.reduce((sum, p) => sum + p.lat, 0) / allPts.length;
       const refLng = allPts.reduce((sum, p) => sum + p.lng, 0) / allPts.length;
@@ -488,65 +490,182 @@ export default function Google3DView({
       const baseTileX = Math.floor(centerTileX);
       const baseTileY = Math.floor(centerTileY);
 
-      // Tile dimensions in metric coordinates
+      const gridSpan = 5; // 5x5 tiles = 1280x1280 crisp satellite mosaic
+      const halfSpan = Math.floor(gridSpan / 2);
       const metersPerTile = (Math.cos(latRad) * 2 * Math.PI * 6378137) / nTiles;
-      const groundSize = metersPerTile * 3;
+      const groundSize = metersPerTile * gridSpan;
 
       const groundGeo = new THREE.PlaneGeometry(groundSize, groundSize, 1, 1);
       const groundMat = new THREE.MeshStandardMaterial({
         color: 0xffffff,
-        roughness: 0.9,
-        metalness: 0.05,
+        roughness: 0.92,
+        metalness: 0.02,
       });
 
-      // Composite 3x3 high-resolution satellite tiles
       const tileSize = 256;
       const canvas = document.createElement("canvas");
-      canvas.width = tileSize * 3;
-      canvas.height = tileSize * 3;
+      canvas.width = tileSize * gridSpan;
+      canvas.height = tileSize * gridSpan;
       const ctx = canvas.getContext("2d");
       if (ctx) {
-        ctx.fillStyle = "#1e293b";
+        ctx.fillStyle = "#c9c3b8";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
       const groundTex = new THREE.CanvasTexture(canvas);
       groundTex.wrapS = THREE.ClampToEdgeWrapping;
       groundTex.wrapT = THREE.ClampToEdgeWrapping;
       groundTex.generateMipmaps = true;
+      groundTex.colorSpace = THREE.SRGBColorSpace;
+      groundTex.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
       groundMat.map = groundTex;
 
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -halfSpan; dy <= halfSpan; dy++) {
+        for (let dx = -halfSpan; dx <= halfSpan; dx++) {
           const tx = baseTileX + dx;
           const ty = baseTileY + dy;
           const img = new Image();
           img.crossOrigin = "anonymous";
           img.onload = () => {
             if (disposed) return;
-            ctx?.drawImage(img, (dx + 1) * tileSize, (dy + 1) * tileSize);
+            ctx?.drawImage(img, (dx + halfSpan) * tileSize, (dy + halfSpan) * tileSize);
             groundTex.needsUpdate = true;
           };
-          img.src = `https://mt1.google.com/vt/lyrs=s&x=${tx}&y=${ty}&z=${zoomLevel}`;
+          img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoomLevel}/${ty}/${tx}`;
         }
       }
 
-      // Ground plane in X-Z plane
       const groundMesh = new THREE.Mesh(groundGeo, groundMat);
       groundMesh.rotation.x = -Math.PI / 2;
       groundMesh.receiveShadow = true;
 
-      // Position ground mesh so that the center tile offset aligns with (refLng, refLat)
-      const pixelOffsetX = (centerTileX - (baseTileX + 0.5)) * (metersPerTile / tileSize) * 256;
-      const pixelOffsetZ = (centerTileY - (baseTileY + 0.5)) * (metersPerTile / tileSize) * 256;
+      const pixelOffsetX = (centerTileX - (baseTileX + 0.5)) * metersPerTile;
+      const pixelOffsetZ = (centerTileY - (baseTileY + 0.5)) * metersPerTile;
       groundMesh.position.set(-pixelOffsetX, 0, pixelOffsetZ);
       scene.add(groundMesh);
 
-      // Subtle architectural grid over ground
-      const grid = new THREE.GridHelper(groundSize, 24, 0x38bdf8, 0x1e3a5f);
-      grid.position.y = 0.02;
-      (grid.material as THREE.Material).opacity = 0.2;
-      (grid.material as THREE.Material).transparent = true;
-      scene.add(grid);
+      // Helper: project any rooftop Shape's world (x, z) onto the 5x5 satellite mosaic UVs
+      const groundOriginX = -pixelOffsetX - groundSize / 2;
+      const groundOriginZ = pixelOffsetZ - groundSize / 2;
+      const createSatelliteRoofMesh = (shape: THREE.Shape, roofY: number) => {
+        const capGeo = new THREE.ShapeGeometry(shape);
+        const pos = capGeo.attributes.position;
+        const uvs = new Float32Array(pos.count * 2);
+        for (let i = 0; i < pos.count; i++) {
+          const wx = pos.getX(i);
+          const wy = pos.getY(i); // maps to world -z after rotation.x = -PI/2
+          const wz = -wy;
+          const u = (wx - groundOriginX) / groundSize;
+          const v = 1 - (wz - groundOriginZ) / groundSize;
+          uvs[i * 2] = Math.max(0.001, Math.min(0.999, u));
+          uvs[i * 2 + 1] = Math.max(0.001, Math.min(0.999, v));
+        }
+        capGeo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+        const capMesh = new THREE.Mesh(
+          capGeo,
+          new THREE.MeshStandardMaterial({
+            map: groundTex,
+            roughness: 0.9,
+            metalness: 0.04,
+            polygonOffset: true,
+            polygonOffsetFactor: -1,
+          })
+        );
+        capMesh.rotation.x = -Math.PI / 2;
+        capMesh.position.y = roofY;
+        capMesh.receiveShadow = true;
+        return capMesh;
+      };
+
+      // Procedural architectural stucco + multi-story window facade texture
+      const createFacadeTexture = (wallHex: string, trimHex: string) => {
+        const fc = document.createElement("canvas");
+        fc.width = 256;
+        fc.height = 256;
+        const fctx = fc.getContext("2d");
+        if (fctx) {
+          fctx.fillStyle = wallHex;
+          fctx.fillRect(0, 0, 256, 256);
+          // Subtle concrete/plaster texture grain
+          for (let i = 0; i < 650; i++) {
+            fctx.fillStyle = i % 2 === 0 ? "rgba(0,0,0,0.03)" : "rgba(255,255,255,0.04)";
+            fctx.fillRect((i * 37) % 256, (i * 71) % 256, 3, 2);
+          }
+          // Floor slab ledges
+          fctx.fillStyle = trimHex;
+          for (let row = 0; row < 4; row++) {
+            const y = row * 64;
+            fctx.fillRect(0, y, 256, 5);
+            // Architectural windows per floor
+            for (let col = 0; col < 4; col++) {
+              const x = col * 64 + 14;
+              fctx.fillStyle = "#263344";
+              fctx.fillRect(x, y + 16, 36, 34);
+              // Subtle sky reflection gradient inside glass
+              fctx.fillStyle = "rgba(180,215,245,0.22)";
+              fctx.fillRect(x + 2, y + 18, 15, 28);
+              // Window sill & mullion
+              fctx.fillStyle = trimHex;
+              fctx.fillRect(x - 2, y + 50, 40, 4);
+              fctx.fillRect(x + 17, y + 16, 2, 34);
+            }
+          }
+        }
+        const tex = new THREE.CanvasTexture(fc);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(0.14, 0.14);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      };
+
+      // Procedural photorealistic monocrystalline 6x12 solar panel cell grid texture
+      const createSolarPanelTexture = () => {
+        const pc = document.createElement("canvas");
+        pc.width = 256;
+        pc.height = 512;
+        const pctx = pc.getContext("2d");
+        if (pctx) {
+          const grad = pctx.createLinearGradient(0, 0, 256, 512);
+          grad.addColorStop(0, "#0b2447");
+          grad.addColorStop(0.5, "#071a36");
+          grad.addColorStop(1, "#0d2b54");
+          pctx.fillStyle = grad;
+          pctx.fillRect(0, 0, 256, 512);
+          // 6x12 monocrystalline cell grid lines
+          pctx.strokeStyle = "rgba(180, 210, 240, 0.45)";
+          pctx.lineWidth = 2;
+          for (let c = 1; c < 6; c++) {
+            const x = (c * 256) / 6;
+            pctx.beginPath();
+            pctx.moveTo(x, 0);
+            pctx.lineTo(x, 512);
+            pctx.stroke();
+          }
+          for (let r = 1; r < 12; r++) {
+            const y = (r * 512) / 12;
+            pctx.beginPath();
+            pctx.moveTo(0, y);
+            pctx.lineTo(256, y);
+            pctx.stroke();
+          }
+          // Fine silver busbars inside each cell column
+          pctx.strokeStyle = "rgba(215, 232, 250, 0.2)";
+          pctx.lineWidth = 1;
+          for (let c = 0; c < 6; c++) {
+            const cx = (c * 256) / 6;
+            pctx.beginPath();
+            pctx.moveTo(cx + 14, 0);
+            pctx.lineTo(cx + 14, 512);
+            pctx.moveTo(cx + 28, 0);
+            pctx.lineTo(cx + 28, 512);
+            pctx.stroke();
+          }
+        }
+        const tex = new THREE.CanvasTexture(pc);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        return tex;
+      };
 
       // ── 3D Architectural / Agricultural Digital Twin ──
       const buildingGroup = new THREE.Group();
@@ -554,18 +673,26 @@ export default function Google3DView({
 
       const totalSurveyArea = validSections.reduce((sum, sec) => sum + calcShoelaceArea(sec), 0);
       const isFarm = totalSurveyArea > 1200;
-      const houseH = isFarm ? 0.9 : 3.6;
+      const houseH = isFarm ? 0.9 : 5.2;
 
-      const wallMat = new THREE.MeshStandardMaterial({ color: 0xede8df, roughness: 0.8, metalness: 0.1 });
-      const roofMat = new THREE.MeshStandardMaterial({ color: 0x3d352e, roughness: 0.95 });
-      const parapetMat = new THREE.MeshStandardMaterial({ color: 0xd8d2c8, roughness: 0.85 });
-      const mumtyMat = new THREE.MeshStandardMaterial({ color: 0xded8ce, roughness: 0.8 });
+      const wallMat = new THREE.MeshStandardMaterial({
+        map: createFacadeTexture("#e7dfd2", "#cfc5b4"),
+        roughness: 0.82,
+        metalness: 0.06,
+      });
+      const roofMat = new THREE.MeshStandardMaterial({ color: 0x6f685e, roughness: 0.94 });
+      const parapetMat = new THREE.MeshStandardMaterial({ color: 0xd9d1c5, roughness: 0.85 });
+      const mumtyMat = new THREE.MeshStandardMaterial({ color: 0xe2dbd0, roughness: 0.82 });
       const tankMat = new THREE.MeshStandardMaterial({ color: 0x1d3557, roughness: 0.4, metalness: 0.2 });
       const platformMat = new THREE.MeshStandardMaterial({ color: 0x8d99ae, roughness: 0.7, metalness: 0.5 });
       const coolerMat = new THREE.MeshStandardMaterial({ color: 0xadb5bd, roughness: 0.3, metalness: 0.7 });
-      const panelGlassMat = new THREE.MeshStandardMaterial({ color: 0x071b38, metalness: 0.88, roughness: 0.12 });
-      const frameMat = new THREE.MeshStandardMaterial({ color: 0xb0bec5, metalness: 0.9, roughness: 0.25 });
-      const postMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.7, metalness: 0.8 });
+      const panelGlassMat = new THREE.MeshStandardMaterial({
+        map: createSolarPanelTexture(),
+        metalness: 0.72,
+        roughness: 0.16,
+      });
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.88, roughness: 0.22 });
+      const postMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.65, metalness: 0.82 });
 
       // Convert exclusion zones to local 2D coordinate obstacles
       const localObstacles = normalizedExclusions.map((zone) => {
@@ -637,7 +764,7 @@ export default function Google3DView({
             houseMesh.receiveShadow = true;
             buildingGroup.add(houseMesh);
 
-            // Roof slab
+            // Roof slab + real satellite rooftop photo UV-projected onto top surface
             const slabGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.15, bevelEnabled: false });
             const slabMesh = new THREE.Mesh(slabGeo, roofMat);
             slabMesh.rotation.x = -Math.PI / 2;
@@ -645,6 +772,7 @@ export default function Google3DView({
             slabMesh.castShadow = true;
             slabMesh.receiveShadow = true;
             buildingGroup.add(slabMesh);
+            buildingGroup.add(createSatelliteRoofMesh(shape, houseH + 0.16));
 
             // True hollow perimeter parapet walls along each roof edge (never fills the roof deck!)
             const parapetH = 0.42;
@@ -821,59 +949,52 @@ export default function Google3DView({
         });
       }
 
-      // ── Surrounding Trees & Vegetation (Realistic Shading & Landscape Twin) ──
-      const treeGroup = new THREE.Group();
-      scene.add(treeGroup);
+      // ── Real Surrounding 3D Neighborhood Buildings (OGC API Features / OSM Overpass) ──
+      const neighborhoodGroup = new THREE.Group();
+      scene.add(neighborhoodGroup);
 
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3525, roughness: 0.95 });
-      const foliageMat1 = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.85, flatShading: true });
-      const foliageMat2 = new THREE.MeshStandardMaterial({ color: 0x40916c, roughness: 0.85, flatShading: true });
-      const foliageMat3 = new THREE.MeshStandardMaterial({ color: 0x1b4332, roughness: 0.85, flatShading: true });
+      const neighborPalettes = [
+        createFacadeTexture("#dfd5c7", "#c4b7a4"),
+        createFacadeTexture("#d6cfc5", "#b9afa2"),
+        createFacadeTexture("#e3d6c4", "#c7b69f"),
+      ];
 
-      const createTree = (tx: number, tz: number, scale: number = 1, isConifer: boolean = false) => {
-        const singleTree = new THREE.Group();
-        const trunkH = 2.4 * scale;
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * scale, 0.28 * scale, trunkH, 7), trunkMat);
-        trunk.position.y = trunkH / 2;
-        trunk.castShadow = true;
-        singleTree.add(trunk);
-
-        if (isConifer) {
-          for (let c = 0; c < 3; c++) {
-            const cone = new THREE.Mesh(
-              new THREE.ConeGeometry((1.5 - c * 0.35) * scale, (1.6 - c * 0.2) * scale, 7),
-              foliageMat3
-            );
-            cone.position.y = trunkH + (c * 0.85 + 0.45) * scale;
-            cone.castShadow = true;
-            singleTree.add(cone);
+      nearbyOsmBuildings(refLat, refLng, 145).then((buildings) => {
+        if (disposed || !buildings.length) return;
+        buildings.slice(0, 60).forEach((b, idx) => {
+          if (!b.polygon || b.polygon.length < 3) return;
+          const bPts = b.polygon.map((pt) => [
+            (pt.lng - refLng) * lngMeters,
+            (pt.lat - refLat) * latMeters,
+          ] as [number, number]);
+          let areaSigned = 0;
+          for (let i = 0; i < bPts.length; i++) {
+            const j = (i + 1) % bPts.length;
+            areaSigned += bPts[i][0] * bPts[j][1] - bPts[j][0] * bPts[i][1];
           }
-        } else {
-          const mat = scale > 1.2 ? foliageMat1 : foliageMat2;
-          const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4 * scale, 1), mat);
-          c1.position.set(0, trunkH + 1.1 * scale, 0);
-          c1.castShadow = true;
-          singleTree.add(c1);
+          if (Math.abs(areaSigned) < 12) return;
+          const ordered = areaSigned < 0 ? [...bPts].reverse() : bPts;
+          const bShape = new THREE.Shape();
+          bShape.moveTo(ordered[0][0], ordered[0][1]);
+          for (let i = 1; i < ordered.length; i++) bShape.lineTo(ordered[i][0], ordered[i][1]);
+          bShape.closePath();
 
-          const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.0 * scale, 1), mat);
-          c2.position.set(0.5 * scale, trunkH + 1.5 * scale, 0.3 * scale);
-          c2.castShadow = true;
-          singleTree.add(c2);
-        }
-        singleTree.position.set(tx, 0, tz);
-        treeGroup.add(singleTree);
-      };
-
-      // Place 10 trees around the surveyed boundary at realistic landscape offsets
-      const treeDistance = Math.max(maxRoofExtent * 0.75 + 5, 14);
-      const treeAngles = [0, 40, 75, 115, 160, 200, 245, 285, 325, 350];
-      treeAngles.forEach((deg, idx) => {
-        const rad = (deg * Math.PI) / 180;
-        const dist = treeDistance + (idx % 3) * 6;
-        const tx = Math.sin(rad) * dist;
-        const tz = Math.cos(rad) * dist;
-        createTree(tx, tz, 0.95 + (idx % 4) * 0.3, idx % 3 === 0);
-      });
+          const levels = b.approxLevels && b.approxLevels > 0 ? Math.min(12, b.approxLevels) : 2 + (idx % 3);
+          const bHeight = levels * 3.1;
+          const bGeo = new THREE.ExtrudeGeometry(bShape, { depth: bHeight, bevelEnabled: false });
+          const bMat = new THREE.MeshStandardMaterial({
+            map: neighborPalettes[idx % neighborPalettes.length],
+            roughness: 0.88,
+            metalness: 0.04,
+          });
+          const bMesh = new THREE.Mesh(bGeo, bMat);
+          bMesh.rotation.x = -Math.PI / 2;
+          bMesh.castShadow = true;
+          bMesh.receiveShadow = true;
+          neighborhoodGroup.add(bMesh);
+          neighborhoodGroup.add(createSatelliteRoofMesh(bShape, bHeight + 0.03));
+        });
+      }).catch(() => {});
 
       // Camera target and orbital distance
       const target = new THREE.Vector3(0, hasRoof ? houseH * 0.8 : 0, 0);
