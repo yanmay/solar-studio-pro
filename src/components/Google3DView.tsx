@@ -23,6 +23,7 @@ type Google3DViewProps = {
   roofVertices?: number;
   roofPolygons?: Array<Array<{ lat: number; lng: number }>>;
   exclusionZones?: Array<Array<{ lat: number; lng: number }>>;
+  panelTiltDeg?: number;
   className?: string;
   autoRotate?: boolean;
   onHeadingChange?: (heading: number, isAuto?: boolean) => void;
@@ -90,6 +91,7 @@ export default function Google3DView({
   roofVertices = 4,
   roofPolygons = [],
   exclusionZones = [],
+  panelTiltDeg = 15,
   className = "",
   autoRotate: initialAutoRotate,
   onHeadingChange,
@@ -543,6 +545,15 @@ export default function Google3DView({
       groundMesh.position.set(-pixelOffsetX, 0, pixelOffsetZ);
       scene.add(groundMesh);
 
+      // Wide horizon skirt beneath the 5x5 satellite mosaic so the ground never clips sharply against sky
+      const skirtMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(2400, 2400),
+        new THREE.MeshStandardMaterial({ color: 0xb9b4a8, roughness: 1.0, metalness: 0.0 })
+      );
+      skirtMesh.rotation.x = -Math.PI / 2;
+      skirtMesh.position.y = -0.06;
+      scene.add(skirtMesh);
+
       // Helper: project any rooftop Shape's world (x, z) onto the 5x5 satellite mosaic UVs
       const groundOriginX = -pixelOffsetX - groundSize / 2;
       const groundOriginZ = pixelOffsetZ - groundSize / 2;
@@ -576,7 +587,7 @@ export default function Google3DView({
         return capMesh;
       };
 
-      // Procedural architectural stucco + multi-story window facade texture
+      // Procedural architectural warm concrete/stucco plaster with subtle slab reveal lines
       const createFacadeTexture = (wallHex: string, trimHex: string) => {
         const fc = document.createElement("canvas");
         fc.width = 256;
@@ -585,35 +596,24 @@ export default function Google3DView({
         if (fctx) {
           fctx.fillStyle = wallHex;
           fctx.fillRect(0, 0, 256, 256);
-          // Subtle concrete/plaster texture grain
-          for (let i = 0; i < 650; i++) {
-            fctx.fillStyle = i % 2 === 0 ? "rgba(0,0,0,0.03)" : "rgba(255,255,255,0.04)";
-            fctx.fillRect((i * 37) % 256, (i * 71) % 256, 3, 2);
+          for (let i = 0; i < 900; i++) {
+            fctx.fillStyle = i % 2 === 0 ? "rgba(0,0,0,0.025)" : "rgba(255,255,255,0.035)";
+            fctx.fillRect((i * 37) % 256, (i * 71) % 256, 4, 2);
           }
-          // Floor slab ledges
+          // Clean subtle architectural floor reveals & shadow bands
           fctx.fillStyle = trimHex;
           for (let row = 0; row < 4; row++) {
             const y = row * 64;
-            fctx.fillRect(0, y, 256, 5);
-            // Architectural windows per floor
-            for (let col = 0; col < 4; col++) {
-              const x = col * 64 + 14;
-              fctx.fillStyle = "#263344";
-              fctx.fillRect(x, y + 16, 36, 34);
-              // Subtle sky reflection gradient inside glass
-              fctx.fillStyle = "rgba(180,215,245,0.22)";
-              fctx.fillRect(x + 2, y + 18, 15, 28);
-              // Window sill & mullion
-              fctx.fillStyle = trimHex;
-              fctx.fillRect(x - 2, y + 50, 40, 4);
-              fctx.fillRect(x + 17, y + 16, 2, 34);
-            }
+            fctx.fillRect(0, y, 256, 3);
+            fctx.fillStyle = "rgba(23,20,15,0.06)";
+            fctx.fillRect(0, y + 3, 256, 5);
+            fctx.fillStyle = trimHex;
           }
         }
         const tex = new THREE.CanvasTexture(fc);
         tex.wrapS = THREE.RepeatWrapping;
         tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(0.14, 0.14);
+        tex.repeat.set(0.22, 0.22);
         tex.colorSpace = THREE.SRGBColorSpace;
         return tex;
       };
@@ -868,14 +868,14 @@ export default function Google3DView({
             buildingGroup.add(coolerMesh);
           }
 
-          // Solar panel grid placement — elevated cleanly above roof deck with 4-corner boundary clamping
+          // Solar panel grid placement — uses actual user panelTiltDeg (NOT camera tilt!)
           const panelW = 1.1;
           const panelL = 1.9;
           const stepX = panelW + 0.22;
           const stepY = panelL + 0.36;
           const roofDeckY = isFarm ? 0.25 : houseH + 0.15;
-          const tiltRad = (Math.min(40, Math.max(8, tilt || 20)) * Math.PI) / 180;
-          const frontClearance = isFarm ? 0.55 : 0.38;
+          const tiltRad = (Math.min(35, Math.max(5, panelTiltDeg || 15)) * Math.PI) / 180;
+          const frontClearance = isFarm ? 0.45 : 0.22;
           const panelCenterY = roofDeckY + frontClearance + (panelL / 2) * Math.sin(tiltRad);
           const halfW = panelW / 2 + 0.28;
           const halfL = (panelL * Math.cos(tiltRad)) / 2 + 0.28;
@@ -1176,7 +1176,7 @@ export default function Google3DView({
           {mapError}
         </div>
       )}
-      <div data-tour="3d-rotation" className="absolute right-3 top-3 z-10 flex items-center gap-1 rounded-md border border-white/15 bg-black/75 p-1 backdrop-blur-sm pointer-events-auto">
+      <div data-tour="3d-rotation" className="absolute left-4 top-[74px] z-10 flex items-center gap-1 rounded border border-[#17140f]/25 bg-[#17140f]/90 p-1 backdrop-blur-sm pointer-events-auto shadow-lg">
         <button
           type="button"
           aria-label="Rotate 45 degrees counterclockwise"
@@ -1241,8 +1241,8 @@ export default function Google3DView({
         >
           {mapRenderer}
         </output>
-        <output aria-label="Map heading" data-heading={heading} className="min-w-12 text-center font-mono text-[10px] text-white/70">
-          {heading}°
+        <output aria-label="Map heading" data-heading={heading} className="min-w-10 text-center font-mono text-[10px] text-white/80">
+          {Math.round(heading)}°
         </output>
         <button
           type="button"

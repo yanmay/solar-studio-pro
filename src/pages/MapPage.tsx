@@ -1788,6 +1788,7 @@ const MapPage = () => {
                   : []
             }
             exclusionZones={exclusionZones.map((ez) => ez.vertices)}
+            panelTiltDeg={tiltDeg}
             className={viewMode === "3d" ? "absolute inset-0 z-[3]" : "hidden"}
             autoRotate={false}
             onHeadingChange={handleHeadingChange}
