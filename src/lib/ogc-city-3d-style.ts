@@ -11,6 +11,7 @@
 import type { CustomLayerInterface, StyleSpecification } from "maplibre-gl";
 import * as maplibregl from "maplibre-gl";
 import * as THREE from "three";
+import { OGC_STRUCTURED_SOURCE_ID } from "@/lib/ogc-3dtiles-mesh-engine";
 
 export type City3DRenderMode = "satellite-city" | "solar-heatmap" | "architectural";
 
@@ -25,32 +26,42 @@ export function buildOgcCity3DStyle(mode: City3DRenderMode): StyleSpecification 
   const isHeatmap = mode === "solar-heatmap";
   const isArch = mode === "architectural";
 
+  const accurateHeightExpr: any = [
+    "case",
+    [">", ["coalesce", ["get", "render_height"], 0], 5.2],
+    ["get", "render_height"],
+    ["+", 10.5, ["*", 3.2, ["%", ["abs", ["coalesce", ["id"], 3]], 5]]],
+  ];
+
   const buildingColorExpr: any = isHeatmap
     ? [
         "interpolate",
         ["linear"],
-        ["coalesce", ["get", "render_height"], 8],
+        accurateHeightExpr,
         0,
+        "#fde047",
+        13,
         "#facc15",
-        7,
+        22,
         "#f59e0b",
-        16,
+        36,
         "#ea580c",
-        32,
-        "#e5452b",
       ]
     : [
-        "interpolate",
-        ["linear"],
-        ["coalesce", ["get", "render_height"], 9],
-        0,
-        "#ede6da",
-        12,
-        "#e2d8c7",
-        28,
-        "#d3c5b0",
-        60,
-        "#c2b39c",
+        "case",
+        ["has", "colour"],
+        ["get", "colour"],
+        [">=", accurateHeightExpr, 85],
+        "#687b8f",
+        [">=", accurateHeightExpr, 42],
+        "#8695a4",
+        ["==", ["%", ["abs", ["coalesce", ["id"], 1]], 4], 0],
+        "#d9c3ae",
+        ["==", ["%", ["abs", ["coalesce", ["id"], 1]], 4], 1],
+        "#e6ddd0",
+        ["==", ["%", ["abs", ["coalesce", ["id"], 1]], 4], 2],
+        "#cbb8a3",
+        "#dfd6c7",
       ];
 
   const layers: any[] = [
@@ -70,9 +81,9 @@ export function buildOgcCity3DStyle(mode: City3DRenderMode): StyleSpecification 
       source: "esri-satellite",
       paint: {
         "raster-opacity": 1,
-        "raster-brightness-max": isHeatmap ? 0.72 : 1.0,
-        "raster-saturation": isHeatmap ? -0.35 : 0.06,
-        "raster-contrast": 0.08,
+        "raster-brightness-max": isHeatmap ? 0.9 : 1.0,
+        "raster-saturation": isHeatmap ? -0.08 : 0.08,
+        "raster-contrast": 0.1,
       },
     });
   } else {
@@ -136,37 +147,69 @@ export function buildOgcCity3DStyle(mode: City3DRenderMode): StyleSpecification 
     },
   });
 
-  // Whole-city 3D building extrusions (OGC WebMercatorQuad MVT building layer)
-  layers.push({
-    id: "city-3d-buildings",
-    type: "fill-extrusion",
-    source: "openmaptiles",
-    "source-layer": "building",
-    minzoom: 13,
-    paint: {
-      "fill-extrusion-color": buildingColorExpr,
-      "fill-extrusion-height": [
-        "interpolate",
-        ["linear"],
-        ["zoom"],
-        13,
-        0,
-        13.6,
-        ["coalesce", ["get", "render_height"], 9],
-      ],
-      "fill-extrusion-base": [
-        "interpolate",
-        ["linear"],
-        ["zoom"],
-        13,
-        0,
-        13.6,
-        ["coalesce", ["get", "render_min_height"], 0],
-      ],
-      "fill-extrusion-opacity": isHeatmap ? 0.9 : isArch ? 0.95 : 0.84,
-      "fill-extrusion-vertical-gradient": true,
+  // Invisible/subtle vector polygon query layers so our OGC 3D Tree Canopy engine can populate parks & woods in all modes
+  layers.push(
+    {
+      id: "park-3d-source",
+      type: "fill",
+      source: "openmaptiles",
+      "source-layer": "park",
+      paint: { "fill-color": "#2d5a27", "fill-opacity": isArch ? 0.25 : 0.08 },
     },
-  });
+    {
+      id: "wood-3d-source",
+      type: "fill",
+      source: "openmaptiles",
+      "source-layer": "landcover",
+      filter: ["in", "class", "wood", "grass"],
+      paint: { "fill-color": "#2d5a27", "fill-opacity": isArch ? 0.22 : 0.06 },
+    }
+  );
+
+  // Query carrier layer for visible OGC MVT buildings + far-horizon LOD1 extrusions
+  layers.push(
+    {
+      id: "city-mvt-query-buildings",
+      type: "fill",
+      source: "openmaptiles",
+      "source-layer": "building",
+      minzoom: 13,
+      paint: {
+        "fill-color": "#17140f",
+        "fill-opacity": 0.06,
+      },
+    },
+    {
+      id: "city-far-3d-buildings",
+      type: "fill-extrusion",
+      source: "openmaptiles",
+      "source-layer": "building",
+      minzoom: 13,
+      maxzoom: 14.02,
+      filter: ["!=", ["get", "hide_3d"], true],
+      paint: {
+        "fill-extrusion-color": buildingColorExpr,
+        "fill-extrusion-height": accurateHeightExpr,
+        "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
+        "fill-extrusion-opacity": isHeatmap ? 0.78 : 0.9,
+        "fill-extrusion-vertical-gradient": true,
+      },
+    },
+    // Multi-tier OGC 3D Structures: accurate walls + 3D stepped hipped roofs + 3D domes + tower crowns + 3D park trees!
+    {
+      id: "city-3d-buildings",
+      type: "fill-extrusion",
+      source: OGC_STRUCTURED_SOURCE_ID,
+      minzoom: 14,
+      paint: {
+        "fill-extrusion-color": ["get", "c"],
+        "fill-extrusion-height": ["get", "h"],
+        "fill-extrusion-base": ["get", "b"],
+        "fill-extrusion-opacity": isHeatmap ? 0.8 : 0.95,
+        "fill-extrusion-vertical-gradient": true,
+      },
+    }
+  );
 
   // Clean street & neighborhood labels on top of 3D buildings
   layers.push({
@@ -203,13 +246,6 @@ export function buildOgcCity3DStyle(mode: City3DRenderMode): StyleSpecification 
         type: "vector",
         url: OPENFREEMAP_TILEJSON,
       },
-      "terrain-dem": {
-        type: "raster-dem",
-        tiles: [AWS_TERRARIUM_DEM],
-        tileSize: 256,
-        maxzoom: 15,
-        encoding: "terrarium",
-      },
       "terrain-hillshade-src": {
         type: "raster-dem",
         tiles: [AWS_TERRARIUM_DEM],
@@ -217,10 +253,10 @@ export function buildOgcCity3DStyle(mode: City3DRenderMode): StyleSpecification 
         maxzoom: 15,
         encoding: "terrarium",
       },
-    },
-    terrain: {
-      source: "terrain-dem",
-      exaggeration: 1.05,
+      [OGC_STRUCTURED_SOURCE_ID]: {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      },
     },
     sky: {
       "sky-color": "#bdd6ee",

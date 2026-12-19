@@ -7,6 +7,7 @@ import {
   createSolarRoofCustomLayer,
   type City3DRenderMode,
 } from "@/lib/ogc-city-3d-style";
+import { attachOgcStructuredCityEngine } from "@/lib/ogc-3dtiles-mesh-engine";
 import {
   computeOgc3DTilesSSE,
   computeWebMercatorResolutionM,
@@ -433,6 +434,8 @@ export default function Google3DView({
     let disposed = false;
     let observer: ResizeObserver | null = null;
 
+    let detachStructures: (() => void) | null = null;
+
     import("maplibre-gl")
       .then((mod) => {
         if (disposed || !threeRootRef.current) return;
@@ -454,10 +457,8 @@ export default function Google3DView({
         const refLng = allPts.reduce((sum, p) => sum + p.lng, 0) / allPts.length;
 
         const targetZoom = hasRoof
-          ? Math.max(17.7, Math.min(19.2, zoom))
-          : isDefaultIndiaCenter
-            ? 15.9
-            : Math.max(16.1, Math.min(18.2, zoom));
+          ? Math.max(17.6, Math.min(19.0, zoom))
+          : 15.65;
 
         const mlMap = new maplibregl.Map({
           container: root,
@@ -475,6 +476,7 @@ export default function Google3DView({
 
         mlMap.on("style.load", () => {
           if (disposed) return;
+          detachStructures = attachOgcStructuredCityEngine(mlMap, cityMode);
           const customSolarLayer = createSolarRoofCustomLayer({
             sections: validSections,
             exclusions: normalizedExclusions,
@@ -506,6 +508,7 @@ export default function Google3DView({
 
     return () => {
       disposed = true;
+      detachStructures?.();
       observer?.disconnect();
       try {
         threeSceneRef.current?.mlMap?.remove?.();

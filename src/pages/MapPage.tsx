@@ -559,7 +559,7 @@ const MapPage = () => {
         const results = await fetchLocationSuggestions(query, controller.signal, mapCenter);
         if (!controller.signal.aborted) {
           setSuggestions(results);
-          setShowSuggestions(results.length > 0);
+          setShowSuggestions(results.length > 0 && document.activeElement?.id === "location-search");
           setActiveSuggestion(-1);
         }
       } catch {
@@ -2338,16 +2338,16 @@ const MapPage = () => {
                         >
                           Shading Estimate <Info className="w-3.5 h-3.5 text-[#e5452b]" />
                         </button>
-                      <select
-                        value={shading}
-                        onChange={(e) => setShading(e.target.value as any)}
-                        className="bg-[#fffdf8] text-[#17140f] text-[10px] font-bold px-2 py-0.5 rounded border border-[#17140f]/20 focus:outline-none focus:ring-1 focus:ring-[#e5452b] h-7 w-28 cursor-pointer"
-                      >
-                        <option value="auto">Auto-detected from nearby buildings</option>
-                        <option value="none">None — full sun</option>
-                        <option value="partial">Partial — moderate shade</option>
-                        <option value="heavy">Heavy — significant shade</option>
-                      </select>
+                        <select
+                          value={shading}
+                          onChange={(e) => setShading(e.target.value as any)}
+                          className="bg-[#fffdf8] text-[#17140f] text-[10px] font-bold px-2 py-0.5 rounded border border-[#17140f]/20 focus:outline-none focus:ring-1 focus:ring-[#e5452b] h-7 w-28 cursor-pointer"
+                        >
+                          <option value="auto">Auto-detected from nearby buildings</option>
+                          <option value="none">None — full sun</option>
+                          <option value="partial">Partial — moderate shade</option>
+                          <option value="heavy">Heavy — significant shade</option>
+                        </select>
                       </div>
                       {openHint === "shading" && (
                         <div className="bg-[#fffdf8] border border-[#17140f]/20 border-l-[3px] border-l-[#e5452b] px-3 py-2 text-[11px] leading-relaxed text-[#17140f] shadow-sm">
@@ -2369,19 +2369,19 @@ const MapPage = () => {
                         >
                           Roof Pitch <Info className="w-3.5 h-3.5 text-[#e5452b]" />
                         </button>
-                      <select
-                        value={pitchDegrees}
-                        onChange={(e) => {
-                          const val = Number(e.target.value);
-                          setPitchDegrees(val);
-                          if (val === 0) setIsExplicitlyFlat(true);
-                        }}
-                        className="bg-[#fffdf8] text-[#17140f] text-[10px] font-bold px-2 py-0.5 rounded border border-[#17140f]/20 focus:outline-none focus:ring-1 focus:ring-[#e5452b] h-7 w-28 cursor-pointer"
-                      >
-                        <option value="0">Flat roof (0°)</option>
-                        <option value="15">Gently pitched (15°)</option>
-                        <option value="30">Steeply pitched (30°)</option>
-                      </select>
+                        <select
+                          value={pitchDegrees}
+                          onChange={(e) => {
+                            const val = Number(e.target.value);
+                            setPitchDegrees(val);
+                            if (val === 0) setIsExplicitlyFlat(true);
+                          }}
+                          className="bg-[#fffdf8] text-[#17140f] text-[10px] font-bold px-2 py-0.5 rounded border border-[#17140f]/20 focus:outline-none focus:ring-1 focus:ring-[#e5452b] h-7 w-28 cursor-pointer"
+                        >
+                          <option value="0">Flat roof (0°)</option>
+                          <option value="15">Gently pitched (15°)</option>
+                          <option value="30">Steeply pitched (30°)</option>
+                        </select>
                       </div>
                       {openHint === "pitch" && (
                         <div className="bg-[#fffdf8] border border-[#17140f]/20 border-l-[3px] border-l-[#e5452b] px-3 py-2 text-[11px] leading-relaxed text-[#17140f] shadow-sm">
