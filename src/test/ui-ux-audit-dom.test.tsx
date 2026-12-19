@@ -181,12 +181,12 @@ describe("Wave 1+2 UI/UX Audit — DOM Verification", () => {
     expect((container.firstElementChild as HTMLElement).className).toContain("min-h-[100dvh]");
   });
 
-  it("GisGuide DOM renders all 4 steps with upgraded text-white/65 contrast and respects prefers-reduced-motion", () => {
+  it("GisGuide DOM renders all 4 steps with Tessel cream contrast (text-[#6d665a]) and respects prefers-reduced-motion", () => {
     const { container } = render(<GisGuide currentStep={2} onOpenWorkspace={vi.fn()} compact />);
 
     const items = container.querySelectorAll("[data-guide-item]");
     expect(items.length).toBe(4);
-    expect(container.innerHTML).toContain("text-white/65");
+    expect(container.innerHTML).toContain("text-[#6d665a]");
     expect(container.innerHTML).not.toContain("text-white/40");
   });
 

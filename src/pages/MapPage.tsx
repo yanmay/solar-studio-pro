@@ -1647,7 +1647,7 @@ const MapPage = () => {
 
   return (
     <TooltipProvider>
-      <div className="professional-product-ui relative w-full h-screen flex flex-col overflow-hidden" role="main" aria-label="Rooftop Solar Map">
+      <div className="professional-product-ui relative w-full h-[calc(100dvh-2*clamp(6px,1.1vw,14px))] flex flex-col overflow-hidden bg-[#f5f1e8]" role="main" aria-label="Rooftop Solar Map">
         {/* SCN-009: Mobile Interstitial warning banner */}
         {isMobile && !mobileWarningDismissed && (
           <Alert className="rounded-none border-b border-border bg-amber-500/10 dark:bg-amber-500/5 text-foreground px-4 py-3 shrink-0 flex items-start justify-between gap-3 animate-in slide-in-from-top-full duration-300 z-[3000]">
@@ -1679,62 +1679,76 @@ const MapPage = () => {
 
 
           {/* â”€â”€ Floating Controls Bar (Home & Logo Branding) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-          <div className="absolute top-6 left-4 z-[1000] flex items-center gap-2">
+          <div className="absolute top-5 left-4 z-[1000] flex items-center gap-1.5">
             <button
               onClick={() => navigate("/")}
-              className="flex items-center justify-center w-10 h-10 rounded-xl bg-black/80 backdrop-blur-2xl border border-white/10 shadow-lg hover:border-[#FF6600]/80 hover:scale-105 active:scale-95 transition-all cursor-pointer text-white"
+              className="flex items-center gap-2.5 h-10 px-3.5 bg-[#fffdf8]/95 backdrop-blur-md border border-[#17140f]/22 shadow-[0_14px_30px_-16px_rgba(60,30,10,0.35)] hover:border-[#e5452b] active:scale-[0.98] transition-all cursor-pointer text-[#17140f]"
               aria-label="Back to Home"
             >
-              <img src="/logo.png" alt="SolarScan AI logo" className="w-6 h-6 object-contain" />
+              <svg width="24" height="19" viewBox="18 26 64 45" fill="none" aria-hidden="true" className="shrink-0">
+                <path d="M 21.5 67 L 58.5 30 L 76.5 48 L 67.1 48 L 58.5 39.4 L 30.9 67 Z" fill="#17140f" />
+                <polygon points="55,49 65.5,49 57.5,57 47,57" fill="#FF6600" />
+                <polygon points="67.5,49 78,49 70,57 59.5,57" fill="#FF6600" />
+                <polygon points="47,59 57.5,59 49.5,67 39,67" fill="#FF6600" />
+              </svg>
+              <span className="hidden sm:inline text-[14px] font-semibold tracking-[-0.015em] text-[#17140f]">
+                SolarScan <span className="text-[#e5452b]">AI</span>
+              </span>
             </button>
-            <div className="hidden sm:flex items-center h-10 px-3.5 rounded-xl bg-black/80 backdrop-blur-2xl border border-white/10 shadow-lg text-sm font-bold tracking-tight text-white">
-              SolarScan <span className="font-semibold text-[#FF6600] ml-1">AI</span>
-            </div>
           </div>
 
-          {/* ── Floating Auth Controls ─── */}
-          <div className="hidden sm:flex absolute top-6 right-4 z-[1000] items-center gap-2">
+          {/* ── Floating Auth Controls (Tessel Style) ─── */}
+          <div className="hidden sm:flex absolute top-5 right-4 z-[1000] items-center gap-2">
             {user ? (
-              <div className="flex items-center gap-2 bg-card/65 backdrop-blur-2xl border border-border/80 p-1.5 rounded-2xl shadow-[0_4px_30px_rgba(0,0,0,0.2)]">
+              <div className="flex items-center gap-1 bg-[#fffdf8]/95 backdrop-blur-md border border-[#17140f]/22 p-1 shadow-[0_14px_30px_-16px_rgba(60,30,10,0.3)]">
                 <button
                   onClick={() => navigate("/my-scans")}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-neutral-300 hover:text-white bg-transparent border-none cursor-pointer transition-colors"
+                  className="px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#6d665a] hover:text-[#17140f] bg-transparent border-none cursor-pointer transition-colors"
                 >
                   My Scans
                 </button>
                 <button
                   onClick={() => navigate("/settings")}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-neutral-300 hover:text-white bg-transparent border-none cursor-pointer transition-colors"
+                  className="px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#6d665a] hover:text-[#17140f] bg-transparent border-none cursor-pointer transition-colors"
                 >
                   Settings
                 </button>
                 <button
                   onClick={signOut}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-neutral-400 hover:text-red-400 bg-transparent border-none cursor-pointer transition-colors"
+                  className="px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#6d665a] hover:text-[#c9341c] bg-transparent border-none cursor-pointer transition-colors"
                 >
                   Sign Out
                 </button>
               </div>
             ) : (
-              <button
-                onClick={() => navigate("/auth/signin")}
-                className="flex items-center justify-center h-10 px-4 rounded-xl bg-card/65 backdrop-blur-2xl border border-border/80 shadow-[0_4px_30px_rgba(0,0,0,0.2)] hover:border-primary/80 hover:text-primary text-muted-foreground font-semibold text-xs active:scale-95 transition-all cursor-pointer"
-              >
-                Sign In
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => navigate("/auth/signin")}
+                  className="flex items-center justify-center h-[38px] px-4 bg-[#fffdf8]/95 backdrop-blur-md border border-[#17140f]/22 shadow-[0_14px_30px_-16px_rgba(60,30,10,0.3)] hover:border-[#e5452b] hover:text-[#17140f] text-[#6d665a] font-mono text-[10.5px] uppercase tracking-[0.14em] active:scale-95 transition-all cursor-pointer"
+                >
+                  Sign In
+                </button>
+                <button
+                  onClick={() => navigate("/contact")}
+                  className="ts-split-btn shadow-[0_14px_30px_-16px_rgba(60,30,10,0.3)]"
+                >
+                  <span className="ts-split-btn__l">Talk to us</span>
+                  <span className="ts-split-btn__a">→</span>
+                </button>
+              </div>
             )}
           </div>
 
-          {/* â”€â”€ Breadcrumbs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-          <div className="absolute top-6 left-[248px] z-[1000] hidden lg:block bg-card/65 backdrop-blur-2xl border border-border/80 px-4 py-2.5 rounded-2xl shadow-[0_4px_30px_rgba(0,0,0,0.2)] hover:border-primary/40 hover:shadow-[0_0_15px_rgba(255,107,0,0.15)] transition-all duration-300">
+          {/* ── Breadcrumbs (Tessel Mono) ── */}
+          <div className="absolute top-5 left-[190px] z-[1000] hidden xl:flex items-center h-[38px] bg-[#fffdf8]/95 backdrop-blur-md border border-[#17140f]/22 px-3.5 shadow-[0_14px_30px_-16px_rgba(60,30,10,0.28)]">
             <Breadcrumb>
-              <BreadcrumbList>
+              <BreadcrumbList className="font-mono text-[10px] uppercase tracking-[0.14em]">
                 <BreadcrumbItem>
-                  <BreadcrumbLink onClick={() => navigate("/")} className="cursor-pointer hover:text-primary transition-colors text-xs font-semibold">Home</BreadcrumbLink>
+                  <BreadcrumbLink onClick={() => navigate("/")} className="cursor-pointer text-[#6d665a] hover:text-[#e5452b] transition-colors">Home</BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                  <BreadcrumbPage className="text-xs font-semibold text-foreground/80">Rooftop Editor</BreadcrumbPage>
+                  <BreadcrumbPage className="text-[#17140f] font-semibold">Rooftop Desk</BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
@@ -1790,12 +1804,12 @@ const MapPage = () => {
             className="absolute top-[max(1rem,env(safe-area-inset-top))] sm:top-6 left-14 sm:left-1/2 right-3 sm:right-auto sm:-translate-x-1/2 sm:w-[560px] z-[1000]"
           >
             <div
-              className={`flex items-center transition-all duration-200 ease-out rounded-2xl border border-white/20 bg-neutral-950/85 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.4)] focus-within:border-[#FF6600]/80 focus-within:ring-2 focus-within:ring-[#FF6600]/25 overflow-hidden ${searchError ? "ring-2 ring-destructive" : ""
-                } ${showSuggestions && suggestions.length > 0 ? "rounded-b-none" : ""}`}
+              className={`flex items-center p-1 transition-all duration-200 ease-out border border-[#17140f]/25 bg-[#fffdf8] backdrop-blur-md shadow-[0_18px_40px_-18px_rgba(60,30,10,0.35)] focus-within:border-[#e5452b] overflow-hidden ${searchError ? "ring-2 ring-destructive" : ""
+                }`}
               role="search"
               aria-label="Location search"
             >
-              <div className="pl-4 text-white/50" aria-hidden="true">
+              <div className="pl-3 text-[#6d665a]" aria-hidden="true">
                 <Search className="w-4 h-4" />
               </div>
               <input
@@ -1806,7 +1820,7 @@ const MapPage = () => {
                 onKeyDown={handleSearchKeyDown}
                 onFocus={() => { if (suggestions.length > 0 && query.length >= 2) setShowSuggestions(true); }}
                 placeholder={t("map.searchPlaceholder", "Search address, landmark or city...")}
-                className="flex-1 bg-transparent border-0 outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 px-3 py-3 text-[14px] font-medium text-white placeholder:text-white/45"
+                className="flex-1 bg-transparent border-0 outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 px-3 py-2 text-[13.5px] font-normal text-[#17140f] placeholder:text-[#8c8374]"
                 aria-label="Search for a location"
                 autoComplete="off"
                 role="combobox"
@@ -1828,31 +1842,31 @@ const MapPage = () => {
                       voice.start(lang);
                     }
                   }}
-                  className={`w-9 h-9 rounded-xl mr-1 flex items-center justify-center shrink-0 transition-colors ${voice.listening
-                      ? "text-red-500 bg-red-500/10 animate-pulse"
-                      : "text-white/50 hover:text-white hover:bg-white/10"
+                  className={`w-9 h-9 mr-1 flex items-center justify-center shrink-0 transition-colors ${voice.listening
+                    ? "text-[#e5452b] bg-[#e5452b]/10 animate-pulse"
+                    : "text-[#6d665a] hover:text-[#17140f] hover:bg-[#f5f1e8]"
                     }`}
                   aria-label={voice.listening ? "Stop voice input" : "Start voice input"}
                   title={voice.listening ? "Listening… tap to stop" : "Voice search"}
                 >
-                  {voice.listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4 text-white/70" />}
+                  {voice.listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4 text-[#6d665a]" />}
                 </button>
               )}
               <button
                 type="button"
                 onClick={handleSearch}
                 disabled={searching}
-                className="m-1.5 px-4 sm:px-5 h-9 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-150 ease-out disabled:opacity-70 flex items-center gap-1.5 shrink-0 border-none outline-none cursor-pointer bg-[#FF6600] text-black hover:bg-orange-500 shadow-md active:scale-[0.97]"
+                className="ts-split-btn disabled:opacity-70 shrink-0"
                 aria-label="Search"
               >
-                {searching ? (
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                ) : (
-                  <>
-                    <Search className="w-3.5 h-3.5 sm:hidden" aria-hidden="true" />
-                    <span className="hidden sm:inline">{t("map.search", "Search")}</span>
-                  </>
-                )}
+                <span className="ts-split-btn__l">
+                  {searching ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <span>{t("map.search", "Search")}</span>
+                  )}
+                </span>
+                <span className="ts-split-btn__a">→</span>
               </button>
             </div>
 
@@ -1860,7 +1874,7 @@ const MapPage = () => {
             {showSuggestions && suggestions.length > 0 && (
               <div
                 id="search-suggestions"
-                className="border-x border-b rounded-b-2xl shadow-float overflow-hidden backdrop-blur bg-black/90 border-white/10 text-white"
+                className="border-x border-b border-[#17140f]/22 shadow-[0_24px_48px_-20px_rgba(60,30,10,0.34)] overflow-hidden bg-[#fffdf8] text-[#17140f]"
                 role="listbox"
                 aria-label="Location suggestions"
               >
@@ -1871,16 +1885,16 @@ const MapPage = () => {
                       key={s.place_id}
                       id={`suggestion-${index}`}
                       onClick={() => handleSuggestionClick(s)}
-                      className={`w-full text-left px-4 py-3 border-b flex items-start gap-3 transition-colors border-white/5 hover:bg-white/10 text-white/95 ${activeSuggestion === index ? "bg-white/10" : ""
+                      className={`w-full text-left px-4 py-2.5 border-b flex items-start gap-3 transition-colors border-[#17140f]/10 hover:bg-[#f5f1e8] text-[#17140f] ${activeSuggestion === index ? "bg-[#f5f1e8]" : ""
                         }`}
                       role="option"
                       aria-selected={activeSuggestion === index}
                     >
-                      <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                      <MapPin className="w-4 h-4 text-[#e5452b] shrink-0 mt-0.5" />
                       <div className="flex-1 min-w-0">
-                        <div className="text-[13px] font-semibold truncate text-white">{main}</div>
+                        <div className="text-[13px] font-medium truncate text-[#17140f]">{main}</div>
                         {secondary && (
-                          <div className="text-[10px] truncate mt-0.5 text-white/50">{secondary}</div>
+                          <div className="text-[10.5px] truncate mt-0.5 text-[#6d665a]">{secondary}</div>
                         )}
                       </div>
                     </button>
@@ -1907,40 +1921,40 @@ const MapPage = () => {
             )}
           </div>
 
-          {/* ── Bottom-right floating controls bar (Help, Controls toggle, GPS locator) ── */}
-          <div className="absolute bottom-20 right-3 sm:bottom-6 sm:right-4 z-[1005] flex flex-col sm:flex-row items-center gap-2">
+          {/* ── Bottom-right floating controls bar (Tessel Cream & Ink) ── */}
+          <div className="absolute bottom-20 right-3 sm:bottom-6 sm:right-4 z-[1005] flex flex-col sm:flex-row items-center gap-1.5">
             <button
               type="button"
               onClick={() => startTour(getRooftopTourPhase({ hasSearched, drawState }), true)}
-              className="grid h-10 w-10 place-items-center rounded-xl border border-white/15 bg-black/75 text-white/80 shadow-lg backdrop-blur-xl transition-[background-color,color,transform] duration-200 ease-out hover:bg-black/90 hover:text-white active:scale-[0.97] cursor-pointer"
+              className="grid h-10 w-10 place-items-center border border-[#17140f]/22 bg-[#fffdf8]/95 text-[#17140f] shadow-[0_14px_30px_-16px_rgba(60,30,10,0.3)] backdrop-blur-md transition hover:border-[#e5452b] hover:text-[#e5452b] active:scale-[0.97] cursor-pointer"
               aria-label="Open guided tour"
               title="Open guided tour"
             >
-              <HelpCircle className="h-4 w-4 text-[#ff8b3d]" />
+              <HelpCircle className="h-4 w-4 text-[#e5452b]" />
             </button>
 
             <button
               type="button"
               onClick={() => setSidebarExpanded((open) => !open)}
               data-tour="workspace-toggle"
-              className="flex h-10 items-center gap-2 rounded-xl border border-white/15 bg-black/75 px-3 text-xs font-semibold text-white/80 shadow-lg backdrop-blur-xl transition-[background-color,color,transform] duration-200 ease-out hover:bg-black/90 hover:text-white active:scale-[0.97] cursor-pointer"
+              className="flex h-10 items-center gap-2 border border-[#17140f]/22 bg-[#fffdf8]/95 px-3.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#17140f] shadow-[0_14px_30px_-16px_rgba(60,30,10,0.3)] backdrop-blur-md transition hover:border-[#e5452b] active:scale-[0.97] cursor-pointer"
               aria-label={sidebarExpanded ? "Close mapping controls" : "Open mapping controls"}
             >
-              <Sliders className="h-4 w-4 text-[#ff8b3d]" />
+              <Sliders className="h-3.5 w-3.5 text-[#e5452b]" />
               <span className="hidden md:inline">{sidebarExpanded ? "Hide controls" : "Map controls"}</span>
             </button>
 
             <button
               onClick={handleLocateMe}
               disabled={locating}
-              className="w-10 h-10 bg-black/75 backdrop-blur-xl border border-white/15 shadow-lg rounded-xl flex items-center justify-center hover:bg-black/90 hover:border-primary/80 hover:text-primary active:scale-95 transition-all disabled:opacity-60 cursor-pointer"
+              className="w-10 h-10 bg-[#fffdf8]/95 backdrop-blur-md border border-[#17140f]/22 shadow-[0_14px_30px_-16px_rgba(60,30,10,0.3)] flex items-center justify-center hover:border-[#e5452b] hover:text-[#e5452b] active:scale-95 transition-all disabled:opacity-60 cursor-pointer"
               aria-label="Find my location"
               title="Find my location"
             >
               {locating ? (
-                <Loader2 className="w-4.5 h-4.5 text-primary animate-spin" />
+                <Loader2 className="w-4 h-4 text-[#e5452b] animate-spin" />
               ) : (
-                <LocateFixed className="w-4.5 h-4.5 text-white/80 hover:text-primary transition-colors" />
+                <LocateFixed className="w-4 h-4 text-[#17140f] hover:text-[#e5452b] transition-colors" />
               )}
             </button>
           </div>
@@ -1958,14 +1972,14 @@ const MapPage = () => {
 
           <Card
             data-tour="drawing-workspace"
-            className={`absolute top-[100px] bottom-20 right-4 w-[360px] z-[1000] border border-white/10 shadow-2xl flex flex-col overflow-hidden rounded-3xl transition-[opacity,transform] duration-240 ease-out bg-[#0A0A0A]/90 backdrop-blur-2xl ${sidebarExpanded ? "opacity-100 translate-x-0" : "opacity-0 translate-x-[40px] pointer-events-none"
+            className={`absolute top-[88px] bottom-20 right-4 w-[360px] z-[1000] border border-[#17140f]/24 shadow-[0_28px_60px_-24px_rgba(60,30,10,0.4)] flex flex-col overflow-hidden transition-[opacity,transform] duration-240 ease-out bg-[#fffdf8]/97 text-[#17140f] backdrop-blur-md ${sidebarExpanded ? "opacity-100 translate-x-0" : "opacity-0 translate-x-[40px] pointer-events-none"
               }`}
             onMouseDown={(e) => e.stopPropagation()}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Sidebar header */}
-            <CardHeader className="p-5 border-b border-white/10 bg-black/40 shrink-0">
+            <CardHeader className="p-5 border-b border-[#17140f]/14 bg-[#f5f1e8]/80 shrink-0">
               <div className="flex justify-between items-start">
                 <div className="space-y-1">
                   <div className="text-[10px] font-extrabold text-[#FF6600] uppercase tracking-widest flex items-center gap-1 font-mono">
@@ -2198,10 +2212,10 @@ const MapPage = () => {
                           }} />
                           <div
                             className={`w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-bold transition-all duration-300 relative z-10 ${isActive && polygons.length > 0
-                                ? "bg-gradient-to-br from-primary to-amber-500 text-black shadow-[0_0_12px_rgba(255,107,0,0.4)] ring-4 ring-primary/25 scale-110"
-                                : isCompleted
-                                  ? "bg-emerald-500 text-white shadow-[0_0_10px_rgba(34,197,94,0.3)]"
-                                  : "bg-muted text-muted-foreground group-hover:bg-muted/80"
+                              ? "bg-gradient-to-br from-primary to-amber-500 text-black shadow-[0_0_12px_rgba(255,107,0,0.4)] ring-4 ring-primary/25 scale-110"
+                              : isCompleted
+                                ? "bg-emerald-500 text-white shadow-[0_0_10px_rgba(34,197,94,0.3)]"
+                                : "bg-muted text-muted-foreground group-hover:bg-muted/80"
                               }`}
                           >
                             {isCompleted ? <Check className="w-3.5 h-3.5" /> : step.num}
@@ -2473,8 +2487,8 @@ const MapPage = () => {
                             type="button"
                             onClick={() => setAzimuth(a)}
                             className={`py-1 text-[10px] font-bold rounded-lg transition-all ${azimuth === a
-                                ? "bg-primary text-black shadow-sm"
-                                : "bg-muted text-muted-foreground hover:bg-muted/80"
+                              ? "bg-primary text-black shadow-sm"
+                              : "bg-muted text-muted-foreground hover:bg-muted/80"
                               }`}
                           >
                             {AZIMUTH_LABELS[a]}
@@ -2506,8 +2520,8 @@ const MapPage = () => {
                             type="button"
                             onClick={() => setBackupMode(o.v)}
                             className={`py-1.5 px-1 rounded-lg text-[10px] font-bold transition-all flex flex-col items-center justify-center ${backupMode === o.v
-                                ? "bg-primary text-black shadow-sm"
-                                : "bg-muted text-muted-foreground hover:bg-muted/80"
+                              ? "bg-primary text-black shadow-sm"
+                              : "bg-muted text-muted-foreground hover:bg-muted/80"
                               }`}
                           >
                             <span>{o.label}</span>
@@ -2766,7 +2780,7 @@ const MapPage = () => {
 
           {/* ── Left Zoom & Mode Controls ── */}
           <div
-            className="absolute bottom-6 left-16 z-[1000] flex h-10 items-center rounded-xl border border-white/15 bg-black/70 p-1 shadow-lg backdrop-blur-xl"
+            className="absolute bottom-6 left-16 z-[1000] flex h-10 items-center border border-[#17140f]/25 bg-[#fffdf8] p-1 shadow-md"
             role="group"
             aria-label="Map style"
             data-testid="basemap-selector"
@@ -2785,15 +2799,15 @@ const MapPage = () => {
                   setBasemap(option.id);
                 }}
                 className={`h-8 px-2.5 text-[11px] font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97] sm:px-3 ${basemap === option.id
-                    ? "rounded-lg bg-[#FF6600] text-black"
-                    : "text-white/65 hover:text-white"
+                  ? "bg-[#e5452b] text-white font-mono uppercase tracking-[0.1em]"
+                  : "text-[#6d665a] hover:text-[#17140f]"
                   }`}
                 aria-pressed={basemap === option.id}
               >
                 {option.label}
               </button>
             ))}
-            <div className="mx-1 h-4 w-px bg-white/20" />
+            <div className="mx-1 h-4 w-px bg-[#17140f]/15" />
             <button
               type="button"
               onMouseDown={(e) => e.stopPropagation()}
@@ -2802,8 +2816,8 @@ const MapPage = () => {
                 setViewMode("2d");
               }}
               className={`h-8 px-2.5 text-[11px] font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97] sm:px-3 ${viewMode === "2d"
-                  ? "rounded-lg bg-white/25 text-white font-bold"
-                  : "text-white/65 hover:text-white"
+                ? "bg-[#17140f] text-white font-mono uppercase tracking-[0.1em]"
+                : "text-[#6d665a] hover:text-[#17140f]"
                 }`}
               title="Switch to 2D Drawing Canvas"
             >
@@ -2818,8 +2832,8 @@ const MapPage = () => {
                 handleSwitchTo3D();
               }}
               className={`h-8 px-2.5 text-[11px] font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97] sm:px-3 ${viewMode === "3d"
-                  ? "rounded-lg bg-[#38bdf8] text-black font-bold shadow-sm"
-                  : "text-white/65 hover:text-white"
+                ? "bg-[#e5452b] text-white font-mono uppercase tracking-[0.1em]"
+                : "text-[#6d665a] hover:text-[#17140f]"
                 }`}
               title="Switch to Interactive 3D Model"
             >
@@ -2954,7 +2968,7 @@ const MapPage = () => {
 
           {showLoadingOverlay && (
             <div
-              className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#050505] text-white p-6 animate-in fade-in duration-300"
+              className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#f5f1e8] text-[#17140f] p-6 animate-in fade-in duration-300"
               style={{
                 backgroundImage: "radial-gradient(circle at center, rgba(255,102,0,0.06) 0%, transparent 65%)",
                 ["--flux-from" as any]: "#FF6600",

@@ -96,28 +96,29 @@ import TimeOfUseCard from "@/components/TimeOfUseCard";
 import RooftopARViewer from "@/components/RooftopARViewer";
 import SolarSimulator from "@/components/SolarSimulator";
 import MarketplaceConfigurator from "@/components/marketplace/MarketplaceConfigurator";
+import { TesselAgentFlow, TesselHatchedStatCard } from "@/components/ui/tessel-primitives";
 import { recommendBattery, type BackupMode } from "@/lib/battery-calc";
 
 // ─── Color tokens from code.html ─────────────────────────────
 // ─── Institutional Design Tokens ─────────────────────────────
 const C = {
-  // Surfaces (Daylight Architectural Light Mode)
-  background: "#FAF9F6",
-  charcoal: "#FFFFFF",
-  surfaceVariant: "#F3F2EE",
-  surfaceContainerHigh: "#FFFFFF",
+  // Surfaces (Tessel Desk Warm Cream Dossier)
+  background: "#f5f1e8",
+  charcoal: "#fffdf8",
+  surfaceVariant: "#efeae0",
+  surfaceContainerHigh: "#fffdf8",
   // Borders
-  outlineVariant: "rgba(15, 23, 42, 0.10)",
-  outline: "rgba(15, 23, 42, 0.18)",
+  outlineVariant: "rgba(23, 20, 15, 0.14)",
+  outline: "rgba(23, 20, 15, 0.24)",
   // Text
-  onSurface: "#0F172A",
-  onSurfaceVariant: "#334155",
-  mutedSand: "#64748B",
+  onSurface: "#17140f",
+  onSurfaceVariant: "#4a443b",
+  mutedSand: "#6d665a",
   // Accents
-  primary: "#FF6600",   // Solar Orange
-  primaryContainer: "#EA580C",
-  secondary: "#059669",   // emerald — positive values
-  error: "#DC2626",   // red — negative / warning
+  primary: "#e5452b",   // Tessel Vermilion
+  primaryContainer: "#c9341c",
+  secondary: "#2a9a63",   // Tessel Emerald
+  error: "#c9341c",
   // Text on accent surfaces
   onPrimary: "#FFFFFF",
   onSecondary: "#FFFFFF",
@@ -1456,6 +1457,38 @@ const ResultsPage = () => {
             tariffInr={tariff ?? 8.5}
             locationLabel={data.location?.label || "Your City"}
             scanId={searchParams.get("scan") || undefined}
+          />
+
+          {/* ── Tessel Hatched Exponential Curve Yield Summary ── */}
+          <TesselHatchedStatCard
+            eyebrow="01 / 25-Year Yield Trajectory"
+            title="Compounding rooftop return."
+            subtitle="NASA POWER irradiance & 4.5% tariff escalation modeled across 25 years."
+            stats={[
+              { value: `${(model.installedKw ?? 0).toFixed(1)} kWp`, label: "recommended array capacity" },
+              { value: `₹${Math.round((model.yearlySavings?.[0] ?? 0) / 1000)}K`, label: "estimated Year-1 bill savings" },
+              { value: `₹${((model.subsidyInr ?? 0) / 1000).toFixed(0)}K`, label: "PM Surya Ghar DBT subsidy" },
+              { value: `~${(model.paybackPeriod ?? 0).toFixed(1)} yr`, label: "projected simple break-even" },
+            ]}
+          />
+
+          {/* ── Tessel Agent Canvas Dossier Telemetry Flow ── */}
+          <TesselAgentFlow
+            eyebrow="02 / Live Rooftop Dossier Pipeline"
+            heading="How your satellite telemetry becomes an investment-grade solar dossier."
+            panelHeaders={["01 / Site inputs", "02 / SolarScan Agent", "03 / Bankable outputs"]}
+            chips={["NASA", "GIS", "DBT"]}
+            leftNodes={[
+              { tag: "Location", title: data.location?.label || "Traced rooftop polygon" },
+              { tag: "Irradiance", title: `${Math.round(model.baseAnnualKwh ?? 0).toLocaleString("en-IN")} kWh/yr modeled yield` },
+              { tag: "DISCOM Tariff", title: `₹${(tariff ?? 8.5).toFixed(2)}/kWh slab rate` },
+            ]}
+            rightNodes={[
+              { title: `${(model.installedKw ?? 0).toFixed(1)} kWp Array`, sub: `${pCount} panels · ALMM Tier-1` },
+              { title: `₹${((model.subsidyInr ?? 0) / 1000).toFixed(0)}K DBT Subsidy`, sub: "PM Surya Ghar + State rules" },
+              { title: "8-Page PDF Dossier", sub: "25-yr balance sheet & specs" },
+              { title: "MNRE EPC Match", sub: "Direct marketplace pricing" },
+            ]}
           />
 
           {unlocked ? (

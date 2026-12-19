@@ -218,8 +218,8 @@ export function Header() {
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-[100] bg-[#f5f1e8]/95 backdrop-blur-md transition-shadow duration-300",
-        scrolled ? "shadow-[0_1px_0_rgba(23,20,15,.18),0_18px_30px_-26px_rgba(60,30,10,.35)]" : "border-b border-[#17140f]/10"
+        "sticky top-0 z-[100] bg-[#f5f1e8]/95 backdrop-blur-md transition-shadow duration-300",
+        scrolled ? "shadow-[0_1px_0_rgba(23,20,15,.18),0_18px_30px_-26px_rgba(60,30,10,.35)]" : "border-b border-[#17140f]/12"
       )}
     >
       <nav

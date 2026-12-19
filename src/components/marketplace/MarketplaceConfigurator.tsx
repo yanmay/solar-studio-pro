@@ -187,20 +187,28 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
   return (
     <section
       aria-label="Interactive Solar Marketplace Configurator"
-      className="rounded-3xl border border-slate-200 bg-white shadow-sm p-5 sm:p-7 shadow-2xl sp-fade-up"
+      className="border border-[#17140f]/20 bg-[#fffdf8] shadow-[0_24px_50px_-30px_rgba(60,30,10,0.28)] sp-fade-up"
     >
+      {/* Tessel 3-column dossier header strip */}
+      <div className="hidden sm:grid grid-cols-3 border-b border-[#17140f]/12 bg-[#f5f1e8] px-6 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#6d665a]">
+        <span>01 / Direct configurator</span>
+        <span className="text-center">02 / SolarScan Agent Desk</span>
+        <span className="text-right">03 / Price locked 14 days</span>
+      </div>
+
+      <div className="p-5 sm:p-7">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[#17140f]/12">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6600]/35 bg-[#FF6600]/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#EA580C] mb-2">
+          <span className="inline-flex items-center gap-1.5 border border-[#e5452b]/35 bg-[#e5452b]/10 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#c9341c] mb-2">
             <Sparkles className="w-3 h-3" /> Direct Marketplace Configurator
           </span>
-          <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+          <h2 className="text-xl sm:text-2xl font-medium tracking-[-0.025em] text-[#17140f]">
             Customize your system &amp; lock direct pricing
           </h2>
         </div>
-        <div className="flex items-center gap-2 text-xs text-slate-600 font-mono">
-          <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+        <div className="flex items-center gap-2 text-xs text-[#6d665a] font-mono">
+          <ShieldCheck className="w-4 h-4 text-[#2a9a63] shrink-0" />
           <span>ALMM Tier-1 · Zero Salesman Markup</span>
         </div>
       </div>
@@ -580,17 +588,21 @@ export const MarketplaceConfigurator: React.FC<MarketplaceConfiguratorProps> = (
               <button
                 type="button"
                 onClick={() => setOrderOpen(true)}
-                className="w-full flex items-center justify-center gap-2 rounded-full bg-[#FF6600] px-5 py-3.5 text-sm font-extrabold text-white hover:bg-[#FF7A1F] transition-all shadow-[0_0_24px_rgba(255,102,0,0.3)] cursor-pointer"
+                className="ts-split-btn w-full justify-between"
               >
-                <Lock className="w-4 h-4" />
-                Lock Price &amp; Match Vetted Local Installer
+                <span className="ts-split-btn__l flex-1 justify-center gap-2">
+                  <Lock className="w-3.5 h-3.5" />
+                  Lock Price &amp; Match Vetted Local Installer
+                </span>
+                <span className="ts-split-btn__a">→</span>
               </button>
-              <p className="text-center text-[11px] text-slate-500">
+              <p className="text-center text-[11px] text-[#6d665a]">
                 ₹0 upfront · Your details are shared only with your matched MNRE EPC
               </p>
             </div>
           )}
         </div>
+      </div>
       </div>
     </section>
   );

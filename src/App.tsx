@@ -66,7 +66,23 @@ function RouteMotion({ children }: { children: ReactNode }) {
     };
   }, [location.pathname]);
 
-  return <div id="app-content" ref={rootRef} className="min-h-[100dvh] w-full max-w-full overflow-x-clip" tabIndex={-1}>{children}</div>;
+  const isHomeOrPrint =
+    location.pathname === "/" || location.search.includes("print=1");
+
+  return (
+    <div
+      id="app-content"
+      ref={rootRef}
+      className={
+        isHomeOrPrint
+          ? "min-h-[100dvh] w-full max-w-full overflow-x-clip"
+          : "ts-app-frame min-h-[100dvh] w-full max-w-full overflow-x-clip"
+      }
+      tabIndex={-1}
+    >
+      {isHomeOrPrint ? children : <div className="ts-app-frame__inner">{children}</div>}
+    </div>
+  );
 }
 
 // Code-split the heavy routes

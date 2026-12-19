@@ -22,77 +22,89 @@ export function HTMLPrintView({ report }: HTMLPrintViewProps) {
   });
 
   return (
-    <div className="min-h-screen bg-neutral-900 text-neutral-100 p-4 sm:p-8 print:p-0 print:bg-white print:text-black">
-      {/* Top QA Banner (hidden when printing) */}
-      <div className="max-w-[794px] mx-auto mb-6 p-4 rounded-xl bg-neutral-800 border border-neutral-700 flex justify-between items-center print:hidden">
+    <div className="min-h-screen bg-[#f5f1e8] text-[#17140f] p-4 sm:p-8 print:p-0 print:bg-white print:text-black">
+      {/* Top Tessel Print Bar (hidden when printing) */}
+      <div className="max-w-[794px] mx-auto mb-6 p-4 border border-[#17140f]/20 bg-[#fffdf8] flex justify-between items-center print:hidden">
         <div>
-          <span className="inline-block px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-[#FF6600]/20 text-[#FF6600]">
-            QA Print Preview (?print=1)
+          <span className="inline-block px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] bg-[#c4ecd6] text-[#1e5c3e]">
+            SolarScan Dossier Preview (?print=1)
           </span>
-          <p className="text-xs text-neutral-400 mt-1">
-            Visual inspection surface for Phase 3b (8-page investment-grade prospectus). Layout mirrors @react-pdf/renderer output.
+          <p className="text-xs text-[#6d665a] mt-1">
+            8-page investment-grade rooftop feasibility prospectus. Mirrors @react-pdf/renderer output.
           </p>
         </div>
         <button
           onClick={() => window.print()}
-          className="px-4 py-2 bg-[#FF6600] text-black text-xs font-bold rounded-lg hover:bg-[#FF7A1A] cursor-pointer transition-colors"
+          className="ts-split-btn"
         >
-          Print / Save PDF
+          <span className="ts-split-btn__l">Print / Save PDF</span>
+          <span className="ts-split-btn__a">→</span>
         </button>
       </div>
 
-      {/* ── PAGE 1: COVER PAGE (A4: 210mm x 297mm or 794px x 1123px at 96 DPI) ── */}
-      <div className="max-w-[794px] min-h-[1123px] mx-auto bg-[#0A0A0A] text-white flex flex-col justify-between p-12 mb-8 shadow-2xl relative overflow-hidden print:shadow-none print:m-0 print:break-after-page">
-        {/* Top Accent Line */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-[#FF6600]" />
+      {/* ── PAGE 1: COVER PAGE (A4: 794px x 1123px) — Tessel Dossier Edition ── */}
+      <div className="max-w-[794px] min-h-[1123px] mx-auto bg-[#fffdf8] text-[#17140f] border border-[#17140f]/22 flex flex-col justify-between p-12 mb-8 shadow-[0_24px_60px_-28px_rgba(60,30,10,0.3)] relative overflow-hidden print:shadow-none print:border-0 print:m-0 print:break-after-page">
+        {/* Top Vermilion Accent Frame Bar */}
+        <div className="absolute top-0 left-0 right-0 h-2 bg-[#e5452b]" />
 
         {/* Header */}
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[#FF6600] flex items-center justify-center font-bold text-black text-lg">
-            S
+        <div className="flex items-center justify-between border-b border-[#17140f]/12 pb-6">
+          <div className="flex items-center gap-3">
+            <svg width="34" height="26" viewBox="18 26 64 45" fill="none" aria-hidden="true">
+              <path d="M 21.5 67 L 58.5 30 L 76.5 48 L 67.1 48 L 58.5 39.4 L 30.9 67 Z" fill="#17140f" />
+              <polygon points="55,49 65.5,49 57.5,57 47,57" fill="#FF6600" />
+              <polygon points="67.5,49 78,49 70,57 59.5,57" fill="#FF6600" />
+              <polygon points="47,59 57.5,59 49.5,67 39,67" fill="#FF6600" />
+            </svg>
+            <div>
+              <h1 className="text-lg font-semibold tracking-[-0.02em] text-[#17140f]">
+                SolarScan <span className="text-[#e5452b]">AI</span>
+              </h1>
+              <p className="font-mono text-[10px] tracking-[0.16em] text-[#6d665a] uppercase">
+                Rooftop Solar Operations Desk
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-lg font-bold tracking-tight">SolarScan AI</h1>
-            <p className="text-[10px] tracking-widest text-neutral-400 uppercase">Rooftop Solar Intelligence</p>
-          </div>
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6d665a]">
+            {dateStr}
+          </span>
         </div>
 
         {/* Hero Section */}
         <div className="my-auto py-12">
-          <div className="inline-block px-3 py-1 rounded-full bg-[#FF6600]/15 text-[#FF6600] text-[10px] font-bold tracking-widest uppercase mb-4">
-            Solar Feasibility Report
+          <div className="inline-block px-2.5 py-1 border border-[#e5452b]/35 bg-[#e5452b]/10 text-[#c9341c] font-mono text-[10px] font-semibold tracking-[0.16em] uppercase mb-5">
+            01 / Solar Feasibility Dossier
           </div>
-          <div className="w-12 h-1 bg-[#2BD4A0] rounded mb-6" />
 
-          <h2 className="text-4xl sm:text-5xl font-extrabold leading-tight tracking-tight max-w-xl text-white mb-4">
+          <h2 className="text-4xl sm:text-5xl font-medium leading-[1.08] tracking-[-0.035em] max-w-xl text-[#17140f] mb-4">
             Your roof can save{" "}
-            <span className="text-[#FF6600]">{inrLakhs(financial.year1SavingInr)}</span>
+            <span className="text-[#e5452b]">{inrLakhs(financial.year1SavingInr)}</span>
             {" "}every year.
           </h2>
-          <p className="text-neutral-400 text-sm max-w-lg mb-10">{site.address}</p>
+          <p className="text-[#6d665a] text-sm max-w-lg mb-10">{site.address}</p>
 
           {/* Key Metrics Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="bg-[#141414] border border-neutral-800 rounded-xl p-4">
-              <span className="block text-[10px] text-neutral-400 font-bold uppercase tracking-wider mb-1">System Size</span>
-              <span className="text-2xl font-bold text-white">{system.installedKw.toFixed(1)}</span>
-              <span className="block text-xs text-[#2BD4A0] mt-0.5">kWp installed</span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 border-l border-t border-[#17140f]/20">
+            <div className="bg-[#f5f1e8] border-r border-b border-[#17140f]/20 p-4">
+              <span className="block font-mono text-[9.5px] text-[#6d665a] uppercase tracking-[0.14em] mb-1">System Size</span>
+              <span className="text-2xl font-medium text-[#17140f] tabular-nums">{system.installedKw.toFixed(1)}</span>
+              <span className="block text-xs text-[#2a9a63] mt-0.5">kWp installed</span>
             </div>
-            <div className="bg-[#141414] border border-neutral-800 rounded-xl p-4">
-              <span className="block text-[10px] text-neutral-400 font-bold uppercase tracking-wider mb-1">Payback</span>
-              <span className="text-2xl font-bold text-white">{financial.paybackPeriod.toFixed(1)}</span>
-              <span className="block text-xs text-[#2BD4A0] mt-0.5">years to break-even</span>
+            <div className="bg-[#f5f1e8] border-r border-b border-[#17140f]/20 p-4">
+              <span className="block font-mono text-[9.5px] text-[#6d665a] uppercase tracking-[0.14em] mb-1">Payback</span>
+              <span className="text-2xl font-medium text-[#17140f] tabular-nums">{financial.paybackPeriod.toFixed(1)}</span>
+              <span className="block text-xs text-[#2a9a63] mt-0.5">years to break-even</span>
             </div>
-            <div className="bg-[#141414] border border-neutral-800 rounded-xl p-4">
-              <span className="block text-[10px] text-neutral-400 font-bold uppercase tracking-wider mb-1">Govt Subsidy</span>
-              <span className="text-2xl font-bold text-white">
+            <div className="bg-[#f5f1e8] border-r border-b border-[#17140f]/20 p-4">
+              <span className="block font-mono text-[9.5px] text-[#6d665a] uppercase tracking-[0.14em] mb-1">Govt Subsidy</span>
+              <span className="text-2xl font-medium text-[#17140f] tabular-nums">
                 {financial.subsidyInr > 0 ? inrLakhs(financial.subsidyInr) : "N/A"}
               </span>
-              <span className="block text-xs text-[#2BD4A0] mt-0.5">PM Surya Ghar</span>
+              <span className="block text-xs text-[#2a9a63] mt-0.5">PM Surya Ghar</span>
             </div>
-            <div className="bg-[#141414] border border-neutral-800 rounded-xl p-4">
-              <span className="block text-[10px] text-neutral-400 font-bold uppercase tracking-wider mb-1">25-Yr Savings</span>
-              <span className="text-2xl font-bold text-white">{inrLakhs(financial.savings25yrInr)}</span>
+            <div className="bg-[#f5f1e8] border-r border-b border-[#17140f]/20 p-4">
+              <span className="block font-mono text-[9.5px] text-[#6d665a] uppercase tracking-[0.14em] mb-1">25-Yr Savings</span>
+              <span className="text-2xl font-medium text-[#17140f] tabular-nums">{inrLakhs(financial.savings25yrInr)}</span>
               <span className="block text-xs text-[#2BD4A0] mt-0.5">cumulative</span>
             </div>
           </div>

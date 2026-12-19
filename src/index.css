@@ -20,61 +20,77 @@
     --z-modal: 60;
     --z-toast: 70;
 
-    --font-editorial-serif: 'Outfit', system-ui, sans-serif;
-    --font-editorial-sans: 'Outfit', system-ui, sans-serif;
+    --font-editorial-serif: "Inter", "Helvetica Neue", system-ui, sans-serif;
+    --font-editorial-sans: "Inter", "Helvetica Neue", system-ui, sans-serif;
 
-    /* Brand gradients - Gold/amber sun gradients */
-    --brand-gradient-hero: linear-gradient(135deg, #FF6600 0%, #FF8B3D 100%);
-    --brand-gradient-subtle: linear-gradient(135deg, #121212 0%, #0A0A0A 100%);
+    /* Tessel Desk Global Tokens */
+    --td-frame: #e5452b;
+    --td-page: #f5f1e8;
+    --td-card: #fffdf8;
+    --td-ink: #17140f;
+    --td-mute: #6d665a;
+    --td-soft: #8c8374;
+    --td-line: rgba(23, 20, 15, 0.12);
+    --td-line2: rgba(23, 20, 15, 0.22);
+    --td-red: #e5452b;
+    --td-red-ink: #c9341c;
+    --td-mint: #c4ecd6;
+    --td-mint-ink: #1e5c3e;
+    --td-green: #2a9a63;
+    --td-peach: #ffd2b5;
 
-    /* Primary accent (Solar orange) */
-    --color-accent: 24 100% 50%;
-    --color-accent-hover: 24 95% 45%;
-    --color-accent-text: 24 95% 10%;
+    /* Brand gradients */
+    --brand-gradient-hero: linear-gradient(135deg, #e5452b 0%, #ff6600 100%);
+    --brand-gradient-subtle: linear-gradient(135deg, #fffdf8 0%, #f5f1e8 100%);
 
-    /* Success (Green) */
-    --color-success: 142 70% 45%;
-    --color-success-light: 142 60% 96%;
-    --color-success-text: 142 75% 15%;
+    /* Primary accent (Tessel Vermilion / Solar) */
+    --color-accent: 9 78% 53%;
+    --color-accent-hover: 9 76% 45%;
+    --color-accent-text: 36 21% 7%;
+
+    /* Success (Tessel Emerald) */
+    --color-success: 151 57% 38%;
+    --color-success-light: 147 52% 85%;
+    --color-success-text: 151 51% 24%;
 
     /* Info (Blue) */
     --color-info: 215 80% 55%;
     --color-info-light: 215 70% 96%;
     --color-info-text: 215 80% 18%;
 
-    /* Surfaces */
-    --background: 30 15% 98%;
-    --foreground: 24 15% 12%;
-    --color-bg-card: 0 0% 100%;
-    --color-bg-secondary: 30 10% 95%;
+    /* Surfaces (Warm Tessel Cream & Off-White Card) */
+    --background: 38 33% 94%;
+    --foreground: 36 21% 7%;
+    --color-bg-card: 43 100% 99%;
+    --color-bg-secondary: 38 25% 90%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 24 15% 12%;
+    --card: 43 100% 99%;
+    --card-foreground: 36 21% 7%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 24 15% 12%;
+    --popover: 43 100% 99%;
+    --popover-foreground: 36 21% 7%;
 
-    /* Primary = accent */
-    --primary: 24 100% 50%;
+    /* Primary = Tessel Vermilion */
+    --primary: 9 78% 53%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 30 10% 95%;
-    --secondary-foreground: 24 15% 12%;
+    --secondary: 38 25% 90%;
+    --secondary-foreground: 36 21% 7%;
 
-    --muted: 30 10% 95%;
-    --muted-foreground: 24 10% 38%;
+    --muted: 38 25% 90%;
+    --muted-foreground: 37 10% 39%;
 
-    --accent: 30 10% 95%;
-    --accent-foreground: 24 15% 12%;
+    --accent: 38 25% 90%;
+    --accent-foreground: 36 21% 7%;
 
     --destructive: 0 85% 60%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 30 10% 90%;
-    --input: 30 10% 90%;
-    --ring: 24 100% 50%;
+    --border: 36 18% 82%;
+    --input: 36 18% 82%;
+    --ring: 9 78% 53%;
 
-    --radius: 16px;
+    --radius: 4px;
 
     /* Text */
     --color-text-primary: 24 15% 12%;
@@ -1973,5 +1989,141 @@
     .sp-animate-scanline,
     .sp-animate-float {
       animation: none !important;
+    }
+  }
+
+  /* ── Tessel Desk Global Shell & Component Primitives ── */
+  .ts-app-frame {
+    min-height: 100dvh;
+    width: 100%;
+    box-sizing: border-box;
+    padding: clamp(6px, 1.1vw, 14px);
+    background: var(--td-frame, #e5452b);
+    color: var(--td-ink, #17140f);
+    font-family: "Inter", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+    /* Pin light Tessel tokens inside the frame so shadcn Buttons/Popovers never inherit .dark */
+    --background: 43 100% 99%;
+    --foreground: 38 22% 7%;
+    --card: 43 100% 99%;
+    --card-foreground: 38 22% 7%;
+    --popover: 43 100% 99%;
+    --popover-foreground: 38 22% 7%;
+    --secondary: 38 28% 91%;
+    --secondary-foreground: 38 22% 7%;
+    --muted: 38 24% 90%;
+    --muted-foreground: 38 10% 39%;
+    --accent: 28 70% 92%;
+    --accent-foreground: 38 22% 7%;
+    --border: 38 18% 82%;
+    --input: 38 18% 82%;
+  }
+
+  .ts-app-frame__inner {
+    min-height: calc(100dvh - 2 * clamp(6px, 1.1vw, 14px));
+    background: var(--td-page, #f5f1e8);
+    position: relative;
+    overflow-x: clip;
+  }
+
+  /* Unify subpage #FAF9F6 & white rounded cards into Tessel warm cream & crisp borders */
+  .ts-app-frame__inner .bg-\[\#FAF9F6\] {
+    background-color: #f5f1e8 !important;
+  }
+  .ts-app-frame__inner .bg-white {
+    background-color: #fffdf8 !important;
+  }
+  .ts-app-frame__inner :is(.rounded-3xl, .rounded-2xl, .rounded-xl) {
+    border-radius: 3px !important;
+  }
+  .ts-app-frame__inner :is(.border-slate-200, .border-slate-200\/90, .border-slate-200\/80, .border-slate-300) {
+    border-color: rgba(23, 20, 15, 0.18) !important;
+  }
+
+  .ts-split-btn {
+    display: inline-flex;
+    align-items: stretch;
+    height: 38px;
+    font-family: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff;
+    text-decoration: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(0.22, 0.8, 0.24, 1);
+  }
+  .ts-split-btn:active {
+    transform: scale(0.97);
+  }
+  .ts-split-btn__l {
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    background: #e5452b;
+    color: #fff;
+    white-space: nowrap;
+    transition: background 0.28s ease;
+  }
+  .ts-split-btn__a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    background: #17140f;
+    color: #fff;
+    overflow: hidden;
+    flex: none;
+  }
+  .ts-split-btn--dark .ts-split-btn__l {
+    background: #17140f;
+    color: #fff;
+  }
+  .ts-split-btn--dark .ts-split-btn__a {
+    background: #e5452b;
+    color: #fff;
+  }
+
+  @keyframes ts-arrow-nudge {
+    0% { transform: translateX(0); }
+    45% { transform: translateX(14px); }
+    46% { transform: translateX(-14px); }
+    100% { transform: translateX(0); }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ts-split-btn:hover .ts-split-btn__l {
+      background: #c9341c;
+    }
+    .ts-split-btn--dark:hover .ts-split-btn__l {
+      background: #c9341c;
+      color: #fff;
+    }
+    .ts-split-btn:hover .ts-btn-svg {
+      animation: ts-arrow-nudge 0.55s cubic-bezier(0.22, 0.8, 0.24, 1);
+    }
+  }
+
+  .ts-flow-wire {
+    fill: none;
+    stroke: #e5452b;
+    stroke-opacity: 0.55;
+    stroke-width: 1.25;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.2s cubic-bezier(0.22, 0.8, 0.24, 1), stroke-opacity 0.3s, stroke-width 0.3s;
+  }
+  .ts-flow-in .ts-flow-wire {
+    stroke-dashoffset: 0;
+  }
+  .ts-flow-wire.is-hot {
+    stroke-opacity: 1;
+    stroke-width: 2.1;
+  }
+
+  @media print {
+    .ts-app-frame {
+      padding: 0 !important;
+      background: #ffffff !important;
     }
   }

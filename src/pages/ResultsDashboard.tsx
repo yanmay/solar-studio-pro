@@ -32,6 +32,12 @@ import { generatePDFReport } from "@/lib/pdf-generator";
 import { GlassCard } from "@/components/GlassCard";
 import { Button } from "@/components/ui/button";
 import {
+  SunPowerMark,
+  TesselAgentFlow,
+  TesselHatchedStatCard,
+  TesselSplitBtn,
+} from "@/components/ui/tessel-primitives";
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -292,13 +298,7 @@ export default function ResultsDashboard() {
   };
 
   return (
-    <div className="text-slate-900 font-sans antialiased pb-16 pt-4 relative selection:bg-[#FF6600]/30 selection:text-slate-900">
-      {/* Background Ambient Glow */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-        <div className="absolute top-[-15%] right-[-5%] w-[600px] h-[600px] rounded-full bg-[#FF6600]/5 blur-[140px]" />
-        <div className="absolute bottom-[-10%] left-[-5%] w-[500px] h-[500px] rounded-full bg-emerald-500/3 blur-[140px]" />
-      </div>
-
+    <div className="text-[#17140f] font-sans antialiased pb-16 pt-4 relative selection:bg-[#e5452b]/20 selection:text-[#17140f]">
       {/* Content Container */}
       <main className="max-w-[1280px] mx-auto px-4 md:px-8 mt-4 flex flex-col gap-6 relative z-10">
         
@@ -307,29 +307,28 @@ export default function ResultsDashboard() {
           <motion.div 
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-[#FAF9F6] border border-[#FF6600]/30 text-slate-900 px-5 py-3.5 text-xs rounded-2xl flex items-center justify-between gap-4 shadow-2xl backdrop-blur-2xl"
+            className="bg-[#fffdf8] border border-[#17140f]/20 border-l-[3px] border-l-[#e5452b] text-[#17140f] px-5 py-3.5 text-xs flex flex-wrap items-center justify-between gap-4"
           >
             <div className="flex items-center gap-2.5">
-              <Sparkles className="w-4 h-4 text-[#FF6600] shrink-0 animate-pulse" />
-              <span className="text-slate-800">Viewing <strong className="text-slate-900 font-bold">Sample Solar Report</strong>. Launch a custom rooftop scan to analyze your own property.</span>
+              <SunPowerMark size={20} />
+              <span className="text-[#6d665a]">
+                Viewing <strong className="text-[#17140f] font-semibold">Sample Solar Dossier</strong>. Launch a custom rooftop scan to analyze your own property.
+              </span>
             </div>
-            <button
-              onClick={() => navigate("/map")}
-              className="bg-[#FF6600] hover:bg-orange-500 text-white text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-xl shrink-0 transition-all active:scale-95 cursor-pointer border-none shadow-lg shadow-[#FF6600]/20"
-            >
+            <TesselSplitBtn onClick={() => navigate("/map")}>
               Scan Now
-            </button>
+            </TesselSplitBtn>
           </motion.div>
         )}
 
         {/* Title */}
-        <section className="flex flex-col gap-1.5">
-          <div className="flex items-center gap-2 text-xs font-mono text-slate-500">
-            <MapPin className="w-3.5 h-3.5 text-[#FF6600]" />
-            <span>{analysis.location?.label || "Selected Roof Location"}</span>
+        <section className="flex flex-col gap-1.5 border-b border-[#17140f]/15 pb-5">
+          <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-[#6d665a]">
+            <MapPin className="w-3.5 h-3.5 text-[#e5452b]" />
+            <span>01 / Diagnostic Dossier · {analysis.location?.label || "Selected Roof Location"}</span>
           </div>
-          <h1 className="text-2xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Rooftop Solar Diagnostic <span className="text-[#FF6600] font-semibold">Dashboard</span>
+          <h1 className="text-2xl md:text-4xl font-semibold text-[#17140f] tracking-[-0.03em]">
+            Rooftop Solar Diagnostic <span className="text-[#e5452b]">Dashboard</span>
           </h1>
         </section>
 
@@ -539,32 +538,90 @@ export default function ResultsDashboard() {
 
             {/* Right Bottom: CTA Action Buttons */}
             <div className="flex flex-col gap-3">
-              <button
+              <TesselSplitBtn
                 onClick={handleDownloadPDF}
                 disabled={downloadingPdf}
-                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-slate-100/80 hover:bg-slate-100 text-slate-900 font-mono text-xs font-bold uppercase tracking-wider border border-slate-200 transition-all cursor-pointer disabled:opacity-50 active:scale-95"
+                dark
+                className="w-full"
               >
-                {downloadingPdf ? (
-                  <>Generating Report...</>
-                ) : (
-                  <>
-                    <Share2 className="w-4 h-4 text-[#FF6600]" />
-                    Download PDF Report
-                  </>
-                )}
-              </button>
+                {downloadingPdf ? "Generating Report..." : "Download PDF Report"}
+              </TesselSplitBtn>
 
-              <button
+              <TesselSplitBtn
                 onClick={() => setIsContactOpen(true)}
-                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-[#FF6600] hover:bg-orange-500 text-white font-mono text-xs font-bold uppercase tracking-wider transition-all cursor-pointer active:scale-95 border-none shadow-lg shadow-[#FF6600]/20"
+                className="w-full"
               >
-                <PhoneCall className="w-4 h-4" />
                 Contact Installer
-              </button>
+              </TesselSplitBtn>
             </div>
 
           </motion.div>
         </motion.div>
+
+        {/* Tessel Hatched Exponential Curve + Agent Telemetry Canvas */}
+        <section className="flex flex-col gap-6 pt-4">
+          <TesselHatchedStatCard
+            eyebrow="02 / Compounding 25-year solar dividend"
+            title={`${capacityKw.toFixed(1)} kWp rooftop yield vs. escalating DISCOM tariff`}
+            subtitle="Modeled with 0.5%/yr panel degradation and 4.5%/yr utility tariff escalation under PM Surya Ghar."
+            stats={[
+              {
+                value: `${analysis.energy.annualKwh.toLocaleString("en-IN")} kWh`,
+                label: "Year 1 clean generation",
+              },
+              {
+                value: `₹${(analysis.financials.savings25yrInr / 100000).toFixed(1)}L`,
+                label: "25-year net lifecycle savings",
+              },
+              {
+                value: `${payback} yrs`,
+                label: "Projected payback period",
+              },
+            ]}
+          />
+
+          <TesselAgentFlow
+            eyebrow="03 / SolarScan Agent Desk Pipeline"
+            heading="How this diagnostic dossier was synthesized"
+            panelHeaders={[
+              "01 / Telemetry inputs",
+              "02 / SunPowerLink Engine",
+              "03 / Bankable deliverables",
+            ]}
+            chips={["NASA POWER", "MNRE DBT", "IEC 61724"]}
+            leftNodes={[
+              {
+                tag: "GIS",
+                title: "Satellite roof footprint",
+                sub: `${analysis.rooftop.usableAreaM2} m² usable · ${analysis.rooftop.drawnAreaM2} m² total`,
+              },
+              {
+                tag: "SOLAR",
+                title: "Irradiance & shading model",
+                sub: `${analysis.energy.dailyKwh.toFixed(1)} kWh/day avg · ${confidenceScore}% confidence`,
+              },
+              {
+                tag: "TARIFF",
+                title: "DISCOM & PM Surya Ghar",
+                sub: `₹${subsidy.toLocaleString("en-IN")} DBT subsidy applied`,
+              },
+            ]}
+            rightNodes={[
+              {
+                title: "System sizing & layout",
+                sub: `${capacityKw.toFixed(2)} kWp · Net ₹${netCost.toLocaleString("en-IN")}`,
+              },
+              {
+                title: "25-year cashflow ledger",
+                sub: `₹${annualSavings.toLocaleString("en-IN")}/yr savings · ${payback} yr payback`,
+              },
+              {
+                title: "8-page bankable PDF dossier",
+                sub: "Ready for installer quotes & DISCOM filing",
+              },
+            ]}
+          />
+        </section>
       </main>
 
       {/* Installer Contact Form Popup Dialog */}
