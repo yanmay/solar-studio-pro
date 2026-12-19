@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Download, Gauge, Layers, Pause, Play, RotateCcw, RotateCw, Upload } from "lucide-react";
 import { localizeRoofPolygons } from "@/components/RooftopARViewer";
-import { downloadOgcStandardsBundle } from "@/lib/ogc-standards";
+import {
+  computeOgc3DTilesSSE,
+  computeWebMercatorResolutionM,
+  downloadOgcStandardsBundle,
+} from "@/lib/ogc-standards";
 import {
   appendTelemetrySample,
   createCalibrationProfiles,
@@ -1085,6 +1089,23 @@ export default function Google3DView({
         >
           <Gauge className="h-4 w-4" />
         </button>
+        <output
+          aria-label="OGC 3D Tiles 1.1 screen space error"
+          title="Live OGC 3D Tiles 1.1 (22-025r4) Screen-Space Error & WebMercatorQuad TileMatrix level"
+          className="hidden sm:inline-block rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300"
+        >
+          {(() => {
+            const resM = computeWebMercatorResolutionM(maxZoom, center?.lat ?? 20.5);
+            const geomErr = resM * 16 * (1 + 0.012 * Math.min(roofVertices ?? 4, 48));
+            const distM = Math.max(25, resM * 400) / Math.max(Math.cos((tilt * Math.PI) / 180), 0.35);
+            const sse = computeOgc3DTilesSSE({
+              geometricErrorM: geomErr,
+              viewportHeightPx: 800,
+              cameraDistanceM: distM,
+            });
+            return `SSE ${sse}px · Z${Math.round(maxZoom)}`;
+          })()}
+        </output>
         <output
           aria-label="3D telemetry promotion readiness"
           title={`${telemetrySummary.optimizedContexts}/64 runtime contexts · ${telemetrySummary.comparedContexts}/${telemetrySummary.requiredComparedContexts} compared contexts`}

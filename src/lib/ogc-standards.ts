@@ -26,6 +26,27 @@ export interface OgcRooftopInput {
 }
 
 const DEG_TO_RAD = Math.PI / 180;
+/** OGC API - Tiles: WebMercatorQuad equator ground resolution at tileMatrix 0 (m/px for 256px tile) */
+export const WEBMERCATOR_QUAD_RES0_M = 156543.03392804097;
+/** OGC 3D Tiles 1.1 (22-025r4): canonical maximumScreenSpaceError budget in pixels */
+export const OGC_MAX_SSE_PX = 16;
+
+/** Compute WebMercatorQuad ground resolution (m/px) for a given tileMatrix zoom and latitude */
+export function computeWebMercatorResolutionM(tileMatrix: number, latDeg = 20.5): number {
+  return (WEBMERCATOR_QUAD_RES0_M * Math.cos(latDeg * DEG_TO_RAD)) / Math.pow(2, tileMatrix);
+}
+
+/** OGC 3D Tiles 1.1 (22-025r4) Screen-Space Error (SSE) in pixels */
+export function computeOgc3DTilesSSE(params: {
+  geometricErrorM: number;
+  viewportHeightPx: number;
+  cameraDistanceM: number;
+  fovDeg?: number;
+}): number {
+  const fovRad = (params.fovDeg ?? 45) * DEG_TO_RAD;
+  const denom = Math.max(2 * params.cameraDistanceM * Math.tan(fovRad / 2), 1e-6);
+  return Number(((params.geometricErrorM * params.viewportHeightPx) / denom).toFixed(2));
+}
 
 function computeGeoBbox(polygons: GeoLatLng[][]): [number, number, number, number] {
   let west = Infinity;
@@ -236,6 +257,14 @@ export function buildOgc3DTileset(input: OgcRooftopInput) {
       },
       geometricError: 0.5,
       refine: "REPLACE",
+      implicitTiling: {
+        subdivisionScheme: "QUADTREE",
+        subtreeLevels: 4,
+        availableLevels: 5,
+        subtrees: {
+          uri: "subtrees/{level}/{x}/{y}.subtree",
+        },
+      },
       metadata: {
         class: "RooftopSolarBuilding",
         properties: {
