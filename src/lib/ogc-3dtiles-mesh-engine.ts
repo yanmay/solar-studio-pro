@@ -19,6 +19,8 @@ export interface UserSolarTraceInput {
   sections: Array<Array<{ lat: number; lng: number }>>;
   exclusions: Array<Array<{ lat: number; lng: number }>>;
   panelTiltDeg: number;
+  boundarySetbackM?: number;
+  maintenanceWalkways?: boolean;
 }
 
 interface EnrichedOsmMeta {
@@ -166,7 +168,8 @@ function localMetersToGeoRing(
  */
 function buildUserTracedSolarFeatures(
   trace: UserSolarTraceInput,
-  hostHeights: number[]
+  hostHeights: number[],
+  fullyContainedByHost: boolean[]
 ): any[] {
   const features: any[] = [];
   const valid = trace.sections.filter((s) => s && s.length >= 3);
@@ -174,6 +177,8 @@ function buildUserTracedSolarFeatures(
 
   const tiltDeg = Math.min(35, Math.max(5, trace.panelTiltDeg || 15));
   const tiltRad = (tiltDeg * Math.PI) / 180;
+  const requestedSetback = Math.max(0.25, Math.min(1.5, trace.boundarySetbackM ?? 0.5));
+  const hasWalkways = Boolean(trace.maintenanceWalkways);
 
   valid.forEach((sec, secIdx) => {
     const refLat = sec.reduce((s, p) => s + p.lat, 0) / sec.length;
@@ -185,32 +190,59 @@ function buildUserTracedSolarFeatures(
     const localPts: [number, number][] = sec.map((p) => [(p.lng - refLng) * mx, (p.lat - refLat) * my]);
     const geoRing = localMetersToGeoRing(localPts, refLng, refLat, cosLat);
 
-    // If a host OSM building exists beneath this traced polygon, sit ON TOP OF it (+0.12m); otherwise extrude standalone building!
+    // Mount strictly ON TOP OF any overlapping or parallax-adjacent host tower so panels are NEVER buried!
     const hostH = hostHeights[secIdx] ?? 0;
-    const roofBaseH = hostH > 1 ? hostH : 11.5;
+    const roofBaseH = hostH > 1 ? hostH + 0.14 : 12.5;
+    const isFullySupported = Boolean(fullyContainedByHost[secIdx] && hostH > 1);
 
-    if (hostH <= 1) {
-      // Standalone building walls when tracing an unmapped building
-      features.push({
-        type: "Feature",
-        geometry: { type: "Polygon", coordinates: [geoRing] },
-        properties: { b: 0, h: Number(roofBaseH.toFixed(2)), c: "#e6ddd0", kind: "user-wall" },
-      });
+    // Whenever not 100% enclosed inside a single OSM footprint (e.g. unmapped Indian building or satellite roof parallax),
+    // extrude a realistic multi-story LOD3 floor-banded architectural column all the way from ground 0 to roofBaseH so it NEVER floats!
+    if (!isFullySupported) {
+      const supportRing = scaleRingAroundCentroid(geoRing, refLng, refLat, 0.996, 0.996);
+      const bandRing = scaleRingAroundCentroid(geoRing, refLng, refLat, 1.006, 1.006);
+      const floorH = 3.3;
+      let curY = 0;
+      while (curY + 0.45 < roofBaseH) {
+        const slabBottom = Math.min(curY + floorH - 0.3, roofBaseH);
+        features.push({
+          type: "Feature",
+          geometry: { type: "Polygon", coordinates: [supportRing] },
+          properties: {
+            b: Number(curY.toFixed(2)),
+            h: Number(slabBottom.toFixed(2)),
+            c: "#e6ddd0",
+            kind: "user-wall",
+          },
+        });
+        if (slabBottom + 0.16 <= roofBaseH) {
+          features.push({
+            type: "Feature",
+            geometry: { type: "Polygon", coordinates: [bandRing] },
+            properties: {
+              b: Number(slabBottom.toFixed(2)),
+              h: Number(Math.min(slabBottom + 0.3, roofBaseH).toFixed(2)),
+              c: "#ccbda9",
+              kind: "user-floor-band",
+            },
+          });
+        }
+        curY += floorH;
+      }
     }
 
-    // Crisp dark waterproofed solar mounting roof deck pad on top of host building
+    // Crisp dark waterproofed RCC solar terrace mounting pad on top of roofBaseH
     features.push({
       type: "Feature",
       geometry: { type: "Polygon", coordinates: [geoRing] },
       properties: {
         b: Number(roofBaseH.toFixed(2)),
-        h: Number((roofBaseH + 0.16).toFixed(2)),
-        c: "#4a4640",
+        h: Number((roofBaseH + 0.18).toFixed(2)),
+        c: "#4f4a44",
         kind: "user-deck",
       },
     });
 
-    // Thin Tessel-vermilion perimeter boundary rail around traced solar zone
+    // Tessel-vermilion perimeter parapet wall around traced solar terrace
     const nPts = localPts.length;
     for (let i = 0; i < nPts; i++) {
       const p1 = localPts[i];
@@ -219,8 +251,8 @@ function buildUserTracedSolarFeatures(
       const dy = p2[1] - p1[1];
       const len = Math.hypot(dx, dy);
       if (len < 0.4) continue;
-      const nx = (-dy / len) * 0.14;
-      const ny = (dx / len) * 0.14;
+      const nx = (-dy / len) * 0.16;
+      const ny = (dx / len) * 0.16;
       const wallQuad: [number, number][] = [
         [p1[0] - nx, p1[1] - ny],
         [p2[0] - nx, p2[1] - ny],
@@ -234,15 +266,15 @@ function buildUserTracedSolarFeatures(
           coordinates: [localMetersToGeoRing(wallQuad, refLng, refLat, cosLat)],
         },
         properties: {
-          b: Number((roofBaseH + 0.16).toFixed(2)),
-          h: Number((roofBaseH + 0.44).toFixed(2)),
+          b: Number((roofBaseH + 0.18).toFixed(2)),
+          h: Number((roofBaseH + 0.56).toFixed(2)),
           c: "#e5452b",
           kind: "user-parapet",
         },
       });
     }
 
-    // Find longest polygon edge angle so 3D solar rows align parallel to the roof edge (just like 2D!)
+    // Find longest polygon edge angle so 3D solar rows align parallel to the roof edge (matching 2D!)
     let bestLen = 0;
     let edgeAngle = 0;
     for (let i = 0; i < nPts; i++) {
@@ -281,18 +313,29 @@ function buildUserTracedSolarFeatures(
       if (v > maxV) maxV = v;
     });
 
-    // Standard 550W panel dimensions (1.13m wide along row u, 2.05m projected along pitch v)
+    // Distinct individual 550Wp monocrystalline modules (1.13m × 1.98m) with crisp visible gaps & row walkways
     const panelW = 1.13;
-    const panelL = 1.95 * Math.cos(tiltRad);
-    const panelRise = 1.95 * Math.sin(tiltRad);
-    const gapU = 0.08; // tight realistic 8cm clamp gap within a row
-    const gapV = 0.42; // inter-row anti-shading maintenance gap
-    const margin = Math.min(0.32, Math.min(maxU - minU, maxV - minV) * 0.08);
+    const panelL = 1.98 * Math.cos(tiltRad);
+    const panelRise = Math.max(0.28, 1.98 * Math.sin(tiltRad));
+    const gapU = 0.24; // visible anodized module separation so individual panels never fuse into a solid blue sheet
+    const gapV = 0.68; // realistic anti-shading row pitch
+    const spanMin = Math.min(maxU - minU, maxV - minV);
+    const margin = Math.min(requestedSetback, Math.max(0.25, spanMin * 0.12));
 
-    const deckTop = roofBaseH + 0.16;
+    const deckTop = roofBaseH + 0.18;
 
-    for (let u = minU + margin + panelW / 2; u <= maxU - margin - panelW / 2; u += panelW + gapU) {
-      for (let v = minV + margin + panelL / 2; v <= maxV - margin - panelL / 2; v += panelL + gapV) {
+    const rowVPositions: number[] = [];
+    let curV = minV + margin + panelL / 2;
+    let rowIdx = 0;
+    while (curV <= maxV - margin - panelL / 2) {
+      rowVPositions.push(curV);
+      rowIdx++;
+      const extraWalkway = hasWalkways && rowIdx % 2 === 0 ? 0.72 : 0;
+      curV += panelL + gapV + extraWalkway;
+    }
+
+    for (const v of rowVPositions) {
+      for (let u = minU + margin + panelW / 2; u <= maxU - margin - panelW / 2; u += panelW + gapU) {
         const hw = panelW / 2;
         const hl = panelL / 2;
         const cornersUV: [number, number][] = [
@@ -313,12 +356,12 @@ function buildUserTracedSolarFeatures(
           pu * sinF + pv * cosF,
         ];
 
-        // Aluminum mounting rack / silver outer frame
+        // Anodized silver aluminum mounting frame around each individual PV module
         const frameCorners = [
-          toLocal(u - hw - 0.03, v - hl - 0.03),
-          toLocal(u + hw + 0.03, v - hl - 0.03),
-          toLocal(u + hw + 0.03, v + hl + 0.03),
-          toLocal(u - hw - 0.03, v + hl + 0.03),
+          toLocal(u - hw - 0.045, v - hl - 0.045),
+          toLocal(u + hw + 0.045, v - hl - 0.045),
+          toLocal(u + hw + 0.045, v + hl + 0.045),
+          toLocal(u - hw - 0.045, v + hl + 0.045),
         ];
         features.push({
           type: "Feature",
@@ -327,14 +370,14 @@ function buildUserTracedSolarFeatures(
             coordinates: [localMetersToGeoRing(frameCorners, refLng, refLat, cosLat)],
           },
           properties: {
-            b: Number((deckTop + 0.18).toFixed(2)),
-            h: Number((deckTop + 0.24 + panelRise * 0.5).toFixed(2)),
-            c: "#cbd5e1",
+            b: Number((deckTop + 0.16).toFixed(2)),
+            h: Number((deckTop + 0.24 + panelRise * 0.42).toFixed(2)),
+            c: "#dbe4ee",
             kind: "solar-frame",
           },
         });
 
-        // 3 stepped tilted monocrystalline PV slices per panel so the physical tilt slope is visibly sculpted in 3D!
+        // 3 stepped tilted monocrystalline PV slices per module so physical tilt angle is visibly sculpted in 3D
         const slices = 3;
         for (let s = 0; s < slices; s++) {
           const t0 = s / slices;
@@ -348,7 +391,7 @@ function buildUserTracedSolarFeatures(
             toLocal(u - hw, v1),
           ];
           const sliceBase = deckTop + 0.22 + panelRise * t0;
-          const sliceTop = deckTop + 0.28 + panelRise * t1;
+          const sliceTop = deckTop + 0.3 + panelRise * t1;
           features.push({
             type: "Feature",
             geometry: {
@@ -358,7 +401,7 @@ function buildUserTracedSolarFeatures(
             properties: {
               b: Number(sliceBase.toFixed(2)),
               h: Number(sliceTop.toFixed(2)),
-              c: s === 1 ? "#103766" : "#0b284d",
+              c: s === 2 ? "#164882" : s === 1 ? "#103766" : "#0b2548",
               kind: "solar-cell",
             },
           });
@@ -552,7 +595,7 @@ export function attachOgcStructuredCityEngine(
     });
 
     const traceKey = userTrace
-      ? `${userTrace.sections.length}:${userTrace.panelTiltDeg}:${userTrace.exclusions.length}`
+      ? `${userTrace.sections.length}:${userTrace.panelTiltDeg}:${userTrace.exclusions.length}:${userTrace.boundarySetbackM ?? 0.5}:${userTrace.maintenanceWalkways ? 1 : 0}`
       : "none";
     const sig = `${center.lng.toFixed(3)}|${center.lat.toFixed(3)}|${zoom.toFixed(1)}|${rawBuildings.length}|${mode}|${traceKey}`;
     if (sig === lastSig && rawBuildings.length > 0 && rawBuildings.length === lastRenderedRawCount) return;
@@ -584,13 +627,19 @@ export function attachOgcStructuredCityEngine(
     const outFeatures: any[] = [];
     const seen = new Set<string>();
 
-    // Precompute user section centroids so we can detect exact host building roof heights!
+    // Precompute user section geometry so we detect both exact host containment AND satellite-parallax host towers!
     const validUserSections = (userTrace?.sections ?? []).filter((s) => s && s.length >= 3);
+    const userRings = validUserSections.map((sec) => {
+      const r = sec.map((p) => [p.lng, p.lat]);
+      r.push([sec[0].lng, sec[0].lat]);
+      return ensureCcwRing(r);
+    });
     const userCentroids = validUserSections.map((sec) => ({
       lng: sec.reduce((s, p) => s + p.lng, 0) / sec.length,
       lat: sec.reduce((s, p) => s + p.lat, 0) / sec.length,
     }));
     const hostHeights = new Array<number>(validUserSections.length).fill(0);
+    const singleHostContainedHeights = new Array<number>(validUserSections.length).fill(0);
 
     const cLng = center.lng;
     const cLat = center.lat;
@@ -651,17 +700,35 @@ export function attachOgcStructuredCityEngine(
           osmMatch,
         });
 
-        // Check if this building hosts any of the user's traced solar roof sections!
+        // Check if this building hosts (or sits within 14m off-nadir satellite roof parallax of) any user solar section!
         let isUserHostBuilding = false;
         for (let uIdx = 0; uIdx < userCentroids.length; uIdx++) {
           const uc = userCentroids[uIdx];
           const secPts = validUserSections[uIdx];
-          if (
+          const uRing = userRings[uIdx];
+          const allSecPtsInside =
+            pointInGeoRing(uc.lng, uc.lat, ring) &&
+            secPts.every((pt) => pointInGeoRing(pt.lng, pt.lat, ring));
+          const anyOverlap =
+            allSecPtsInside ||
             pointInGeoRing(uc.lng, uc.lat, ring) ||
-            secPts.some((pt) => pointInGeoRing(pt.lng, pt.lat, ring))
-          ) {
+            secPts.some((pt) => pointInGeoRing(pt.lng, pt.lat, ring)) ||
+            pointInGeoRing(cx, cy, uRing) ||
+            ring.some(([rlng, rlat]) => pointInGeoRing(rlng, rlat, uRing));
+
+          // 14m proximity check catches tall 8-12 story roofs shifted in 2D satellite imagery relative to OSM ground footprints
+          const dxM = (cx - uc.lng) * 111320 * cosLat;
+          const dyM = (cy - uc.lat) * 110540;
+          const distCenterM = Math.hypot(dxM, dyM);
+          const buildingRadiusM = 0.5 * Math.hypot(spanXM, spanYM);
+          const nearParallaxHost = distCenterM <= Math.min(36, buildingRadiusM + 13);
+
+          if (anyOverlap || nearParallaxHost) {
             isUserHostBuilding = true;
             if (topH > hostHeights[uIdx]) hostHeights[uIdx] = topH;
+            if (allSecPtsInside && topH > singleHostContainedHeights[uIdx]) {
+              singleHostContainedHeights[uIdx] = topH;
+            }
           }
         }
 
@@ -825,9 +892,12 @@ export function attachOgcStructuredCityEngine(
       }
     }
 
-    // 2. Mount User's Traced 3D Solar Panels & Parapet ON TOP OF exact hostHeights!
+    // 2. Mount User's Traced 3D Solar Panels & Parapet ON TOP OF exact hostHeights (with solid support walls whenever needed)!
     if (userTrace && validUserSections.length > 0) {
-      outFeatures.push(...buildUserTracedSolarFeatures(userTrace, hostHeights));
+      const fullyContainedByHost = hostHeights.map(
+        (h, idx) => h > 1 && singleHostContainedHeights[idx] >= h - 0.25
+      );
+      outFeatures.push(...buildUserTracedSolarFeatures(userTrace, hostHeights, fullyContainedByHost));
     }
 
     // 3. Volumetric 3D Forest & Tree Canopies

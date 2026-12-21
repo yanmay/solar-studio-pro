@@ -1000,6 +1000,40 @@ async function handleRequest(req, res, next) {
           return sendJSON(res, data);
         }
       }
+    } catch (err) {
+      // Fall through to Photon OSM geocoder below
+    }
+
+    // Photon (Komoot OSM) server-side fallback when Nominatim rate-limits
+    try {
+      const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(q.trim())}&limit=${limit}`;
+      const pRes = await fetch(photonUrl, { headers: { 'User-Agent': 'SunPowerLinkSolarApp/1.0' } });
+      if (pRes.ok) {
+        const pData = await pRes.json();
+        const feats = Array.isArray(pData?.features) ? pData.features : [];
+        if (limit === '1') {
+          if (feats.length > 0 && feats[0]?.geometry?.coordinates?.length >= 2) {
+            const f0 = feats[0];
+            const props = f0.properties || {};
+            const label = [props.name, props.city, props.state, props.country].filter(Boolean).join(', ') || q.trim();
+            return sendJSON(res, {
+              lat: f0.geometry.coordinates[1],
+              lng: f0.geometry.coordinates[0],
+              formatted_address: label,
+              place_id: String(props.osm_id || 'photon-1'),
+              state: props.state
+            });
+          }
+          return sendJSON(res, { error: 'Address not found' }, 404);
+        }
+        return sendJSON(res, feats.map((f, idx) => ({
+          place_id: f.properties?.osm_id || idx,
+          lat: String(f.geometry?.coordinates?.[1] ?? 0),
+          lon: String(f.geometry?.coordinates?.[0] ?? 0),
+          display_name: [f.properties?.name, f.properties?.city, f.properties?.state, f.properties?.country].filter(Boolean).join(', '),
+          address: { state: f.properties?.state }
+        })));
+      }
       return sendJSON(res, { error: 'Address not found' }, 404);
     } catch (err) {
       return sendJSON(res, { error: 'Geocoding service unavailable' }, 502);

@@ -61,7 +61,7 @@ export function HTMLPrintView({ report }: HTMLPrintViewProps) {
                 SolarScan <span className="text-[#e5452b]">AI</span>
               </h1>
               <p className="font-mono text-[10px] tracking-[0.16em] text-[#6d665a] uppercase">
-                Rooftop Solar Operations Desk
+                SolarScan AI · Rooftop Solar Operations Desk
               </p>
             </div>
           </div>

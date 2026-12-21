@@ -1,5 +1,81 @@
 import { calcPMSuryaSubsidy } from "./pm-surya-subsidy";
 
+export interface StateSubsidy {
+  /** ₹ per kW state booster (stacks on central subsidy). */
+  boosterPerKwInr: number;
+  /** Maximum kW eligible for the state booster. 0 = no active scheme. */
+  capKw: number;
+  /** Human-readable scheme name shown in the UI. */
+  scheme: string;
+  /** Last human-verified month (YYYY-MM). */
+  verified: string;
+}
+
+export const STATE_SUBSIDIES: Record<string, StateSubsidy> = {
+  gujarat: {
+    boosterPerKwInr: 10000,
+    capKw: 3,
+    scheme: "Surya Gujarat",
+    verified: "2026-01",
+  },
+  maharashtra: {
+    boosterPerKwInr: 5000,
+    capKw: 3,
+    scheme: "MSEDCL Rooftop Incentive",
+    verified: "2025-10",
+  },
+  rajasthan: {
+    boosterPerKwInr: 7500,
+    capKw: 5,
+    scheme: "Rajasthan Solar Policy 2024",
+    verified: "2025-07",
+  },
+  karnataka: {
+    boosterPerKwInr: 0,
+    capKw: 0,
+    scheme: "None currently active",
+    verified: "2026-01",
+  },
+  "uttar pradesh": {
+    boosterPerKwInr: 15000,
+    capKw: 2,
+    scheme: "UPNEDA State Rooftop Top-Up",
+    verified: "2026-01",
+  },
+  uttarakhand: {
+    boosterPerKwInr: 17000,
+    capKw: 3,
+    scheme: "UREDA State Solar Top-Up",
+    verified: "2026-01",
+  },
+};
+
+export interface StateBoosterResult {
+  /** State booster amount in ₹ (0 when no scheme applies). */
+  boosterInr: number;
+  /** Scheme name, or null when none applies. */
+  scheme: string | null;
+  /** Last verified month (YYYY-MM), or null. */
+  verified: string | null;
+}
+
+export function calcStateBoosterInr(
+  state: string | null | undefined,
+  systemKwp: number
+): StateBoosterResult {
+  if (!state || systemKwp <= 0) {
+    return { boosterInr: 0, scheme: null, verified: null };
+  }
+  const key = state.toLowerCase().trim();
+  const entry = STATE_SUBSIDIES[key];
+  if (!entry || entry.boosterPerKwInr <= 0 || entry.capKw <= 0) {
+    return { boosterInr: 0, scheme: entry?.scheme ?? null, verified: entry?.verified ?? null };
+  }
+  const eligibleKw = Math.min(systemKwp, entry.capKw);
+  const boosterInr = Math.round(eligibleKw * entry.boosterPerKwInr);
+  return { boosterInr, scheme: entry.scheme, verified: entry.verified };
+}
+
 export interface StateSubsidyRule {
   code: string;
   stateName: string;

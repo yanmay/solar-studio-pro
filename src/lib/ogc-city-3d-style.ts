@@ -211,13 +211,14 @@ export function buildOgcCity3DStyle(mode: City3DRenderMode): StyleSpecification 
     }
   );
 
-  // Clean street & neighborhood labels on top of 3D buildings
+  // Clean street & neighborhood labels at district zoom (fade out at Z16.8+ so close-up 3D roofs stay uncluttered)
   layers.push({
     id: "place-labels",
     type: "symbol",
     source: "openmaptiles",
     "source-layer": "place",
     minzoom: 11,
+    maxzoom: 16.8,
     layout: {
       "text-field": ["coalesce", ["get", "name:en"], ["get", "name"]],
       "text-font": ["Noto Sans Regular"],

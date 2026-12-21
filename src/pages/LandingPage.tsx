@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { DesignStudioShowcase } from "@/components/marketplace/DesignStudioShowcase";
 import {
   SolarQuoteWizardModal,
@@ -55,8 +56,8 @@ export function queueStates(k: number): string[] {
   return p === 0
     ? ["done", "done", "flag", "wait"]
     : p === 1
-    ? ["done", "done", "work", "wait"]
-    : ["done", "done", "done", "work"];
+      ? ["done", "done", "work", "wait"]
+      : ["done", "done", "done", "work"];
 }
 
 export function signOff(k: number): number {
@@ -497,13 +498,13 @@ function Room() {
     const t = k / 8;
     rays.push(
       "M" +
-        fx(near, t) +
-        " " +
-        (vy + (H - vy) * near) +
-        "L" +
-        fx(far, t) +
-        " " +
-        (vy + (H - vy) * far)
+      fx(near, t) +
+      " " +
+      (vy + (H - vy) * near) +
+      "L" +
+      fx(far, t) +
+      " " +
+      (vy + (H - vy) * far)
     );
   }
   for (const c of [
@@ -512,13 +513,13 @@ function Room() {
   ]) {
     rays.push(
       "M" +
-        (vx + c[0] * vx * near * 1.05) +
-        " " +
-        (vy - vy * near * 1.25) +
-        "L" +
-        (vx + c[0] * vx * far * 1.05) +
-        " " +
-        (vy - vy * far * 1.25)
+      (vx + c[0] * vx * near * 1.05) +
+      " " +
+      (vy - vy * near * 1.25) +
+      "L" +
+      (vx + c[0] * vx * far * 1.05) +
+      " " +
+      (vy - vy * far * 1.25)
     );
   }
   const rungs = [0.24, 0.31, 0.4, 0.51, 0.65, 0.82, 1].map(
@@ -751,19 +752,19 @@ function Diagram({ onLine }: { onLine: (y: number) => void }) {
         const r = at(n);
         const d = vertical
           ? connector(
-              r.left + r.width / 2 - b.left,
-              r.bottom - b.top,
-              h.left + h.width / 2 - b.left,
-              h.top - b.top,
-              true
-            )
+            r.left + r.width / 2 - b.left,
+            r.bottom - b.top,
+            h.left + h.width / 2 - b.left,
+            h.top - b.top,
+            true
+          )
           : connector(
-              r.right - b.left,
-              r.top + r.height / 2 - b.top,
-              h.left - b.left,
-              h.top + h.height / 2 - b.top,
-              false
-            );
+            r.right - b.left,
+            r.top + r.height / 2 - b.top,
+            h.left - b.left,
+            h.top + h.height / 2 - b.top,
+            false
+          );
         out.push({
           id: "L" + i,
           d,
@@ -777,19 +778,19 @@ function Diagram({ onLine }: { onLine: (y: number) => void }) {
         const r = at(n);
         const d = vertical
           ? connector(
-              h.left + h.width / 2 - b.left,
-              h.bottom - b.top,
-              r.left + r.width / 2 - b.left,
-              r.top - b.top,
-              true
-            )
+            h.left + h.width / 2 - b.left,
+            h.bottom - b.top,
+            r.left + r.width / 2 - b.left,
+            r.top - b.top,
+            true
+          )
           : connector(
-              h.right - b.left,
-              h.top + h.height / 2 - b.top,
-              r.left - b.left,
-              r.top + r.height / 2 - b.top,
-              false
-            );
+            h.right - b.left,
+            h.top + h.height / 2 - b.top,
+            r.left - b.left,
+            r.top + r.height / 2 - b.top,
+            false
+          );
         out.push({
           id: "R" + i,
           d,
@@ -1062,6 +1063,8 @@ const PLACEHOLDERS = [
 
 const LandingPage: React.FC = () => {
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
+  const isHi = Boolean(i18n?.language?.startsWith("hi"));
   const height = "100svh";
 
   const root = React.useRef<HTMLDivElement | null>(null);
@@ -1119,9 +1122,9 @@ const LandingPage: React.FC = () => {
   const [quoteOpen, setQuoteOpen] = React.useState(false);
   const [quoteMode, setQuoteMode] = React.useState<"homepage" | "scan-roof">("homepage");
 
-  // Auto-open the 4-step Tessel Solar Quotation popup once per session on the home screen
+  // Auto-open the 4-step Tessel Solar Quotation popup once per session AFTER preloader finishes
   React.useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || pre !== "off") return;
     try {
       if (sessionStorage.getItem("sunpowerlink_home_quote_shown") === "1") return;
     } catch {
@@ -1135,9 +1138,9 @@ const LandingPage: React.FC = () => {
       }
       setQuoteMode("homepage");
       setQuoteOpen(true);
-    }, 1600);
+    }, 1400);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [pre]);
 
   const handleHeroSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1379,486 +1382,536 @@ const LandingPage: React.FC = () => {
 
   return (
     <>
-    <div
-      ref={root}
-      className={
-        "td-root min-h-[100dvh] overflow-x-clip" +
-        (pre === "load" ? " is-loading" : "") +
-        (pre !== "off" ? " is-pre" : "")
-      }
-      aria-busy={pre === "load" ? true : undefined}
-    >
-      <style>{CSS}</style>
+      <div
+        ref={root}
+        className={
+          "td-root min-h-[100dvh] overflow-x-clip" +
+          (pre === "load" ? " is-loading" : "") +
+          (pre !== "off" ? " is-pre" : "")
+        }
+        aria-busy={pre === "load" ? true : undefined}
+      >
+        <style>{CSS}</style>
 
-      {pre !== "off" ? (
-        <Preloader
-          height={height}
-          out={pre === "out"}
-          markRef={preMark}
-          countRef={preCountEl}
-          barRef={preBar}
-          flight={flight}
-        />
-      ) : null}
+        {pre !== "off" ? (
+          <Preloader
+            height={height}
+            out={pre === "out"}
+            markRef={preMark}
+            countRef={preCountEl}
+            barRef={preBar}
+            flight={flight}
+          />
+        ) : null}
 
-      <div className="td-page">
-        {/* Mint Top Announcement Strip */}
-        <Link className="td-strip" to="/financing">
-          <span>PM Surya Ghar 2026 · Claim up to ₹78,000 direct bank subsidy + 7% SBI solar loans</span>
-          <Arrow />
-        </Link>
+        <div className="td-page">
+          {/* Mint Top Announcement Strip */}
+          <Link className="td-strip" to="/financing">
+            <span>PM Surya Ghar 2026 · Claim up to ₹78,000 direct bank subsidy + 7% SBI solar loans</span>
+            <Arrow />
+          </Link>
 
-        {/* Sticky Tessel Navbar with Sliding Section Indicator + Sign In & Talk to Us */}
-        <header className={"td-nav" + (stuck ? " is-stuck" : "")}>
-          <div className="td-wrap td-nav-in">
-            <Link className="td-logo" to="/" aria-label="SolarScan AI home">
-              <span className="td-nav-mark" ref={navMark}>
-                <Mark />
-              </span>
-              <span>
-                SolarScan <span className="td-red">AI</span>
-              </span>
-            </Link>
+          {/* Sticky Tessel Navbar with Sliding Section Indicator + Sign In & Talk to Us */}
+          <header className={"td-nav" + (stuck ? " is-stuck" : "")}>
+            <div className="td-wrap td-nav-in">
+              <Link className="td-logo" to="/" aria-label="SolarScan AI home">
+                <span className="td-nav-mark" ref={navMark}>
+                  <Mark />
+                </span>
+                <span>
+                  SolarScan <span className="td-red">AI</span>
+                </span>
+              </Link>
 
-            <nav className="td-links" aria-label="Homepage sections and marketplace">
+              <nav className="td-links" aria-label="Homepage sections and marketplace">
+                {NAV.map(([l, h], i) => (
+                  <a
+                    key={l}
+                    ref={(n) => {
+                      navLinks.current[i] = n;
+                    }}
+                    className={"td-link td-mono" + (sec === i ? " is-here" : "")}
+                    href={h}
+                    aria-current={sec === i ? "location" : undefined}
+                  >
+                    {l}
+                  </a>
+                ))}
+                <Link className="td-link td-mono" to="/portfolio">
+                  Portfolio
+                </Link>
+                <Link className="td-link td-mono" to="/care-plus">
+                  Care+
+                </Link>
+                <i
+                  className="td-ind"
+                  aria-hidden="true"
+                  style={{
+                    width: ind.w,
+                    transform: "translateX(" + ind.x + "px)",
+                    opacity: ind.w ? 1 : 0,
+                  }}
+                />
+              </nav>
+
+              <div className="td-nav-cta">
+                <Link className="td-signin td-mono" to="/auth/signin">
+                  Sign in
+                </Link>
+                <SplitBtn to="/contact">Talk to us</SplitBtn>
+              </div>
+
+              <button
+                ref={menuBtn}
+                className="td-burger"
+                type="button"
+                aria-expanded={menu}
+                aria-controls="td-menu"
+                aria-label={menu ? "Close menu" : "Open menu"}
+                onClick={() => setMenu((m) => !m)}
+              >
+                <i />
+                <i />
+              </button>
+            </div>
+
+            <div
+              id="td-menu"
+              ref={menuPanel}
+              className={"td-menu" + (menu ? " is-open" : "")}
+              hidden={!menu}
+            >
               {NAV.map(([l, h], i) => (
                 <a
                   key={l}
-                  ref={(n) => {
-                    navLinks.current[i] = n;
-                  }}
-                  className={"td-link td-mono" + (sec === i ? " is-here" : "")}
+                  className={"td-menu-link" + (sec === i ? " is-here" : "")}
                   href={h}
-                  aria-current={sec === i ? "location" : undefined}
+                  onClick={() => setMenu(false)}
                 >
                   {l}
                 </a>
               ))}
-              <Link className="td-link td-mono" to="/portfolio">
-                Portfolio
+              <Link className="td-menu-link" to="/get-started" onClick={() => setMenu(false)}>
+                {isHi ? t("landing.mobileCta") : "Design Studio"}
               </Link>
-              <Link className="td-link td-mono" to="/care-plus">
-                Care+
+              <Link className="td-menu-link" to="/portfolio" onClick={() => setMenu(false)}>
+                Portfolio Manager
               </Link>
-              <i
-                className="td-ind"
-                aria-hidden="true"
-                style={{
-                  width: ind.w,
-                  transform: "translateX(" + ind.x + "px)",
-                  opacity: ind.w ? 1 : 0,
-                }}
-              />
-            </nav>
-
-            <div className="td-nav-cta">
-              <Link className="td-signin td-mono" to="/auth/signin">
+              <Link className="td-menu-link" to="/financing" onClick={() => setMenu(false)}>
+                Plans &amp; Financing
+              </Link>
+              <Link className="td-menu-link" to="/auth/signin" onClick={() => setMenu(false)}>
                 Sign in
               </Link>
-              <SplitBtn to="/contact">Talk to us</SplitBtn>
+              <SplitBtn to="/contact" onClick={() => setMenu(false)}>
+                Talk to us
+              </SplitBtn>
+            </div>
+          </header>
+
+          {/* Hero: Perspective Room + Pointer-Parallax Ghosts + Search Bar + Live Agent Queue */}
+          <section id="td-top" className="td-hero" style={{ minHeight: height }}>
+            <Room />
+            <i className="td-ping" aria-hidden="true" />
+            <div className="td-par td-par-l" aria-hidden="true">
+              <Ghost variant={4} />
+              <Ghost variant={0} />
+              <Ghost variant={1} />
+            </div>
+            <div className="td-par td-par-r" aria-hidden="true">
+              <Ghost variant={5} />
+              <Ghost variant={2} />
+              <Ghost variant={3} />
             </div>
 
-            <button
-              ref={menuBtn}
-              className="td-burger"
-              type="button"
-              aria-expanded={menu}
-              aria-controls="td-menu"
-              aria-label={menu ? "Close menu" : "Open menu"}
-              onClick={() => setMenu((m) => !m)}
-            >
-              <i />
-              <i />
-            </button>
-          </div>
+            <div className="td-hero-copy">
+              <p className="td-eyebrow td-mono" style={{ marginBottom: 14 }}>
+                India&apos;s Autonomous Solar Marketplace
+              </p>
+              <h1 className="td-h1">
+                {isHi ? (
+                  <>
+                    <span className="td-line">
+                      <span style={{ ["--d" as string]: "0.15s" }}>{t("landing.heroHeading1")}</span>
+                    </span>
+                    <span className="td-line">
+                      <span className="td-red" style={{ ["--d" as string]: "0.27s" }}>
+                        {t("landing.heroHeadingHighlight")}
+                      </span>
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="td-line">
+                      <span style={{ ["--d" as string]: "0.15s" }}>Rooftop solar,</span>{" "}
+                      <span className="td-red" style={{ ["--d" as string]: "0.27s" }}>
+                        engineered
+                      </span>
+                    </span>
+                    <span className="td-line">
+                      <span style={{ ["--d" as string]: "0.39s" }}>and priced in sixty seconds.</span>
+                    </span>
+                  </>
+                )}
+              </h1>
 
-          <div
-            id="td-menu"
-            ref={menuPanel}
-            className={"td-menu" + (menu ? " is-open" : "")}
-            hidden={!menu}
-          >
-            {NAV.map(([l, h], i) => (
-              <a
-                key={l}
-                className={"td-menu-link" + (sec === i ? " is-here" : "")}
-                href={h}
-                onClick={() => setMenu(false)}
-              >
-                {l}
-              </a>
-            ))}
-            <Link className="td-menu-link" to="/get-started" onClick={() => setMenu(false)}>
-              Design Studio
-            </Link>
-            <Link className="td-menu-link" to="/portfolio" onClick={() => setMenu(false)}>
-              Portfolio Manager
-            </Link>
-            <Link className="td-menu-link" to="/financing" onClick={() => setMenu(false)}>
-              Plans &amp; Financing
-            </Link>
-            <Link className="td-menu-link" to="/auth/signin" onClick={() => setMenu(false)}>
-              Sign in
-            </Link>
-            <SplitBtn to="/contact" onClick={() => setMenu(false)}>
-              Talk to us
-            </SplitBtn>
-          </div>
-        </header>
+              <p className="td-sub">
+                Enter your address and our geospatial agent maps your terrace, applies up to ₹78,000
+                in PM Surya Ghar DBT, sizes ALMM Tier-1 panels + LiFePO4 backup, and locks direct
+                MNRE installer pricing.
+              </p>
 
-        {/* Hero: Perspective Room + Pointer-Parallax Ghosts + Search Bar + Live Agent Queue */}
-        <section id="td-top" className="td-hero" style={{ minHeight: height }}>
-          <Room />
-          <i className="td-ping" aria-hidden="true" />
-          <div className="td-par td-par-l" aria-hidden="true">
-            <Ghost variant={4} />
-            <Ghost variant={0} />
-            <Ghost variant={1} />
-          </div>
-          <div className="td-par td-par-r" aria-hidden="true">
-            <Ghost variant={5} />
-            <Ghost variant={2} />
-            <Ghost variant={3} />
-          </div>
-
-          <div className="td-hero-copy">
-            <p className="td-eyebrow td-mono" style={{ marginBottom: 14 }}>
-              India&apos;s Autonomous Solar Marketplace
-            </p>
-            <h1 className="td-h1">
-              <span className="td-line">
-                <span style={{ ["--d" as string]: "0.15s" }}>Rooftop solar,</span>{" "}
-                <span className="td-red" style={{ ["--d" as string]: "0.27s" }}>
-                  engineered
-                </span>
-              </span>
-              <span className="td-line">
-                <span style={{ ["--d" as string]: "0.39s" }}>and priced in sixty seconds.</span>
-              </span>
-            </h1>
-
-            <p className="td-sub">
-              Enter your address and our geospatial agent maps your terrace, applies up to ₹78,000
-              in PM Surya Ghar DBT, sizes ALMM Tier-1 panels + LiFePO4 backup, and locks direct
-              MNRE installer pricing.
-            </p>
-
-            {/* Tessel-framed Rooftop Search Form */}
-            <form className="td-search" onSubmit={handleHeroSearch}>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={PLACEHOLDERS[phIdx]}
-                aria-label="Enter your address, city, or pincode"
-                className="td-search-in"
-              />
-              <button type="submit" className="td-btn">
-                <span className="td-btn-l">Scan roof</span>
-                <span className="td-btn-a">
-                  <Arrow />
-                </span>
-              </button>
-            </form>
-
-            <div className="td-hero-links td-mono">
-              <button
-                type="button"
-                onClick={() => {
-                  setQuoteMode("homepage");
-                  setQuoteOpen(true);
-                }}
-              >
-                01 / Instant 4-Step Solar Quote →
-              </button>
-              <Link to="/financing">02 / ₹0-Down 7% Loan Calculator →</Link>
-              <Link to="/contact">03 / Talk to an Engineer →</Link>
-            </div>
-          </div>
-
-          <div className="td-queue-wrap">
-            <Queue />
-          </div>
-        </section>
-
-        {/* Partner / Telemetry Marquee */}
-        <section id="td-clients" className="td-clients" aria-label="Solar telemetry and standards">
-          <div className="td-rule">
-            <span className="td-mono">Calibrated on India&apos;s solar &amp; banking stack</span>
-          </div>
-          <div className="td-marquee">
-            {[0, 1].map((k) => (
-              <ul key={k} className="td-track" aria-hidden={k === 1 ? true : undefined}>
-                {PARTNERS.map((c, i) => (
-                  <li key={c} className="td-client">
-                    <span className={"td-client-mark td-cm-" + (i % 4)} />
-                    {c}
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </div>
-        </section>
-
-        {/* Word-by-Word Scroll-Inked Editorial Statement */}
-        <section id="td-statement" className="td-statement">
-          <div className="td-wrap">
-            <p ref={stmt} className="td-say" aria-label={statement.join(" ")}>
-              {statement.map((w, i) => (
-                <span
-                  key={i}
-                  aria-hidden="true"
-                  ref={(n) => {
-                    words.current[i] = n;
-                  }}
-                  className="td-word"
-                >
-                  {w + " "}
-                </span>
-              ))}
-            </p>
-          </div>
-        </section>
-
-        {/* Signature Agent Canvas Scroll Effect (Node-Wire-Hub Flow with Live Data Pulses) */}
-        <section id="td-flow" className="td-flow">
-          {lineY >= 0 ? (
-            <i className="td-hline" style={{ top: lineY }} aria-hidden="true" />
-          ) : null}
-          <div className="td-wrap">
-            <p className="td-eyebrow td-mono" data-r="">
-              How the solar agent runs
-            </p>
-            <h2 className="td-h2" data-r="" style={{ ["--d" as string]: "0.08s" }}>
-              From a street address to an installation-ready dossier.
-            </h2>
-            <div className="td-panel">
-              <div className="td-panel-head td-mono">
-                <span>01 / Telemetry arrives</span>
-                <span>02 / SolarScan Agent Desk</span>
-                <span>03 / Deliverables ship</span>
-              </div>
-              <Diagram onLine={setLineY} />
-            </div>
-          </div>
-        </section>
-
-        {/* Interactive 3D Rooftop Studio Showcase */}
-        <div id="td-studio" style={{ paddingTop: "clamp(56px, 9vh, 96px)" }}>
-          <DesignStudioShowcase />
-        </div>
-
-        {/* 4 Scroll-Lit Self-Drawing Engineering Steps */}
-        <section id="td-steps" className="td-steps">
-          <div className="td-wrap">
-            <p className="td-eyebrow td-mono" data-r="">
-              Inside each rooftop dossier
-            </p>
-            <h2 className="td-h2" data-r="" style={{ ["--d" as string]: "0.08s" }}>
-              Four moves between a satellite pin and net-metering.
-            </h2>
-            <ol className="td-cols">
-              {STEPS.map((s, i) => (
-                <li
-                  key={s.label}
-                  className="td-col"
-                  data-r=""
-                  style={{ ["--d" as string]: 0.1 + i * 0.12 + "s" }}
-                >
-                  <span className="td-mono td-col-label">{s.label}</span>
-                  <span className="td-col-art">
-                    <StepIcon i={i} />
-                  </span>
-                  <span className="td-col-title">{s.title}</span>
-                  <span className="td-col-body">{s.body}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* Count-Up Numbers Over Hatched Exponential Curve */}
-        <section id="td-numbers" className="td-numbers">
-          <div className="td-wrap">
-            <div className="td-statcard" data-r="stats">
-              <svg
-                className="td-curve"
-                viewBox="0 0 1100 400"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="currentColor" stopOpacity=".55" />
-                    <stop offset="1" stopColor="currentColor" stopOpacity=".04" />
-                  </linearGradient>
-                </defs>
-                <g className="td-hatch" fill={"url(#" + gid + ")"}>
-                  {bars.map((b, i) => (
-                    <rect key={i} x={i * 10 + 2} y={400 - b * 400} width="1.4" height={b * 400} />
-                  ))}
-                </g>
-                <path
-                  className="td-curve-line"
-                  pathLength={1}
-                  d={
-                    "M0 " +
-                    (400 - bars[0] * 400) +
-                    bars.map((b, i) => "L" + (i * 10 + 2.7) + " " + (400 - b * 400).toFixed(1)).join("")
-                  }
+              {/* Tessel-framed Rooftop Search Form */}
+              <form className="td-search" onSubmit={handleHeroSearch}>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={PLACEHOLDERS[phIdx]}
+                  aria-label="Enter your address, city, or pincode"
+                  className="td-search-in"
                 />
-              </svg>
-
-              <div className="td-stat-copy">
-                <p className="td-eyebrow td-mono">By the numbers</p>
-                <h2 className="td-h3">
-                  <span>Compounding clean yield.</span>{" "}
-                  <span className="td-soft">
-                    When dealer markups disappear, payback drops under four years.
+                <button type="submit" className="td-btn">
+                  <span className="td-btn-l">Scan roof</span>
+                  <span className="td-btn-a">
+                    <Arrow />
                   </span>
-                </h2>
-                <dl className="td-stats">
-                  {STATS.map((s) => (
-                    <div key={s.label} className="td-stat">
-                      <dt className="td-stat-n">
-                        <CountUp prefix={s.prefix} to={s.to} suffix={s.suffix} run={statsIn} />
-                      </dt>
-                      <dd className="td-stat-l">{s.label}</dd>
-                    </div>
-                  ))}
-                </dl>
+                </button>
+              </form>
+
+              <div className="td-hero-links td-mono">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuoteMode("homepage");
+                    setQuoteOpen(true);
+                  }}
+                >
+                  {isHi ? t("landing.trustScan") : "01 / Instant 4-Step Solar Quote →"}
+                </button>
+                <Link to="/financing">{isHi ? t("landing.trustSubsidy") : "02 / ₹0-Down 7% Loan Calculator →"}</Link>
+                <Link to="/contact">{isHi ? t("landing.trustNoSignup") : "03 / Talk to an Engineer →"}</Link>
               </div>
             </div>
-          </div>
-        </section>
 
-        {/* Split-Grid Accordion FAQ */}
-        <section id="td-faq" className="td-faq">
-          <div className="td-wrap td-faq-grid">
-            <div data-r="">
-              <p className="td-eyebrow td-mono">Questions</p>
-              <h2 className="td-h2 td-h2-faq">Asked before almost every rooftop order.</h2>
+            <div className="td-queue-wrap">
+              <Queue />
             </div>
-            <div className="td-acc" data-r="" style={{ ["--d" as string]: "0.1s" }}>
-              {FAQ.map((f, i) => {
-                const on = open === i;
+          </section>
+
+          {/* Partner / Telemetry Marquee */}
+          <section id="td-clients" className="td-clients" aria-label="Solar telemetry and standards">
+            <div className="td-rule">
+              <span className="td-mono">Calibrated on India&apos;s solar &amp; banking stack</span>
+            </div>
+            <div className="td-marquee">
+              {[0, 1].map((k) => {
+                const marqueeItems = isHi
+                  ? [
+                      t("landing.feature1"),
+                      t("landing.feature2"),
+                      t("landing.feature3"),
+                      t("landing.feature4"),
+                      t("landing.feature5"),
+                      t("landing.feature6"),
+                    ]
+                  : PARTNERS;
                 return (
-                  <div key={f.q} className={"td-q" + (on ? " is-open" : "")}>
-                    <h3 className="td-q-h">
-                      <button
-                        type="button"
-                        className="td-q-btn"
-                        aria-expanded={on}
-                        aria-controls={"td-a" + i}
-                        id={"td-qb" + i}
-                        onClick={() => setOpen(on ? -1 : i)}
-                      >
-                        <span>{f.q}</span>
-                        <svg
-                          className="td-chev"
-                          width="12"
-                          height="12"
-                          viewBox="0 0 12 12"
-                          aria-hidden="true"
-                        >
-                          <path
-                            d="M2.5 4.5L6 8l3.5-3.5"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </button>
-                    </h3>
-                    <div className="td-a" id={"td-a" + i} role="region" aria-labelledby={"td-qb" + i}>
-                      <div className="td-a-in">
-                        <p>{f.a}</p>
-                      </div>
-                    </div>
-                  </div>
+                  <ul key={k} className="td-track" aria-hidden={k === 1 ? true : undefined}>
+                    {marqueeItems.map((c, i) => (
+                      <li key={c} className="td-client">
+                        <span className={"td-client-mark td-cm-" + (i % 4)} />
+                        {c}
+                      </li>
+                    ))}
+                  </ul>
                 );
               })}
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Pointer-Following Peach Glow Closing Call */}
-        <section id="td-cta" className="td-cta-sec">
-          <div className="td-wrap">
-            <div className="td-cta" ref={cta} data-r="">
-              <i className="td-cta-dots" aria-hidden="true" />
-              <div className="td-cta-in">
-                <p className="td-eyebrow td-mono">Next step</p>
-                <h2 className="td-h2 td-h2-cta">
-                  Watch <span className="td-red">your</span> roof
-                  <br />
-                  turn into a power plant.
-                </h2>
-                <p className="td-cta-sub">
-                  Trace your terrace in 60 seconds or speak directly with a solar engineer — zero
-                  cold calls, zero obligation.
-                </p>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
-                  <SplitBtn to="/get-started" dark>
-                    Design my system
-                  </SplitBtn>
-                  <SplitBtn to="/contact">Talk to us</SplitBtn>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 5-Column Tessel Footer */}
-        <footer className="td-foot">
-          <div className="td-wrap">
-            <div className="td-foot-grid">
-              <div>
-                <Link className="td-logo" to="/">
-                  <Mark />
-                  <span>
-                    SolarScan <span className="td-red">AI</span>
+          {/* Word-by-Word Scroll-Inked Editorial Statement */}
+          <section id="td-statement" className="td-statement">
+            <div className="td-wrap">
+              <p ref={stmt} className="td-say" aria-label={statement.join(" ")}>
+                {statement.map((w, i) => (
+                  <span
+                    key={i}
+                    aria-hidden="true"
+                    ref={(n) => {
+                      words.current[i] = n;
+                    }}
+                    className="td-word"
+                  >
+                    {w + " "}
                   </span>
-                </Link>
-                <p style={{ marginTop: 12, fontSize: 12.5, color: "var(--td-mute)", maxWidth: 230, lineHeight: 1.55 }}>
-                  Satellite rooftop solar intelligence, PM Surya Ghar DBT modeling, and vetted MNRE
-                  installations across India.
-                </p>
-              </div>
-              {FOOT.map(([h, ls]) => (
-                <div key={h} className="td-foot-col">
-                  <p className="td-foot-h">{h}</p>
-                  {ls.map(([l, href]) => (
-                    <Link key={l} className="td-foot-a" to={href}>
-                      {l}
-                    </Link>
-                  ))}
-                </div>
-              ))}
+                ))}
+              </p>
             </div>
-            <div className="td-foot-base td-mono">
-              <span>Autonomous Solar Operations Desk · India</span>
-              <span>© 2026 SolarScan AI</span>
-            </div>
-          </div>
-        </footer>
-      </div>
-    </div>
+          </section>
 
-    <SolarQuoteWizardModal
-      open={quoteOpen}
-      mode={quoteMode}
-      onClose={() => {
-        setQuoteOpen(false);
-        if (quoteMode === "scan-roof") {
-          const q = searchQuery.trim();
-          navigate(q ? `/map?q=${encodeURIComponent(q)}` : "/map");
-        }
-      }}
-      onComplete={handleQuoteComplete}
-    />
+          {/* Signature Agent Canvas Scroll Effect (Node-Wire-Hub Flow with Live Data Pulses) */}
+          <section id="td-flow" className="td-flow">
+            {lineY >= 0 ? (
+              <i className="td-hline" style={{ top: lineY }} aria-hidden="true" />
+            ) : null}
+            <div className="td-wrap">
+              <p className="td-eyebrow td-mono" data-r="">
+                How the solar agent runs
+              </p>
+              <h2 className="td-h2" data-r="" style={{ ["--d" as string]: "0.08s" }}>
+                From a street address to an installation-ready dossier.
+              </h2>
+              <div className="td-panel">
+                <div className="td-panel-head td-mono">
+                  <span>01 / Telemetry arrives</span>
+                  <span>02 / SolarScan Agent Desk</span>
+                  <span>03 / Deliverables ship</span>
+                </div>
+                <Diagram onLine={setLineY} />
+              </div>
+            </div>
+          </section>
+
+          {/* Interactive 3D Rooftop Studio Showcase */}
+          <div id="td-studio" style={{ paddingTop: "clamp(56px, 9vh, 96px)" }}>
+            <DesignStudioShowcase />
+          </div>
+
+          {/* 4 Scroll-Lit Self-Drawing Engineering Steps */}
+          <section id="td-steps" className="td-steps">
+            <div className="td-wrap">
+              <p className="td-eyebrow td-mono" data-r="">
+                Inside each rooftop dossier
+              </p>
+              <h2 className="td-h2" data-r="" style={{ ["--d" as string]: "0.08s" }}>
+                Four moves between a satellite pin and net-metering.
+              </h2>
+              <ol className="td-cols">
+                {STEPS.map((s, i) => {
+                  const hiTitles = [
+                    t("landing.step1Title"),
+                    t("landing.step2Title"),
+                    t("landing.step3Title"),
+                    s.title,
+                  ];
+                  const hiBodies = [
+                    t("landing.step1Desc"),
+                    t("landing.step2Desc"),
+                    t("landing.step3Desc"),
+                    s.body,
+                  ];
+                  return (
+                    <li
+                      key={s.label}
+                      className="td-col"
+                      data-r=""
+                      style={{ ["--d" as string]: 0.1 + i * 0.12 + "s" }}
+                    >
+                      <span className="td-mono td-col-label">{s.label}</span>
+                      <span className="td-col-art">
+                        <StepIcon i={i} />
+                      </span>
+                      <span className="td-col-title">{isHi ? hiTitles[i] : s.title}</span>
+                      <span className="td-col-body">{isHi ? hiBodies[i] : s.body}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          </section>
+
+          {/* Count-Up Numbers Over Hatched Exponential Curve */}
+          <section id="td-numbers" className="td-numbers">
+            <div className="td-wrap">
+              <div className="td-statcard" data-r="stats">
+                <svg
+                  className="td-curve"
+                  viewBox="0 0 1100 400"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="currentColor" stopOpacity=".55" />
+                      <stop offset="1" stopColor="currentColor" stopOpacity=".04" />
+                    </linearGradient>
+                  </defs>
+                  <g className="td-hatch" fill={"url(#" + gid + ")"}>
+                    {bars.map((b, i) => (
+                      <rect key={i} x={i * 10 + 2} y={400 - b * 400} width="1.4" height={b * 400} />
+                    ))}
+                  </g>
+                  <path
+                    className="td-curve-line"
+                    pathLength={1}
+                    d={
+                      "M0 " +
+                      (400 - bars[0] * 400) +
+                      bars.map((b, i) => "L" + (i * 10 + 2.7) + " " + (400 - b * 400).toFixed(1)).join("")
+                    }
+                  />
+                </svg>
+
+                <div className="td-stat-copy">
+                  <p className="td-eyebrow td-mono">By the numbers</p>
+                  <h2 className="td-h3">
+                    <span>Compounding clean yield.</span>{" "}
+                    <span className="td-soft">
+                      When dealer markups disappear, payback drops under four years.
+                    </span>
+                  </h2>
+                  <dl className="td-stats">
+                    {STATS.map((s) => (
+                      <div key={s.label} className="td-stat">
+                        <dt className="td-stat-n">
+                          <CountUp prefix={s.prefix} to={s.to} suffix={s.suffix} run={statsIn} />
+                        </dt>
+                        <dd className="td-stat-l">{s.label}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Split-Grid Accordion FAQ */}
+          <section id="td-faq" className="td-faq">
+            <div className="td-wrap td-faq-grid">
+              <div data-r="">
+                <p className="td-eyebrow td-mono">Questions</p>
+                <h2 className="td-h2 td-h2-faq">Asked before almost every rooftop order.</h2>
+              </div>
+              <div className="td-acc" data-r="" style={{ ["--d" as string]: "0.1s" }}>
+                {(isHi
+                  ? [
+                      { q: t("landing.faq1Q"), a: t("landing.faq1A") },
+                      { q: t("landing.faq2Q"), a: t("landing.faq2A") },
+                      { q: t("landing.faq3Q"), a: t("landing.faq3A") },
+                      { q: t("landing.faq4Q"), a: t("landing.faq4A") },
+                    ]
+                  : FAQ
+                ).map((f, i) => {
+                  const on = open === i;
+                  return (
+                    <div key={f.q} className={"td-q" + (on ? " is-open" : "")}>
+                      <h3 className="td-q-h">
+                        <button
+                          type="button"
+                          className="td-q-btn"
+                          aria-expanded={on}
+                          aria-controls={"td-a" + i}
+                          id={"td-qb" + i}
+                          onClick={() => setOpen(on ? -1 : i)}
+                        >
+                          <span>{f.q}</span>
+                          <svg
+                            className="td-chev"
+                            width="12"
+                            height="12"
+                            viewBox="0 0 12 12"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M2.5 4.5L6 8l3.5-3.5"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </button>
+                      </h3>
+                      <div className="td-a" id={"td-a" + i} role="region" aria-labelledby={"td-qb" + i}>
+                        <div className="td-a-in">
+                          <p>{f.a}</p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* Pointer-Following Peach Glow Closing Call */}
+          <section id="td-cta" className="td-cta-sec">
+            <div className="td-wrap">
+              <div className="td-cta" ref={cta} data-r="">
+                <i className="td-cta-dots" aria-hidden="true" />
+                <div className="td-cta-in">
+                  <p className="td-eyebrow td-mono">Next step</p>
+                  <h2 className="td-h2 td-h2-cta">
+                    Watch <span className="td-red">your</span> roof
+                    <br />
+                    turn into a power plant.
+                  </h2>
+                  <p className="td-cta-sub">
+                    Trace your terrace in 60 seconds or speak directly with a solar engineer — zero
+                    cold calls, zero obligation.
+                  </p>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
+                    <SplitBtn to="/get-started" dark>
+                      Design my system
+                    </SplitBtn>
+                    <SplitBtn to="/contact">Talk to us</SplitBtn>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 5-Column Tessel Footer */}
+          <footer className="td-foot">
+            <div className="td-wrap">
+              <div className="td-foot-grid">
+                <div>
+                  <Link className="td-logo" to="/">
+                    <Mark />
+                    <span>
+                      SolarScan <span className="td-red">AI</span>
+                    </span>
+                  </Link>
+                  <p style={{ marginTop: 12, fontSize: 12.5, color: "var(--td-mute)", maxWidth: 230, lineHeight: 1.55 }}>
+                    {isHi
+                      ? t("landing.footerTagline")
+                      : "Satellite rooftop solar intelligence, PM Surya Ghar DBT modeling, and vetted MNRE installations across India."}
+                  </p>
+                </div>
+                {FOOT.map(([h, ls]) => (
+                  <div key={h} className="td-foot-col">
+                    <p className="td-foot-h">{h}</p>
+                    {ls.map(([l, href]) => (
+                      <Link key={l} className="td-foot-a" to={href}>
+                        {l}
+                      </Link>
+                    ))}
+                  </div>
+                ))}
+              </div>
+              <div className="td-foot-base td-mono">
+                <span>Autonomous Solar Operations Desk · India</span>
+                <span>© 2026 SolarScan AI</span>
+              </div>
+            </div>
+          </footer>
+        </div>
+      </div>
+
+      <SolarQuoteWizardModal
+        open={quoteOpen}
+        mode={quoteMode}
+        onClose={() => {
+          setQuoteOpen(false);
+          if (quoteMode === "scan-roof") {
+            const q = searchQuery.trim();
+            navigate(q ? `/map?q=${encodeURIComponent(q)}` : "/map");
+          }
+        }}
+        onComplete={handleQuoteComplete}
+      />
     </>
   );
 };

@@ -29,6 +29,8 @@ type Google3DViewProps = {
   roofPolygons?: Array<Array<{ lat: number; lng: number }>>;
   exclusionZones?: Array<Array<{ lat: number; lng: number }>>;
   panelTiltDeg?: number;
+  boundarySetbackM?: number;
+  maintenanceWalkways?: boolean;
   className?: string;
   autoRotate?: boolean;
   onHeadingChange?: (heading: number, isAuto?: boolean) => void;
@@ -97,6 +99,8 @@ export default function Google3DView({
   roofPolygons = [],
   exclusionZones = [],
   panelTiltDeg = 15,
+  boundarySetbackM = 0.5,
+  maintenanceWalkways = false,
   className = "",
   autoRotate: initialAutoRotate,
   onHeadingChange,
@@ -456,15 +460,18 @@ export default function Google3DView({
         const refLng = allPts.reduce((sum, p) => sum + p.lng, 0) / allPts.length;
 
         const targetZoom = hasRoof
-          ? Math.max(17.6, Math.min(19.0, zoom))
+          ? Math.max(18.0, Math.min(18.8, zoom))
           : 15.65;
+        const initialPitch = hasRoof
+          ? Math.max(48, Math.min(54, tilt || 50))
+          : Math.max(56, Math.min(68, tilt || 60));
 
         const mlMap = new maplibregl.Map({
           container: root,
           style: buildOgcCity3DStyle(cityMode),
           center: [refLng, refLat],
           zoom: targetZoom,
-          pitch: Math.max(56, Math.min(70, tilt || 60)),
+          pitch: initialPitch,
           bearing: headingRef.current,
           maxPitch: 78,
           antialias: true,
@@ -479,6 +486,8 @@ export default function Google3DView({
             sections: validSections,
             exclusions: normalizedExclusions,
             panelTiltDeg,
+            boundarySetbackM,
+            maintenanceWalkways,
           });
           setMapReady(true);
         });
@@ -516,6 +525,8 @@ export default function Google3DView({
     mapRenderer,
     cityMode,
     panelTiltDeg,
+    boundarySetbackM,
+    maintenanceWalkways,
     JSON.stringify(roofPolygons),
     JSON.stringify(exclusionZones),
     center?.lat,

@@ -67,30 +67,7 @@ async function nominatimGeocode(address: string): Promise<GeocodeResponse> {
     return INDIAN_CITIES[cleanKey];
   }
 
-  // 2. Query Nominatim (no custom User-Agent in browser fetch to avoid CORS/forbidden errors)
-  try {
-    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
-      address.trim()
-    )}&format=json&addressdetails=1&limit=1&accept-language=en`;
-    const res = await fetch(url);
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.length > 0) {
-        const first = data[0];
-        const state = first.address?.state || first.address?.county || undefined;
-        return {
-          lat: parseFloat(first.lat),
-          lng: parseFloat(first.lon),
-          formatted_address: first.display_name,
-          state,
-        };
-      }
-    }
-  } catch {
-    // Ignore and proceed to Photon API fallback
-  }
-
-  // 3. Photon API fallback (OpenStreetMap backend via Komoot)
+  // 2. Photon API fallback FIRST (OpenStreetMap backend via Komoot — always CORS-enabled in browsers)
   try {
     const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(address.trim())}&limit=1`;
     const pRes = await fetch(photonUrl);
@@ -109,6 +86,29 @@ async function nominatimGeocode(address: string): Promise<GeocodeResponse> {
             state: props.state,
           };
         }
+      }
+    }
+  } catch {
+    // Ignore and proceed to Nominatim / fuzzy lookup fallback
+  }
+
+  // 3. Query Nominatim as secondary fallback
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+      address.trim()
+    )}&format=json&addressdetails=1&limit=1&accept-language=en`;
+    const res = await fetch(url);
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.length > 0) {
+        const first = data[0];
+        const state = first.address?.state || first.address?.county || undefined;
+        return {
+          lat: parseFloat(first.lat),
+          lng: parseFloat(first.lon),
+          formatted_address: first.display_name,
+          state,
+        };
       }
     }
   } catch {

@@ -1789,6 +1789,8 @@ const MapPage = () => {
             }
             exclusionZones={exclusionZones.map((ez) => ez.vertices)}
             panelTiltDeg={tiltDeg}
+            boundarySetbackM={setbackM}
+            maintenanceWalkways={walkways}
             className={viewMode === "3d" ? "absolute inset-0 z-[3]" : "hidden"}
             autoRotate={false}
             onHeadingChange={handleHeadingChange}
@@ -1974,14 +1976,14 @@ const MapPage = () => {
 
           <Card
             data-tour="drawing-workspace"
-            className={`absolute top-[88px] bottom-20 right-4 w-[360px] z-[1000] border border-[#17140f]/25 shadow-[0_28px_60px_-24px_rgba(60,30,10,0.4)] flex flex-col overflow-hidden transition-[opacity,transform] duration-240 ease-out bg-[#fffdf8]/85 text-[#17140f] backdrop-blur-xl ${sidebarExpanded ? "opacity-100 translate-x-0" : "opacity-0 translate-x-[40px] pointer-events-none"
+            className={`absolute top-[82px] bottom-[68px] right-4 w-[360px] z-[1000] border border-[#17140f]/25 shadow-[0_28px_60px_-24px_rgba(60,30,10,0.4)] flex flex-col overflow-hidden transition-[opacity,transform] duration-240 ease-out bg-[#fffdf8]/88 text-[#17140f] backdrop-blur-xl ${sidebarExpanded ? "opacity-100 translate-x-0" : "opacity-0 translate-x-[40px] pointer-events-none"
               }`}
             onMouseDown={(e) => e.stopPropagation()}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Sidebar header */}
-            <CardHeader className="p-5 border-b border-[#17140f]/14 bg-[#f5f1e8]/80 shrink-0">
+            <CardHeader className="px-5 py-3.5 border-b border-[#17140f]/14 bg-[#f5f1e8]/80 shrink-0">
               <div className="flex justify-between items-start">
                 <div className="space-y-1">
                   <div className="text-[10px] font-extrabold text-[#FF6600] uppercase tracking-widest flex items-center gap-1 font-mono">
@@ -2011,7 +2013,7 @@ const MapPage = () => {
             </CardHeader>
 
             {/* Config panel body */}
-            <CardContent className="p-5 flex-1 overflow-y-auto space-y-4 scrollbar-thin">
+            <CardContent className="px-5 py-4 flex-1 overflow-y-auto space-y-3.5 scrollbar-thin">
               {(drawState === "IDLE" || drawState === "DRAWING") && (
                 <div className="space-y-4">
                   {/* Auto-detect & Photo Area — redesigned (#7) */}
@@ -2645,7 +2647,7 @@ const MapPage = () => {
 
             {/* Pinned Card Footer actions */}
             {(drawState === "DRAWING" || drawState === "EXCLUSION_DRAWING" || drawState === "EXCLUSION_IDLE" || ((drawState === "COMPLETE" || polygons.length > 0) && area !== null)) && (
-              <CardFooter className="p-5 border-t border-border bg-card/95 shrink-0 flex flex-col gap-2">
+              <CardFooter className="px-5 py-3.5 border-t border-border bg-card/95 shrink-0 flex flex-col gap-2">
                 {drawState === "DRAWING" && (
                   <div className="flex flex-col gap-2 w-full">
                     <div className="grid grid-cols-2 gap-2">
