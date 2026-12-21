@@ -1976,7 +1976,7 @@ const MapPage = () => {
 
           <Card
             data-tour="drawing-workspace"
-            className={`absolute top-[82px] bottom-[68px] right-4 w-[360px] z-[1000] border border-[#17140f]/25 shadow-[0_28px_60px_-24px_rgba(60,30,10,0.4)] flex flex-col overflow-hidden transition-[opacity,transform] duration-240 ease-out bg-[#fffdf8]/88 text-[#17140f] backdrop-blur-xl ${sidebarExpanded ? "opacity-100 translate-x-0" : "opacity-0 translate-x-[40px] pointer-events-none"
+            className={`absolute top-[82px] bottom-[68px] right-4 w-[360px] z-[1000] border border-[#17140f]/25 shadow-[0_28px_60px_-24px_rgba(60,30,10,0.4)] flex flex-col overflow-hidden transition-[opacity,transform] duration-240 ease-out bg-[#fffdf8]/90 text-[#17140f] backdrop-blur-xl ${sidebarExpanded ? "opacity-100 translate-x-0" : "opacity-0 translate-x-[40px] pointer-events-none"
               }`}
             onMouseDown={(e) => e.stopPropagation()}
             onPointerDown={(e) => e.stopPropagation()}

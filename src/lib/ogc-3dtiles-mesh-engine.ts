@@ -169,7 +169,7 @@ function localMetersToGeoRing(
 function buildUserTracedSolarFeatures(
   trace: UserSolarTraceInput,
   hostHeights: number[],
-  fullyContainedByHost: boolean[]
+  mode: City3DRenderMode
 ): any[] {
   const features: any[] = [];
   const valid = trace.sections.filter((s) => s && s.length >= 3);
@@ -190,59 +190,25 @@ function buildUserTracedSolarFeatures(
     const localPts: [number, number][] = sec.map((p) => [(p.lng - refLng) * mx, (p.lat - refLat) * my]);
     const geoRing = localMetersToGeoRing(localPts, refLng, refLat, cosLat);
 
-    // Mount strictly ON TOP OF any overlapping or parallax-adjacent host tower so panels are NEVER buried!
+    // In Satellite + 3D City mode, the host OSM box is hidden so the real Zoom-19 satellite roof photo stays crisp
+    // and unobstructed — mount the 3D solar rack & tilted panels directly flush on the real satellite roof (0.08m)!
+    // In 3D Vector City / Solar Heatmap 3D modes, mount directly on top of the host OSM building's roof (never extruding a skinny tower!).
     const hostH = hostHeights[secIdx] ?? 0;
-    const roofBaseH = hostH > 1 ? hostH + 0.14 : 12.5;
-    const isFullySupported = Boolean(fullyContainedByHost[secIdx] && hostH > 1);
+    const roofBaseH = mode === "satellite-city" ? 0.08 : hostH > 1 ? hostH + 0.12 : 0.12;
 
-    // Whenever not 100% enclosed inside a single OSM footprint (e.g. unmapped Indian building or satellite roof parallax),
-    // extrude a realistic multi-story LOD3 floor-banded architectural column all the way from ground 0 to roofBaseH so it NEVER floats!
-    if (!isFullySupported) {
-      const supportRing = scaleRingAroundCentroid(geoRing, refLng, refLat, 0.996, 0.996);
-      const bandRing = scaleRingAroundCentroid(geoRing, refLng, refLat, 1.006, 1.006);
-      const floorH = 3.3;
-      let curY = 0;
-      while (curY + 0.45 < roofBaseH) {
-        const slabBottom = Math.min(curY + floorH - 0.3, roofBaseH);
-        features.push({
-          type: "Feature",
-          geometry: { type: "Polygon", coordinates: [supportRing] },
-          properties: {
-            b: Number(curY.toFixed(2)),
-            h: Number(slabBottom.toFixed(2)),
-            c: "#e6ddd0",
-            kind: "user-wall",
-          },
-        });
-        if (slabBottom + 0.16 <= roofBaseH) {
-          features.push({
-            type: "Feature",
-            geometry: { type: "Polygon", coordinates: [bandRing] },
-            properties: {
-              b: Number(slabBottom.toFixed(2)),
-              h: Number(Math.min(slabBottom + 0.3, roofBaseH).toFixed(2)),
-              c: "#ccbda9",
-              kind: "user-floor-band",
-            },
-          });
-        }
-        curY += floorH;
-      }
-    }
-
-    // Crisp dark waterproofed RCC solar terrace mounting pad on top of roofBaseH
+    // Subtle low-profile waterproof mounting rail mat directly beneath panels (never a bulky ground-to-roof tower)
     features.push({
       type: "Feature",
       geometry: { type: "Polygon", coordinates: [geoRing] },
       properties: {
         b: Number(roofBaseH.toFixed(2)),
-        h: Number((roofBaseH + 0.18).toFixed(2)),
-        c: "#4f4a44",
+        h: Number((roofBaseH + 0.12).toFixed(2)),
+        c: mode === "satellite-city" ? "#2d3238" : "#4f4a44",
         kind: "user-deck",
       },
     });
 
-    // Tessel-vermilion perimeter parapet wall around traced solar terrace
+    // Sleek low-profile Tessel-vermilion perimeter rail around the traced solar array zone
     const nPts = localPts.length;
     for (let i = 0; i < nPts; i++) {
       const p1 = localPts[i];
@@ -251,8 +217,8 @@ function buildUserTracedSolarFeatures(
       const dy = p2[1] - p1[1];
       const len = Math.hypot(dx, dy);
       if (len < 0.4) continue;
-      const nx = (-dy / len) * 0.16;
-      const ny = (dx / len) * 0.16;
+      const nx = (-dy / len) * 0.11;
+      const ny = (dx / len) * 0.11;
       const wallQuad: [number, number][] = [
         [p1[0] - nx, p1[1] - ny],
         [p2[0] - nx, p2[1] - ny],
@@ -266,8 +232,8 @@ function buildUserTracedSolarFeatures(
           coordinates: [localMetersToGeoRing(wallQuad, refLng, refLat, cosLat)],
         },
         properties: {
-          b: Number((roofBaseH + 0.18).toFixed(2)),
-          h: Number((roofBaseH + 0.56).toFixed(2)),
+          b: Number((roofBaseH + 0.12).toFixed(2)),
+          h: Number((roofBaseH + 0.34).toFixed(2)),
           c: "#e5452b",
           kind: "user-parapet",
         },
@@ -639,7 +605,6 @@ export function attachOgcStructuredCityEngine(
       lat: sec.reduce((s, p) => s + p.lat, 0) / sec.length,
     }));
     const hostHeights = new Array<number>(validUserSections.length).fill(0);
-    const singleHostContainedHeights = new Array<number>(validUserSections.length).fill(0);
 
     const cLng = center.lng;
     const cLat = center.lat;
@@ -726,10 +691,13 @@ export function attachOgcStructuredCityEngine(
           if (anyOverlap || nearParallaxHost) {
             isUserHostBuilding = true;
             if (topH > hostHeights[uIdx]) hostHeights[uIdx] = topH;
-            if (allSecPtsInside && topH > singleHostContainedHeights[uIdx]) {
-              singleHostContainedHeights[uIdx] = topH;
-            }
           }
+        }
+
+        // In Satellite + 3D City mode, skip extruding the misaligned OSM box right on top of the user's own traced
+        // satellite roof so their real Zoom-19 roof photo stays 100% crisp with 3D solar panels mounted flush on it!
+        if (isUserHostBuilding && mode === "satellite-city") {
+          continue;
         }
 
         const colors = pickArchitecturalColors(
@@ -892,12 +860,9 @@ export function attachOgcStructuredCityEngine(
       }
     }
 
-    // 2. Mount User's Traced 3D Solar Panels & Parapet ON TOP OF exact hostHeights (with solid support walls whenever needed)!
+    // 2. Mount User's Traced 3D Solar Panels & Rail Rack (flush on real satellite roof in Satellite+3D, or on host OSM roof in Vector/Heatmap)
     if (userTrace && validUserSections.length > 0) {
-      const fullyContainedByHost = hostHeights.map(
-        (h, idx) => h > 1 && singleHostContainedHeights[idx] >= h - 0.25
-      );
-      outFeatures.push(...buildUserTracedSolarFeatures(userTrace, hostHeights, fullyContainedByHost));
+      outFeatures.push(...buildUserTracedSolarFeatures(userTrace, hostHeights, mode));
     }
 
     // 3. Volumetric 3D Forest & Tree Canopies

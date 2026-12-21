@@ -205,7 +205,7 @@ export function buildOgcCity3DStyle(mode: City3DRenderMode): StyleSpecification 
         "fill-extrusion-color": ["get", "c"],
         "fill-extrusion-height": ["get", "h"],
         "fill-extrusion-base": ["get", "b"],
-        "fill-extrusion-opacity": isHeatmap ? 0.8 : 0.95,
+        "fill-extrusion-opacity": isHeatmap ? 0.85 : 1.0,
         "fill-extrusion-vertical-gradient": true,
       },
     }
