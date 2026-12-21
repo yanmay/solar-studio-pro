@@ -239,7 +239,7 @@ export function buildOgcCity3DStyle(mode: City3DRenderMode): StyleSpecification 
         type: "raster",
         tiles: [ESRI_SATELLITE_TILES],
         tileSize: 256,
-        maxzoom: 17,
+        maxzoom: 19,
         attribution: "Imagery &copy; Esri",
       },
       openmaptiles: {

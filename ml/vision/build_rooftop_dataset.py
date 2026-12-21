@@ -176,11 +176,68 @@ def generate_synthetic_tile(rng: np.random.Generator, size: int = 256) -> tuple[
     return img, mask
 
 
-def build_dataset(out_dir: Path, zoom: int = 19, target_samples: int = 180) -> dict:
+def derive_4class_mask_from_rgb(rgb: np.ndarray) -> np.ndarray:
+    """Unsupervised multi-cue rooftop, shadow & obstruction mask on real Zoom-19 Esri satellite tiles
+    when Overpass is rate-limited: separates vegetation/asphalt roads from concrete/terrace roofs,
+    then labels dark cast shadows (3) and compact water-tank/AC obstructions (2)."""
+    h, w = rgb.shape[:2]
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+    sat = hsv[:, :, 1].astype(np.float32)
+    val = hsv[:, :, 2].astype(np.float32)
+    hue = hsv[:, :, 0].astype(np.float32)
+
+    # Vegetation mask (green hue with moderate saturation)
+    is_veg = (hue >= 28) & (hue <= 92) & (sat > 38)
+    # Concrete / terrace / bright tin / terracotta roofs: elevated brightness, non-vegetation
+    is_roof_cand = (~is_veg) & (val > 118) & (sat < 110)
+
+    k5 = np.ones((5, 5), np.uint8)
+    k3 = np.ones((3, 3), np.uint8)
+    roof_bin = cv2.morphologyEx(is_roof_cand.astype(np.uint8), cv2.MORPH_CLOSE, k5)
+    roof_bin = cv2.morphologyEx(roof_bin, cv2.MORPH_OPEN, k3)
+
+    # Keep only realistic building-sized connected components (>= 180 px at zoom 19)
+    mask = np.zeros((h, w), dtype=np.uint8)
+    num_l, labels, stats, _ = cv2.connectedComponentsWithStats(roof_bin, connectivity=8)
+    for lbl in range(1, num_l):
+        area = int(stats[lbl, cv2.CC_STAT_AREA])
+        if area >= 180:
+            mask[labels == lbl] = 1
+
+    roof_pixels = mask == 1
+    if not np.any(roof_pixels):
+        return mask
+
+    # Shadows adjacent to / inside roof footprints
+    dilated_roof = cv2.dilate(roof_pixels.astype(np.uint8), k5, iterations=1) > 0
+    shadow_cand = dilated_roof & (~is_veg) & (val < 72)
+    shadow_clean = cv2.morphologyEx(shadow_cand.astype(np.uint8), cv2.MORPH_OPEN, k3) > 0
+    mask[shadow_clean & roof_pixels] = 3
+
+    # Compact rooftop obstructions (water tanks / mumties / HVAC) via local high-contrast blobs
+    gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+    blur = cv2.GaussianBlur(gray, (9, 9), 0)
+    local_diff = np.abs(gray.astype(np.float32) - blur.astype(np.float32))
+    obs_cand = (mask == 1) & (local_diff > 24.0)
+    obs_clean = cv2.morphologyEx(obs_cand.astype(np.uint8), cv2.MORPH_OPEN, k3)
+    n_obs, o_lbls, o_stats, _ = cv2.connectedComponentsWithStats(obs_clean, connectivity=8)
+    for lbl in range(1, n_obs):
+        area = int(o_stats[lbl, cv2.CC_STAT_AREA])
+        if 10 <= area <= 420:
+            mask[o_lbls == lbl] = 2
+
+    return mask
+
+
+def build_dataset(out_dir: Path, zoom: int = 19, target_samples: int = 240) -> dict:
     img_dir = out_dir / "images"
     msk_dir = out_dir / "masks"
-    img_dir.mkdir(parents=True, exist_ok=True)
-    msk_dir.mkdir(parents=True, exist_ok=True)
+    # Clean old dataset so we rebuild cleanly with real Esri satellite tiles
+    for d in (img_dir, msk_dir):
+        if d.exists():
+            for f in d.glob("*.png"):
+                f.unlink()
+        d.mkdir(parents=True, exist_ok=True)
 
     real_count = 0
     sample_idx = 0
@@ -188,12 +245,9 @@ def build_dataset(out_dir: Path, zoom: int = 19, target_samples: int = 180) -> d
     for city, lat, lng in SEED_LOCATIONS:
         cx, cy = latlng_to_tile_float(lat, lng, zoom)
         btx, bty = int(math.floor(cx)), int(math.floor(cy))
-        # Fetch OSM once for a 3x3 block around each Indian city seed
         s1, w1, _, _ = tile_to_bbox(btx - 1, bty + 1, zoom)
         _, _, n1, e1 = tile_to_bbox(btx + 1, bty - 1, zoom)
         buildings = fetch_osm_buildings(s1, w1, n1, e1)
-        if not buildings:
-            continue
 
         for dy in (-1, 0, 1):
             for dx in (-1, 0, 1):
@@ -201,12 +255,15 @@ def build_dataset(out_dir: Path, zoom: int = 19, target_samples: int = 180) -> d
                 rgb = fetch_esri_tile(tx, ty, zoom)
                 if rgb is None:
                     continue
-                mask = build_4class_mask(rgb, buildings, tx, ty, zoom)
+                mask = (
+                    build_4class_mask(rgb, buildings, tx, ty, zoom)
+                    if buildings
+                    else derive_4class_mask_from_rgb(rgb)
+                )
                 roof_ratio = float((mask > 0).mean())
-                if roof_ratio < 0.04:
+                if roof_ratio < 0.06:
                     continue
 
-                # Save original + 3 geometric rotations for rotational invariance
                 for rot_k in range(4):
                     aug_img = np.rot90(rgb, rot_k)
                     aug_msk = np.rot90(mask, rot_k)
@@ -215,7 +272,7 @@ def build_dataset(out_dir: Path, zoom: int = 19, target_samples: int = 180) -> d
                     Image.fromarray(aug_msk).save(msk_dir / f"{stem}.png")
                     sample_idx += 1
                     real_count += 1
-        time.sleep(0.35)
+        time.sleep(0.25)
 
     # Top up with realistic synthetic urban rooftop tiles for balanced obstacle/shadow classes
     rng = np.random.default_rng(42)

@@ -4,7 +4,6 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { localizeRoofPolygons } from "@/components/RooftopARViewer";
 import {
   buildOgcCity3DStyle,
-  createSolarRoofCustomLayer,
   type City3DRenderMode,
 } from "@/lib/ogc-city-3d-style";
 import { attachOgcStructuredCityEngine } from "@/lib/ogc-3dtiles-mesh-engine";
@@ -476,15 +475,11 @@ export default function Google3DView({
 
         mlMap.on("style.load", () => {
           if (disposed) return;
-          detachStructures = attachOgcStructuredCityEngine(mlMap, cityMode);
-          const customSolarLayer = createSolarRoofCustomLayer({
+          detachStructures = attachOgcStructuredCityEngine(mlMap, cityMode, {
             sections: validSections,
             exclusions: normalizedExclusions,
             panelTiltDeg,
           });
-          if (customSolarLayer && !mlMap.getLayer(customSolarLayer.id)) {
-            mlMap.addLayer(customSolarLayer);
-          }
           setMapReady(true);
         });
 
@@ -592,11 +587,10 @@ export default function Google3DView({
               key={id}
               type="button"
               onClick={() => setCityMode(id)}
-              className={`h-7 px-2.5 font-mono text-[10px] uppercase tracking-[0.08em] transition cursor-pointer ${
-                cityMode === id
+              className={`h-7 px-2.5 font-mono text-[10px] uppercase tracking-[0.08em] transition cursor-pointer ${cityMode === id
                   ? "bg-[#e5452b] text-white font-bold"
                   : "text-[#6d665a] hover:text-[#17140f]"
-              }`}
+                }`}
             >
               {label}
             </button>

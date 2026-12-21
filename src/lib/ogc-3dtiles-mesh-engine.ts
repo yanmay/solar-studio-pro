@@ -1,19 +1,25 @@
 /**
- * OGC API - Features (CRS84) & OGC 3D Tiles 1.1 (22-025r4) Multi-Tier 3D Urban Structure Synthesizer
+ * OGC API - Features (CRS84) & OGC 3D Tiles 1.1 (22-025r4) Multi-Tier 3D Urban & Solar Array Engine
  *
- * Reconstructs accurate 3D building structures, stepped hipped/pyramidal/domed roofs, skyscraper crowns,
- * and volumetric 3D park tree canopies into native MapLibre WebGL fill-extrusion GeoJSON collections:
- *  1. Preserves 100% of surveyed OGC/OSM heights (render_height > 5.2m, building:part, min_height).
- *  2. Enriches visible neighborhoods via live OGC API Features / OSM Overpass (building:levels, height, roof:shape).
- *  3. Eliminates OpenMapTiles' untagged 5m squash bug using footprint morphology (area m², aspect, compactness)
- *     and deterministic coordinate hashing (immune to MVT stripped feature IDs).
- *  4. Synthesizes multi-tier 3D pitched/hipped roofs, domes, skyscraper setbacks/penthouses, and 3D tree canopies.
+ * Fixes close-up 3D inspection & whole-city accuracy:
+ *  1. Detects the exact host OSM building under the user's traced roof section so 3D solar panels
+ *     ALWAYS mount cleanly ON TOP OF the host building's true roof height (never buried inside a taller block!).
+ *  2. Aligns 3D solar panel rows parallel to the user's traced polygon longest edge (matching 2D panel layout!),
+ *     rendering aluminum frames, dark monocrystalline PV surfaces, tilted row tiers, and perimeter roof parapets.
+ *  3. Adds close-up architectural detail at zoom >= 16.8: hollow perimeter rooftop parapets (instead of flat blocks),
+ *     recessed darker concrete roof decks, floor cornice bands, and multi-tier hipped/domed/crown superstructures.
  */
 import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
 import { computeOgc3DTilesSSE, computeWebMercatorResolutionM } from "@/lib/ogc-standards";
 import type { City3DRenderMode } from "@/lib/ogc-city-3d-style";
 
 export const OGC_STRUCTURED_SOURCE_ID = "ogc-structured-3d-features";
+
+export interface UserSolarTraceInput {
+  sections: Array<Array<{ lat: number; lng: number }>>;
+  exclusions: Array<Array<{ lat: number; lng: number }>>;
+  panelTiltDeg: number;
+}
 
 interface EnrichedOsmMeta {
   lat: number;
@@ -34,6 +40,16 @@ function coordHash(lng: number, lat: number): number {
   let h = (a * 374761393 + b * 668265263) ^ 0x9e3779b9;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return (h ^ (h >>> 16)) >>> 0;
+}
+
+function ensureCcwRing(ring: number[][]): number[][] {
+  let signed = 0;
+  for (let i = 0; i < ring.length - 1; i++) {
+    const [x0, y0] = ring[i];
+    const [x1, y1] = ring[i + 1];
+    signed += (x1 - x0) * (y1 + y0);
+  }
+  return signed > 0 ? [...ring].reverse() : ring;
 }
 
 function polygonMetricsM2(ring: number[][], cosLat: number): {
@@ -77,20 +93,6 @@ function polygonMetricsM2(ring: number[][], cosLat: number): {
   };
 }
 
-function ensureCcwRing(ring: number[][]): number[][] {
-  let signed = 0;
-  for (let i = 0; i < ring.length - 1; i++) {
-    const [x0, y0] = ring[i];
-    const [x1, y1] = ring[i + 1];
-    signed += (x1 - x0) * (y1 + y0);
-  }
-  // In lon/lat, shoelace sum > 0 means clockwise -> reverse to CCW per GeoJSON RFC 7946
-  if (signed > 0) {
-    return [...ring].reverse();
-  }
-  return ring;
-}
-
 function scaleRingAroundCentroid(
   ring: number[][],
   cx: number,
@@ -119,7 +121,7 @@ function createHexTreePolygon(lng: number, lat: number, radiusM: number, cosLat:
     ring.push([lng + Math.cos(a) * rLng, lat + Math.sin(a) * rLat]);
   }
   ring.push([ring[0][0], ring[0][1]]);
-  return ring;
+  return ensureCcwRing(ring);
 }
 
 function pointInGeoRing(lng: number, lat: number, ring: number[][]): boolean {
@@ -131,6 +133,241 @@ function pointInGeoRing(lng: number, lat: number, ring: number[][]): boolean {
     if (hit) inside = !inside;
   }
   return inside;
+}
+
+function pointInLocalPoly(x: number, y: number, poly: [number, number][]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i];
+    const [xj, yj] = poly[j];
+    const hit = yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi;
+    if (hit) inside = !inside;
+  }
+  return inside;
+}
+
+/** Build a closed CCW GeoJSON ring from local meter offsets (eastM, northM) around (refLng, refLat) */
+function localMetersToGeoRing(
+  pts: [number, number][],
+  refLng: number,
+  refLat: number,
+  cosLat: number
+): number[][] {
+  const mx = 111320 * cosLat;
+  const my = 110540;
+  const ring = pts.map(([ex, ny]) => [refLng + ex / mx, refLat + ny / my]);
+  if (ring.length > 0) ring.push([ring[0][0], ring[0][1]]);
+  return ensureCcwRing(ring);
+}
+
+/**
+ * Synthesize high-detail 3D solar panels, aluminum frames, mounting rails, and parapet trim
+ * oriented parallel to the user's longest traced roof edge, mounted strictly ON TOP OF hostRoofH!
+ */
+function buildUserTracedSolarFeatures(
+  trace: UserSolarTraceInput,
+  hostHeights: number[]
+): any[] {
+  const features: any[] = [];
+  const valid = trace.sections.filter((s) => s && s.length >= 3);
+  if (valid.length === 0) return features;
+
+  const tiltDeg = Math.min(35, Math.max(5, trace.panelTiltDeg || 15));
+  const tiltRad = (tiltDeg * Math.PI) / 180;
+
+  valid.forEach((sec, secIdx) => {
+    const refLat = sec.reduce((s, p) => s + p.lat, 0) / sec.length;
+    const refLng = sec.reduce((s, p) => s + p.lng, 0) / sec.length;
+    const cosLat = Math.cos((refLat * Math.PI) / 180);
+    const mx = 111320 * cosLat;
+    const my = 110540;
+
+    const localPts: [number, number][] = sec.map((p) => [(p.lng - refLng) * mx, (p.lat - refLat) * my]);
+    const geoRing = localMetersToGeoRing(localPts, refLng, refLat, cosLat);
+
+    // If a host OSM building exists beneath this traced polygon, sit ON TOP OF it (+0.12m); otherwise extrude standalone building!
+    const hostH = hostHeights[secIdx] ?? 0;
+    const roofBaseH = hostH > 1 ? hostH : 11.5;
+
+    if (hostH <= 1) {
+      // Standalone building walls when tracing an unmapped building
+      features.push({
+        type: "Feature",
+        geometry: { type: "Polygon", coordinates: [geoRing] },
+        properties: { b: 0, h: Number(roofBaseH.toFixed(2)), c: "#e6ddd0", kind: "user-wall" },
+      });
+    }
+
+    // Crisp dark waterproofed solar mounting roof deck pad on top of host building
+    features.push({
+      type: "Feature",
+      geometry: { type: "Polygon", coordinates: [geoRing] },
+      properties: {
+        b: Number(roofBaseH.toFixed(2)),
+        h: Number((roofBaseH + 0.16).toFixed(2)),
+        c: "#4a4640",
+        kind: "user-deck",
+      },
+    });
+
+    // Thin Tessel-vermilion perimeter boundary rail around traced solar zone
+    const nPts = localPts.length;
+    for (let i = 0; i < nPts; i++) {
+      const p1 = localPts[i];
+      const p2 = localPts[(i + 1) % nPts];
+      const dx = p2[0] - p1[0];
+      const dy = p2[1] - p1[1];
+      const len = Math.hypot(dx, dy);
+      if (len < 0.4) continue;
+      const nx = (-dy / len) * 0.14;
+      const ny = (dx / len) * 0.14;
+      const wallQuad: [number, number][] = [
+        [p1[0] - nx, p1[1] - ny],
+        [p2[0] - nx, p2[1] - ny],
+        [p2[0] + nx, p2[1] + ny],
+        [p1[0] + nx, p1[1] + ny],
+      ];
+      features.push({
+        type: "Feature",
+        geometry: {
+          type: "Polygon",
+          coordinates: [localMetersToGeoRing(wallQuad, refLng, refLat, cosLat)],
+        },
+        properties: {
+          b: Number((roofBaseH + 0.16).toFixed(2)),
+          h: Number((roofBaseH + 0.44).toFixed(2)),
+          c: "#e5452b",
+          kind: "user-parapet",
+        },
+      });
+    }
+
+    // Find longest polygon edge angle so 3D solar rows align parallel to the roof edge (just like 2D!)
+    let bestLen = 0;
+    let edgeAngle = 0;
+    for (let i = 0; i < nPts; i++) {
+      const p1 = localPts[i];
+      const p2 = localPts[(i + 1) % nPts];
+      const d = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+      if (d > bestLen) {
+        bestLen = d;
+        edgeAngle = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]);
+      }
+    }
+
+    const cosA = Math.cos(-edgeAngle);
+    const sinA = Math.sin(-edgeAngle);
+    const cosF = Math.cos(edgeAngle);
+    const sinF = Math.sin(edgeAngle);
+
+    // Rotate polygon & exclusions into roof-aligned (u, v) frame
+    const uvPoly: [number, number][] = localPts.map(([x, y]) => [
+      x * cosA - y * sinA,
+      x * sinA + y * cosA,
+    ]);
+    const uvExclusions: [number, number][][] = trace.exclusions.map((zone) =>
+      zone.map((p) => {
+        const lx = (p.lng - refLng) * mx;
+        const ly = (p.lat - refLat) * my;
+        return [lx * cosA - ly * sinA, lx * sinA + ly * cosA] as [number, number];
+      })
+    );
+
+    let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+    uvPoly.forEach(([u, v]) => {
+      if (u < minU) minU = u;
+      if (u > maxU) maxU = u;
+      if (v < minV) minV = v;
+      if (v > maxV) maxV = v;
+    });
+
+    // Standard 550W panel dimensions (1.13m wide along row u, 2.05m projected along pitch v)
+    const panelW = 1.13;
+    const panelL = 1.95 * Math.cos(tiltRad);
+    const panelRise = 1.95 * Math.sin(tiltRad);
+    const gapU = 0.08; // tight realistic 8cm clamp gap within a row
+    const gapV = 0.42; // inter-row anti-shading maintenance gap
+    const margin = Math.min(0.32, Math.min(maxU - minU, maxV - minV) * 0.08);
+
+    const deckTop = roofBaseH + 0.16;
+
+    for (let u = minU + margin + panelW / 2; u <= maxU - margin - panelW / 2; u += panelW + gapU) {
+      for (let v = minV + margin + panelL / 2; v <= maxV - margin - panelL / 2; v += panelL + gapV) {
+        const hw = panelW / 2;
+        const hl = panelL / 2;
+        const cornersUV: [number, number][] = [
+          [u - hw, v - hl],
+          [u + hw, v - hl],
+          [u + hw, v + hl],
+          [u - hw, v + hl],
+        ];
+        if (!cornersUV.every(([cu, cv]) => pointInLocalPoly(cu, cv, uvPoly))) continue;
+        const blocked = uvExclusions.some((obs) =>
+          obs.length >= 3 &&
+          (pointInLocalPoly(u, v, obs) || cornersUV.some(([cu, cv]) => pointInLocalPoly(cu, cv, obs)))
+        );
+        if (blocked) continue;
+
+        const toLocal = (pu: number, pv: number): [number, number] => [
+          pu * cosF - pv * sinF,
+          pu * sinF + pv * cosF,
+        ];
+
+        // Aluminum mounting rack / silver outer frame
+        const frameCorners = [
+          toLocal(u - hw - 0.03, v - hl - 0.03),
+          toLocal(u + hw + 0.03, v - hl - 0.03),
+          toLocal(u + hw + 0.03, v + hl + 0.03),
+          toLocal(u - hw - 0.03, v + hl + 0.03),
+        ];
+        features.push({
+          type: "Feature",
+          geometry: {
+            type: "Polygon",
+            coordinates: [localMetersToGeoRing(frameCorners, refLng, refLat, cosLat)],
+          },
+          properties: {
+            b: Number((deckTop + 0.18).toFixed(2)),
+            h: Number((deckTop + 0.24 + panelRise * 0.5).toFixed(2)),
+            c: "#cbd5e1",
+            kind: "solar-frame",
+          },
+        });
+
+        // 3 stepped tilted monocrystalline PV slices per panel so the physical tilt slope is visibly sculpted in 3D!
+        const slices = 3;
+        for (let s = 0; s < slices; s++) {
+          const t0 = s / slices;
+          const t1 = (s + 1) / slices;
+          const v0 = v - hl + panelL * t0;
+          const v1 = v - hl + panelL * t1;
+          const slicePts = [
+            toLocal(u - hw, v0),
+            toLocal(u + hw, v0),
+            toLocal(u + hw, v1),
+            toLocal(u - hw, v1),
+          ];
+          const sliceBase = deckTop + 0.22 + panelRise * t0;
+          const sliceTop = deckTop + 0.28 + panelRise * t1;
+          features.push({
+            type: "Feature",
+            geometry: {
+              type: "Polygon",
+              coordinates: [localMetersToGeoRing(slicePts, refLng, refLat, cosLat)],
+            },
+            properties: {
+              b: Number(sliceBase.toFixed(2)),
+              h: Number(sliceTop.toFixed(2)),
+              c: s === 1 ? "#103766" : "#0b284d",
+              kind: "solar-cell",
+            },
+          });
+        }
+      }
+    }
+  });
+
+  return features;
 }
 
 /** Fetch live OSM building:levels / height / roof:shape tags for untagged districts */
@@ -193,12 +430,6 @@ async function fetchOverpassHeightEnrichment(
   return [];
 }
 
-/**
- * Reconstruct accurate building height (m):
- *  - Preserves 100% of surveyed OGC/OSM heights whenever render_height > 5.2m.
- *  - Matches live Overpass building:levels / height when within 14m of building centroid.
- *  - Otherwise derives morphology-accurate urban story height from footprint area (m²), span, and coordinate hash.
- */
 export function resolveMorphologyHeight(params: {
   mvtHeight: number;
   mvtMinHeight: number;
@@ -225,22 +456,21 @@ export function resolveMorphologyHeight(params: {
 
   const { areaM2, hash } = params;
   if (areaM2 < 45) {
-    return { height: 3.6 + (hash % 2) * 3.1, minHeight: 0, isSurveyed: false };
+    return { height: 3.5 + (hash % 2) * 3.0, minHeight: 0, isSurveyed: false };
   }
-  if (areaM2 < 145) {
-    // 2 to 5 story residential / shophouse
-    return { height: 7.4 + (hash % 4) * 3.3, minHeight: 0, isSurveyed: false };
+  if (areaM2 < 165) {
+    // Typical 2-4 story Indian residential house / rowhouse
+    return { height: 6.8 + (hash % 3) * 3.2, minHeight: 0, isSurveyed: false };
   }
-  if (areaM2 < 480) {
-    // 4 to 8 story urban apartment / heritage block
-    return { height: 13.8 + (hash % 5) * 3.5, minHeight: 0, isSurveyed: false };
+  if (areaM2 < 520) {
+    // Typical 3-6 story residential apartment building
+    return { height: 10.2 + (hash % 4) * 3.3, minHeight: 0, isSurveyed: false };
   }
   if (areaM2 < 1400) {
-    // 5 to 11 story commercial / courtyard / institutional block
-    return { height: 17.5 + (hash % 7) * 3.7, minHeight: 0, isSurveyed: false };
+    // 5-9 story commercial / housing society block
+    return { height: 16.5 + (hash % 5) * 3.4, minHeight: 0, isSurveyed: false };
   }
-  // Large landmark / complex
-  return { height: 22.0 + (hash % 6) * 4.0, minHeight: 0, isSurveyed: false };
+  return { height: 20.0 + (hash % 5) * 3.6, minHeight: 0, isSurveyed: false };
 }
 
 function pickArchitecturalColors(
@@ -249,56 +479,47 @@ function pickArchitecturalColors(
   mode: City3DRenderMode,
   osmWallColor?: string,
   osmRoofColor?: string
-): { wall: string; roof: string; crown: string } {
+): { wall: string; band: string; roof: string; deck: string; crown: string } {
   if (mode === "solar-heatmap") {
-    if (height >= 34) return { wall: "#ea580c", roof: "#e5452b", crown: "#c2410c" };
-    if (height >= 19) return { wall: "#f59e0b", roof: "#ea580c", crown: "#d97706" };
-    return { wall: "#facc15", roof: "#f59e0b", crown: "#eab308" };
+    if (height >= 34) return { wall: "#ea580c", band: "#c2410c", roof: "#e5452b", deck: "#d97706", crown: "#c2410c" };
+    if (height >= 19) return { wall: "#f59e0b", band: "#d97706", roof: "#ea580c", deck: "#eab308", crown: "#d97706" };
+    return { wall: "#facc15", band: "#eab308", roof: "#f59e0b", deck: "#fde047", crown: "#eab308" };
   }
 
-  const wallPalettes = [
-    "#e5dccd", // classic warm limestone
-    "#d8c3ae", // heritage sandstone
-    "#ccb098", // warm terracotta brick
-    "#ece5d9", // crisp plaster cream
-    "#c7bfb3", // weathered concrete
-    "#bfa08a", // brownstone
+  const wallPalettes: [string, string][] = [
+    ["#e5dccd", "#cfc3b0"], // warm limestone + shadow reveal
+    ["#d8c3ae", "#bfa68e"], // heritage sandstone
+    ["#ccb098", "#b09279"], // terracotta brick
+    ["#ece5d9", "#d4cbbe"], // crisp plaster cream
+    ["#cbc3b7", "#b2a89b"], // architectural concrete
+    ["#c2a48e", "#a68771"], // brownstone
   ];
-  const glassTowerPalettes = [
-    "#6e8296", // steel blue curtain wall
-    "#5c6e80", // deep slate glass
-    "#8596a6", // silver-blue facade
-    "#7c868f", // charcoal architectural glass
-    "#b8afa2", // post-modern granite tower
+  const glassTowerPalettes: [string, string][] = [
+    ["#6e8296", "#536678"],
+    ["#5c6e80", "#455566"],
+    ["#8596a6", "#6a7b8c"],
+    ["#7c868f", "#616b74"],
+    ["#b8afa2", "#9c9284"],
   ];
-  const roofPalettes = [
-    "#b55d43", // Venetian / heritage terracotta shingle
-    "#54606c", // architectural slate roof
-    "#8c533e", // clay hipped tile
-    "#6e685f", // weathered stone / gravel roof deck
-  ];
+  const roofPalettes = ["#b55d43", "#54606c", "#8c533e", "#6e685f"];
 
   const validHex = (s?: string) => (typeof s === "string" && /^#[0-9a-fA-F]{6}$/.test(s) ? s : null);
-  const wall =
-    validHex(osmWallColor) ??
-    (height >= 44
+  const pair =
+    height >= 44
       ? glassTowerPalettes[hash % glassTowerPalettes.length]
-      : wallPalettes[hash % wallPalettes.length]);
-
-  const roof =
-    validHex(osmRoofColor) ??
-    (height >= 32 ? "#5e6975" : roofPalettes[(hash >> 3) % roofPalettes.length]);
-
+      : wallPalettes[hash % wallPalettes.length];
+  const wall = validHex(osmWallColor) ?? pair[0];
+  const band = pair[1];
+  const roof = validHex(osmRoofColor) ?? (height >= 32 ? "#5e6975" : roofPalettes[(hash >> 3) % roofPalettes.length]);
+  const deck = "#7b746b"; // realistic weathered concrete terrace deck inside parapet
   const crown = height >= 44 ? "#4d5d6e" : "#9c9284";
-  return { wall, roof, crown };
+  return { wall, band, roof, deck, crown };
 }
 
-/**
- * Attach live OGC 3D Structure, Stepped Roof & Park Canopy synthesizer to a MapLibre 3D instance.
- */
 export function attachOgcStructuredCityEngine(
   mlMap: MapLibreMap,
-  mode: City3DRenderMode
+  mode: City3DRenderMode,
+  userTrace?: UserSolarTraceInput
 ): () => void {
   let disposed = false;
   let timer: number | null = null;
@@ -318,30 +539,27 @@ export function attachOgcStructuredCityEngine(
 
     const center = mlMap.getCenter();
     const resM = computeWebMercatorResolutionM(zoom, center.lat);
-    // Parent LOD1 flat-roof geometricError = 14m (omitting pitched roof/crown).
-    // Per OGC 3D Tiles 1.1 (22-025r4), refine to LOD2 3D roofs/crowns whenever parent SSE >= 12px (zoom >= 14.6)!
     const parentSse = computeOgc3DTilesSSE({
       geometricErrorM: 14.0,
       viewportHeightPx: mlMap.getCanvas().height || 900,
-      cameraDistanceM: Math.max(80, resM * 420),
+      cameraDistanceM: Math.max(60, resM * 420),
     });
     const refineLod2Roofs = zoom >= 14.6 && parentSse >= 10;
-
-    const bounds = mlMap.getBounds();
-    const sB = bounds.getSouth() - 0.004;
-    const nB = bounds.getNorth() + 0.004;
-    const wB = bounds.getWest() - 0.004;
-    const eB = bounds.getEast() + 0.004;
+    const closeUpLod3 = zoom >= 17.0; // Close-up rooftop inspection: add recessed terrace decks, parapets & floor bands!
 
     const rawBuildings = mlMap.querySourceFeatures("openmaptiles", {
       sourceLayer: "building",
     });
 
-    const sig = `${center.lng.toFixed(3)}|${center.lat.toFixed(3)}|${zoom.toFixed(1)}|${rawBuildings.length}|${mode}`;
+    const traceKey = userTrace
+      ? `${userTrace.sections.length}:${userTrace.panelTiltDeg}:${userTrace.exclusions.length}`
+      : "none";
+    const sig = `${center.lng.toFixed(3)}|${center.lat.toFixed(3)}|${zoom.toFixed(1)}|${rawBuildings.length}|${mode}|${traceKey}`;
     if (sig === lastSig && rawBuildings.length > 0 && rawBuildings.length === lastRenderedRawCount) return;
     lastSig = sig;
     lastRenderedRawCount = rawBuildings.length;
-    // Kick off non-blocking Overpass height enrichment for untagged neighborhoods
+
+    const bounds = mlMap.getBounds();
     let osmEnriched: EnrichedOsmMeta[] = [];
     if (zoom >= 15.2) {
       const bKey = `${bounds.getSouth().toFixed(2)},${bounds.getWest().toFixed(2)},${bounds.getNorth().toFixed(2)},${bounds.getEast().toFixed(2)}`;
@@ -366,7 +584,14 @@ export function attachOgcStructuredCityEngine(
     const outFeatures: any[] = [];
     const seen = new Set<string>();
 
-    // Sort candidate buildings nearest-to-camera-center first so foreground blocks ALWAYS render 100%
+    // Precompute user section centroids so we can detect exact host building roof heights!
+    const validUserSections = (userTrace?.sections ?? []).filter((s) => s && s.length >= 3);
+    const userCentroids = validUserSections.map((sec) => ({
+      lng: sec.reduce((s, p) => s + p.lng, 0) / sec.length,
+      lat: sec.reduce((s, p) => s + p.lat, 0) / sec.length,
+    }));
+    const hostHeights = new Array<number>(validUserSections.length).fill(0);
+
     const cLng = center.lng;
     const cLat = center.lat;
     const sortedBuildings = [...rawBuildings].sort((a, b) => {
@@ -378,6 +603,8 @@ export function attachOgcStructuredCityEngine(
       const db = pb ? (pb[0] - cLng) ** 2 + (pb[1] - cLat) ** 2 : 999;
       return da - db;
     });
+
+    let closeUpDetailCount = 0;
 
     for (const f of sortedBuildings) {
       if (outFeatures.length >= 24000) break;
@@ -424,6 +651,20 @@ export function attachOgcStructuredCityEngine(
           osmMatch,
         });
 
+        // Check if this building hosts any of the user's traced solar roof sections!
+        let isUserHostBuilding = false;
+        for (let uIdx = 0; uIdx < userCentroids.length; uIdx++) {
+          const uc = userCentroids[uIdx];
+          const secPts = validUserSections[uIdx];
+          if (
+            pointInGeoRing(uc.lng, uc.lat, ring) ||
+            secPts.some((pt) => pointInGeoRing(pt.lng, pt.lat, ring))
+          ) {
+            isUserHostBuilding = true;
+            if (topH > hostHeights[uIdx]) hostHeights[uIdx] = topH;
+          }
+        }
+
         const colors = pickArchitecturalColors(
           topH,
           hSeed,
@@ -432,26 +673,77 @@ export function attachOgcStructuredCityEngine(
           osmMatch?.roofColour
         );
 
-        // 1. Primary Structural Building Body
-        outFeatures.push({
-          type: "Feature",
-          geometry: { type: "Polygon", coordinates: [ring] },
-          properties: {
-            h: Number(topH.toFixed(2)),
-            b: Number(baseH.toFixed(2)),
-            c: colors.wall,
-            kind: "wall",
-          },
-        });
+        // Close-up LOD3 architectural floor bands + hollow parapet terrace (eliminates plain Play-Doh blocks!)
+        if (closeUpLod3 && closeUpDetailCount < 140 && baseH === 0 && topH >= 6.5 && topH <= 42) {
+          closeUpDetailCount++;
+          const floorH = 3.3;
+          let curY = 0;
+          while (curY + 0.5 < topH) {
+            const slabBottom = Math.min(curY + floorH - 0.32, topH);
+            outFeatures.push({
+              type: "Feature",
+              geometry: { type: "Polygon", coordinates: [ring] },
+              properties: {
+                b: Number(curY.toFixed(2)),
+                h: Number(slabBottom.toFixed(2)),
+                c: colors.wall,
+                kind: "wall",
+              },
+            });
+            if (slabBottom + 0.18 <= topH) {
+              outFeatures.push({
+                type: "Feature",
+                geometry: {
+                  type: "Polygon",
+                  coordinates: [scaleRingAroundCentroid(ring, cx, cy, 1.012, 1.012)],
+                },
+                properties: {
+                  b: Number(slabBottom.toFixed(2)),
+                  h: Number(Math.min(slabBottom + 0.32, topH).toFixed(2)),
+                  c: colors.band,
+                  kind: "floor-band",
+                },
+              });
+            }
+            curY += floorH;
+          }
+          // Recessed concrete terrace floor + outer parapet rim on flat-roofed close-up buildings
+          const fillRatio = areaM2 / Math.max(1, spanXM * spanYM);
+          if (fillRatio >= 0.52) {
+            outFeatures.push({
+              type: "Feature",
+              geometry: {
+                type: "Polygon",
+                coordinates: [scaleRingAroundCentroid(ring, cx, cy, 0.92, 0.92)],
+              },
+              properties: {
+                b: Number(topH.toFixed(2)),
+                h: Number((topH + 0.08).toFixed(2)),
+                c: colors.deck,
+                kind: "terrace-deck",
+              },
+            });
+          }
+        } else {
+          // Standard LOD1/LOD2 Structural Building Body
+          outFeatures.push({
+            type: "Feature",
+            geometry: { type: "Polygon", coordinates: [ring] },
+            properties: {
+              h: Number(topH.toFixed(2)),
+              b: Number(baseH.toFixed(2)),
+              c: colors.wall,
+              kind: "wall",
+            },
+          });
+        }
 
-        // OGC 3D Tiles 1.1 SSE LOD2 refinement: synthesize 3D hipped roofs, 3D domes, cornices & tower crowns!
-        // Guard centroid scaling with compactness (fillRatio >= 0.58) so L/U-shaped courtyards never self-intersect into dark normals!
+        // Skip placing a pitched roof on the user's host building so their flat solar terrace & panels sit unobstructed!
         const fillRatio = areaM2 / Math.max(1, spanXM * spanYM);
-        if (refineLod2Roofs && baseH === 0 && fillRatio >= 0.58) {
+        if (!isUserHostBuilding && refineLod2Roofs && baseH === 0 && fillRatio >= 0.58) {
           const aspect = Math.max(spanXM, spanYM) / Math.max(1, Math.min(spanXM, spanYM));
 
           if (ring.length >= 9 && ring.length <= 24 && aspect < 1.32 && areaM2 > 75 && areaM2 < 4200 && fillRatio >= 0.68) {
-            // Circular / polygonal rotunda -> 4-tier 3D Stepped Dome!
             const domeH = Math.min(9.5, Math.sqrt(areaM2) * 0.28);
             const tiers = [
               [0.84, 0.0, 0.28],
@@ -474,8 +766,7 @@ export function attachOgcStructuredCityEngine(
                 },
               });
             }
-          } else if (topH < 30 && ring.length <= 8 && areaM2 < 1100 && hSeed % 5 !== 0) {
-            // Compact rectangular heritage & residential buildings -> 3-tier 3D Hipped Terracotta & Slate Roof!
+          } else if (!closeUpLod3 && topH < 30 && ring.length <= 8 && areaM2 < 1100 && hSeed % 5 !== 0) {
             const pitchH = osmMatch?.roofHeightM ?? Math.min(4.2, Math.max(1.7, Math.min(spanXM, spanYM) * 0.22));
             const tiers = [
               [0.84, 0.0, 0.35],
@@ -500,7 +791,6 @@ export function attachOgcStructuredCityEngine(
               });
             }
           } else if (topH >= 28 && ring.length <= 10 && areaM2 > 120) {
-            // Compact Commercial & Skyscraper Towers -> Stepped Setback Crown & Penthouse!
             const crownH = Math.min(11.0, Math.max(3.2, topH * 0.065));
             outFeatures.push(
               {
@@ -535,7 +825,12 @@ export function attachOgcStructuredCityEngine(
       }
     }
 
-    // 2. Volumetric 3D Forest & Tree Canopies (dense in wood/forest, organic perimeter/groves in parks)
+    // 2. Mount User's Traced 3D Solar Panels & Parapet ON TOP OF exact hostHeights!
+    if (userTrace && validUserSections.length > 0) {
+      outFeatures.push(...buildUserTracedSolarFeatures(userTrace, hostHeights));
+    }
+
+    // 3. Volumetric 3D Forest & Tree Canopies
     const parkLayers = ["wood-3d-source", "park-3d-source"].filter((id) => !!mlMap.getLayer(id));
     if (parkLayers.length > 0 && zoom >= 14.4) {
       const parks = mlMap.queryRenderedFeatures(undefined, { layers: parkLayers });
@@ -573,7 +868,6 @@ export function attachOgcStructuredCityEngine(
             const cell = `${Math.round(lo * 5200)}|${Math.round(la * 5200)}`;
             if (seenTrees.has(cell)) continue;
             const th = coordHash(lo, la);
-            // Keep open park lawns partially clear with natural organic tree groves while filling woods densely
             if (!isWood && th % 10 > 3) continue;
             const jLng = lo + (((th % 9) - 4) * stepLng) / 9;
             const jLat = la + ((((th >> 4) % 9) - 4) * stepLat) / 9;
@@ -632,7 +926,7 @@ export function attachOgcStructuredCityEngine(
   mlMap.on("moveend", () => scheduleUpdate(120));
   mlMap.on("sourcedata", onSourceData);
   mlMap.on("idle", () => updateStructures());
-  scheduleUpdate(200);
+  scheduleUpdate(180);
 
   return () => {
     disposed = true;

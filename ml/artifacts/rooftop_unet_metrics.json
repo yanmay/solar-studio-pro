@@ -1,12 +1,12 @@
 {
   "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
   "epochs": 40,
-  "train_samples": 176,
-  "val_samples": 44,
+  "train_samples": 192,
+  "val_samples": 48,
   "dataset": {
-    "total_samples": 220,
-    "real_satellite_osm_samples": 0,
-    "synthetic_augmented_samples": 220,
+    "total_samples": 240,
+    "real_satellite_osm_samples": 196,
+    "synthetic_augmented_samples": 44,
     "zoom": 19,
     "classes": {
       "0": "background",
@@ -15,21 +15,21 @@
       "3": "shadow"
     }
   },
-  "elapsed_seconds": 150.45,
+  "elapsed_seconds": 180.2,
   "best_val_metrics": {
-    "mIoU": 0.9928,
-    "mDice": 0.9964,
+    "mIoU": 0.8155,
+    "mDice": 0.8845,
     "per_class_iou": {
-      "background": 0.9973,
-      "usable_roof": 0.9868,
-      "obstruction": 0.9924,
-      "shadow": 0.9947
+      "background": 0.9587,
+      "usable_roof": 0.873,
+      "obstruction": 0.4893,
+      "shadow": 0.9412
     },
     "per_class_dice": {
-      "background": 0.9986,
-      "usable_roof": 0.9933,
-      "obstruction": 0.9962,
-      "shadow": 0.9974
+      "background": 0.9789,
+      "usable_roof": 0.9322,
+      "obstruction": 0.6571,
+      "shadow": 0.9697
     }
   },
   "checkpoint": "C:\\Users\\noobg\\OneDrive\\Desktop\\solar bitch\\solar-studio-pro\\ml\\artifacts\\rooftop_unet.pt",
