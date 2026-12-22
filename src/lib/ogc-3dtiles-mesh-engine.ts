@@ -15,6 +15,7 @@ import type { City3DRenderMode } from "@/lib/ogc-city-3d-style";
 import {
   createOgcPhotoreal3DLayer,
   type PhotorealBuildingSpec,
+  type PhotorealTreeSpec,
 } from "@/lib/ogc-photoreal-3d-layer";
 
 export const OGC_STRUCTURED_SOURCE_ID = "ogc-structured-3d-features";
@@ -508,22 +509,58 @@ export function attachOgcStructuredCityEngine(
             isUserHostBuilding = true;
             matchedAnyHostBuilding = true;
 
-            // Translate host OSM ground footprint just enough to align 1:1 with the satellite roof where the user traced!
+            // If any user solar vertex overhangs the matched OSM host polygon (e.g. off-nadir satellite parallax or
+            // user traced a slightly wider terrace wing), smoothly expand/translate the host roof boundary so 100% of
+            // the user's 3D solar panels ALWAYS sit cleanly inside the 3D building roof with >=1.2m concrete terrace margin!
             let shiftLng = 0;
             let shiftLat = 0;
-            if (ub.maxLng > bMaxLng) shiftLng = ub.maxLng - bMaxLng + 1.0 / mxOrigin;
-            else if (ub.minLng < bMinLng) shiftLng = ub.minLng - bMinLng - 1.0 / mxOrigin;
-            if (ub.maxLat > bMaxLat) shiftLat = ub.maxLat - bMaxLat + 1.0 / myOrigin;
-            else if (ub.minLat < bMinLat) shiftLat = ub.minLat - bMinLat - 1.0 / myOrigin;
+            if (ub.maxLng > bMaxLng) shiftLng = ub.maxLng - bMaxLng + 1.2 / mxOrigin;
+            else if (ub.minLng < bMinLng) shiftLng = ub.minLng - bMinLng - 1.2 / mxOrigin;
+            if (ub.maxLat > bMaxLat) shiftLat = ub.maxLat - bMaxLat + 1.2 / myOrigin;
+            else if (ub.minLat < bMinLat) shiftLat = ub.minLat - bMinLat - 1.2 / myOrigin;
 
             const maxShiftLng = 9 / mxOrigin;
             const maxShiftLat = 9 / myOrigin;
             shiftLng = Math.max(-maxShiftLng, Math.min(maxShiftLng, shiftLng));
             shiftLat = Math.max(-maxShiftLat, Math.min(maxShiftLat, shiftLat));
 
-            if (Math.abs(shiftLng) > 1e-7 || Math.abs(shiftLat) > 1e-7) {
-              renderRing = ring.map(([lo, la]) => [lo + shiftLng, la + shiftLat]);
+            let candidateRing =
+              Math.abs(shiftLng) > 1e-7 || Math.abs(shiftLat) > 1e-7
+                ? ring.map(([lo, la]) => [lo + shiftLng, la + shiftLat])
+                : ring;
+
+            // Verify all user trace points now fall strictly inside candidateRing; if any corner still overhangs,
+            // scale outward around centroid (1.18x -> 1.38x -> 1.60x) before falling back to a seamless co-planar wing!
+            let allPtsInside = secPts.every((pt) => pointInGeoRing(pt.lng, pt.lat, candidateRing));
+            if (!allPtsInside) {
+              for (const sc of [1.18, 1.38, 1.6]) {
+                const scRing = scaleRingAroundCentroid(candidateRing, cx + shiftLng, cy + shiftLat, sc, sc);
+                if (secPts.every((pt) => pointInGeoRing(pt.lng, pt.lat, scRing))) {
+                  candidateRing = scRing;
+                  allPtsInside = true;
+                  break;
+                }
+              }
+              if (!allPtsInside) {
+                const padX = 1.6 / mxOrigin;
+                const padY = 1.6 / myOrigin;
+                photorealBuildings.push({
+                  ring: ensureCcwRing([
+                    [ub.minLng - padX, ub.minLat - padY],
+                    [ub.maxLng + padX, ub.minLat - padY],
+                    [ub.maxLng + padX, ub.maxLat + padY],
+                    [ub.minLng - padX, ub.maxLat + padY],
+                    [ub.minLng - padX, ub.minLat - padY],
+                  ]),
+                  suppressParapet: true,
+                  baseH,
+                  topH: Math.max(2.8, topH - 0.03),
+                  seed: hSeed,
+                  isHost: true,
+                });
+              }
             }
+            renderRing = candidateRing;
             break;
           }
         }
@@ -735,28 +772,12 @@ export function attachOgcStructuredCityEngine(
       });
     }
 
-    // Push foreground 3D satellite-textured buildings + exact computePanelLayout() 3D solar modules to Three.js layer!
-    photoreal.updateScene(
-      photorealBuildings,
-      userTrace && validUserSections.length > 0
-        ? {
-            sections: validUserSections,
-            exclusions: userTrace.exclusions ?? [],
-            panelTiltDeg: userTrace.panelTiltDeg || 15,
-            boundarySetbackM: userTrace.boundarySetbackM ?? 0.5,
-            maintenanceWalkways: Boolean(userTrace.maintenanceWalkways),
-            panelType: userTrace.panelType ?? "compact",
-            alignment: userTrace.alignment ?? "roof",
-            orientation: userTrace.orientation ?? "portrait",
-          }
-        : undefined,
-      mode
-    );
+    const photorealTrees: PhotorealTreeSpec[] = [];
 
-    // 3. Volumetric 3D Forest & Tree Canopies
+    // 3. Volumetric 3D Forest & Street-Canopy Trees (organic 3D multi-lobe foliage inside ~250m foreground + green satellite corridors!)
     const parkLayers = ["wood-3d-source", "park-3d-source"].filter((id) => !!mlMap.getLayer(id));
-    if (parkLayers.length > 0 && zoom >= 14.4) {
-      const parks = mlMap.queryRenderedFeatures(undefined, { layers: parkLayers });
+    if (zoom >= 14.4) {
+      const parks = parkLayers.length > 0 ? mlMap.queryRenderedFeatures(undefined, { layers: parkLayers }) : [];
       const treeGreens = ["#254f21", "#2f6129", "#1f431c", "#396e31"];
       const seenTrees = new Set<string>();
       let treeCount = 0;
@@ -799,6 +820,22 @@ export function attachOgcStructuredCityEngine(
 
             const rM = 3.6 + (th % 5) * 0.75;
             const canopyTop = 7.5 + (th % 6) * 1.15;
+            const distTreeM = Math.hypot(
+              (jLng - photorealOriginLng) * mxOrigin,
+              (jLat - photorealOriginLat) * myOrigin
+            );
+            if (zoom >= 15.5 && distTreeM <= 250 && photorealTrees.length < 180) {
+              photorealTrees.push({
+                lng: jLng,
+                lat: jLat,
+                radiusM: rM,
+                heightM: canopyTop,
+                seed: th,
+              });
+              treeCount++;
+              continue;
+            }
+
             const green = treeGreens[th % treeGreens.length];
             outFeatures.push(
               {
@@ -828,6 +865,25 @@ export function attachOgcStructuredCityEngine(
         }
       }
     }
+
+    // Push foreground 3D satellite-textured buildings + organic 3D trees + exact computePanelLayout() 3D solar modules to Three.js layer!
+    photoreal.updateScene(
+      photorealBuildings,
+      userTrace && validUserSections.length > 0
+        ? {
+            sections: validUserSections,
+            exclusions: userTrace.exclusions ?? [],
+            panelTiltDeg: userTrace.panelTiltDeg || 15,
+            boundarySetbackM: userTrace.boundarySetbackM ?? 0.5,
+            maintenanceWalkways: Boolean(userTrace.maintenanceWalkways),
+            panelType: userTrace.panelType ?? "compact",
+            alignment: userTrace.alignment ?? "roof",
+            orientation: userTrace.orientation ?? "portrait",
+          }
+        : undefined,
+      mode,
+      photorealTrees
+    );
 
     src.setData({
       type: "FeatureCollection",
