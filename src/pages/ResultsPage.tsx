@@ -314,10 +314,10 @@ function DataList({ rows }: { rows: { label: string; value: string }[] }) {
   return (
     <ul className="flex flex-col gap-2 text-xs font-mono">
       {rows.map((r, i) => (
-        <li key={i} className="flex justify-between"
+        <li key={i} className="flex justify-between items-start gap-3"
           style={{ borderBottom: i < rows.length - 1 ? `1px solid ${C.outlineVariant}40` : "none", paddingBottom: i < rows.length - 1 ? "6px" : "0" }}>
-          <span style={{ color: C.mutedSand }}>{r.label}</span>
-          <span style={{ color: C.onSurface }}>{r.value}</span>
+          <span className="shrink-0" style={{ color: C.mutedSand }}>{r.label}</span>
+          <span className="text-right" style={{ color: C.onSurface }}>{r.value}</span>
         </li>
       ))}
     </ul>
@@ -1340,7 +1340,7 @@ const ResultsPage = () => {
         @media print {
           * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
           .sp-nav, .no-print { display: none !important; }
-          .sp-page { background: #0E0E0F !important; }
+          .sp-page { background: #fffdf8 !important; }
           section, .sp-card { break-inside: avoid; page-break-inside: avoid; }
           .sp-page-break { page-break-before: always; }
         }
@@ -1509,7 +1509,7 @@ const ResultsPage = () => {
                       <span>Roof Utilization</span>
                       <span>{Math.round((pCount / maxPanelsRef.current) * 100)}%</span>
                     </div>
-                    <div className="h-1 w-full bg-neutral-800 rounded-full overflow-hidden">
+                    <div className="h-1 w-full bg-[#17140f]/10 rounded-full overflow-hidden">
                       <div className="h-full rounded-full transition-all duration-500" style={{ width: `${(pCount / maxPanelsRef.current) * 100}%`, background: C.secondary }} />
                     </div>
                   </div>
@@ -1545,7 +1545,7 @@ const ResultsPage = () => {
                       <span>ROI Threshold</span>
                       <span>{model.paybackPeriod.toFixed(1)} / 25 Yrs</span>
                     </div>
-                    <div className="h-1 w-full bg-neutral-800 rounded-full overflow-hidden">
+                    <div className="h-1 w-full bg-[#17140f]/10 rounded-full overflow-hidden">
                       <div className="h-full rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (model.paybackPeriod / 25) * 100)}%`, background: C.primary }} />
                     </div>
                   </div>
@@ -1860,7 +1860,7 @@ const ResultsPage = () => {
                                 toast({ title: "Link Copied", description: "Referral URL copied to clipboard." });
                               }}
                               style={{ border: `1px solid ${C.outlineVariant}`, color: C.onSurface, background: "transparent" }}
-                              className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-[3px] hover:bg-neutral-800 transition-colors cursor-pointer font-mono border"
+                              className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-[3px] hover:bg-[#f5f1e8] transition-colors cursor-pointer font-mono border"
                             >
                               Copy
                             </button>
@@ -1904,15 +1904,15 @@ const ResultsPage = () => {
 
                       {/* Right: Leaderboard */}
                       <div style={{ background: C.charcoal, border: `1px solid ${C.outlineVariant}` }} className="p-4 rounded-[4px] w-full md:w-80 shrink-0">
-                        <div className="text-[10px] font-bold uppercase tracking-wider font-mono text-neutral-400 border-b border-neutral-800 pb-2 mb-2 flex justify-between">
+                        <div className="text-[10px] font-bold uppercase tracking-wider font-mono text-[#6d665a] border-b border-[#17140f]/12 pb-2 mb-2 flex justify-between">
                           <span>Leaderboard Standing</span>
                           <span style={{ color: C.secondary }}>Monthly Prizes</span>
                         </div>
                         <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                           {MONTHLY_LEADERBOARD.map((item) => (
-                            <div key={item.rank} className="flex justify-between items-center text-[10px] font-mono py-1 border-b border-neutral-900 last:border-0">
+                            <div key={item.rank} className="flex justify-between items-center text-[10px] font-mono py-1 border-b border-[#17140f]/10 last:border-0">
                               <div className="flex items-center gap-2">
-                                <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold ${item.rank <= 3 ? "bg-[#E8A020] text-black" : "bg-neutral-800 text-neutral-400"}`}>
+                                <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold ${item.rank <= 3 ? "bg-[#e5452b] text-white" : "bg-[#f5f1e8] text-[#6d665a]"}`}>
                                   {item.rank}
                                 </span>
                                 <span style={{ color: C.onSurface }} className="truncate max-w-[90px]">{item.name}</span>
@@ -1969,7 +1969,7 @@ const ResultsPage = () => {
                     ].map((f) => (
                       <div key={f.label} className="flex items-center gap-3">
                         <span className="text-[11px] font-mono shrink-0 text-left" style={{ color: C.mutedSand, width: 115 }}>{f.label}</span>
-                        <div className="flex-1 h-1 bg-neutral-800 rounded-none overflow-hidden">
+                        <div className="flex-1 h-1 bg-[#17140f]/10 rounded-none overflow-hidden">
                           <div style={{ width: `${f.pct}%`, background: C.secondary, height: "100%", transition: "width 1.2s cubic-bezier(.2,.8,.4,1)" }} />
                         </div>
                         <span className="text-[11px] font-mono tabular-nums w-8 text-right" style={{ color: C.secondary }}>{f.pct}%</span>
@@ -2002,6 +2002,7 @@ const ResultsPage = () => {
                   <RooftopARViewer
                     installedKw={model.installedKw}
                     panelCount={pCount}
+                    analysisStatus="complete"
                     areaM2={data.rooftop.drawnAreaM2}
                     tiltDeg={data.roof?.tilt ?? store.panelConfig?.tiltAngle ?? 15}
                     azimuthDeg={typeof data.roof?.azimuth === "number" ? data.roof.azimuth : ({ N: 0, NE: 45, E: 90, SE: 135, S: 180, SW: 225, W: 270, NW: 315 } as Record<string, number>)[String(data.roof?.azimuth || "S").toUpperCase()] ?? 180}
@@ -2085,8 +2086,8 @@ const ResultsPage = () => {
                   {/* ROI Tuning Console */}
                   <section>
                     <div style={{ borderBottom: `1px solid ${C.outlineVariant}` }} className="flex justify-between items-baseline pb-2 mb-4">
-                      <h2 className="sp-serif text-[#F0EEE9] text-lg font-bold">ROI Tuning Console</h2>
-                      <span className="text-[10px] font-bold uppercase tracking-wider font-mono text-[#8A8A99]">Live Recalculation</span>
+                      <h2 className="sp-serif text-[#17140f] text-lg font-bold">ROI Tuning Console</h2>
+                      <span className="text-[10px] font-bold uppercase tracking-wider font-mono text-[#6d665a]">Live Recalculation</span>
                     </div>
                     <div style={{ background: C.charcoal, border: `1px solid ${C.outlineVariant}` }} className="p-6 rounded-[4px]">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-2">
@@ -2118,10 +2119,10 @@ const ResultsPage = () => {
                               style={{ background: C.background, border: `1px solid ${C.outlineVariant}`, color: C.onSurface }}
                               className="w-full px-3 py-2 text-xs focus:outline-none font-mono cursor-pointer rounded-[4px]"
                             >
-                              <option value="auto" className="bg-[#0E0E0F]">Auto-detected from nearby buildings</option>
-                              <option value="none" className="bg-[#0E0E0F]">None — full sun</option>
-                              <option value="partial" className="bg-[#0E0E0F]">Partial — moderate shade</option>
-                              <option value="heavy" className="bg-[#0E0E0F]">Heavy — significant shade</option>
+                              <option value="auto" className="bg-[#fffdf8] text-[#17140f]">Auto-detected from nearby buildings</option>
+                              <option value="none" className="bg-[#fffdf8] text-[#17140f]">None — full sun</option>
+                              <option value="partial" className="bg-[#fffdf8] text-[#17140f]">Partial — moderate shade</option>
+                              <option value="heavy" className="bg-[#fffdf8] text-[#17140f]">Heavy — significant shade</option>
                             </select>
                             <div className="text-xs font-bold font-mono mt-1.5" style={{ color: C.onSurface }}>
                               Shading Loss: {Math.round(model.shadingLoss * 100)}%
@@ -2140,8 +2141,8 @@ const ResultsPage = () => {
                   {/* Solar Simulator */}
                   <section className="mb-8">
                     <div style={{ borderBottom: `1px solid ${C.outlineVariant}` }} className="flex justify-between items-baseline pb-2 mb-4">
-                      <h2 className="sp-serif text-[#F0EEE9] text-lg font-bold">Interactive Solar Simulator</h2>
-                      <span className="text-[10px] font-bold uppercase tracking-wider font-mono text-[#8A8A99]">Simulate Cash Flow</span>
+                      <h2 className="sp-serif text-[#17140f] text-lg font-bold">Interactive Solar Simulator</h2>
+                      <span className="text-[10px] font-bold uppercase tracking-wider font-mono text-[#6d665a]">Simulate Cash Flow</span>
                     </div>
                     <SolarSimulator />
                   </section>
@@ -2149,7 +2150,7 @@ const ResultsPage = () => {
                   {/* Financial Forecasts charts */}
                   <section>
                     <div style={{ borderBottom: `1px solid ${C.outlineVariant}` }} className="flex justify-between items-baseline pb-2 mb-4">
-                      <h2 className="sp-serif text-[#F0EEE9] text-lg font-bold">Financial Forecasts</h2>
+                      <h2 className="sp-serif text-[#17140f] text-lg font-bold">Financial Forecasts</h2>
                       <div style={{ background: C.charcoal, border: `1px solid ${C.outlineVariant}` }} className="flex rounded-none overflow-hidden border">
                         {[{ k: "roi", l: "Cumulative ROI" }, { k: "yield", l: "Degradation" }, { k: "monthly", l: "Climatology" }].map(t => (
                           <button key={t.k} onClick={() => setActiveTab(t.k as any)} className={cn("sp-tab", activeTab === t.k && "on")}>{t.l}</button>
@@ -2159,17 +2160,17 @@ const ResultsPage = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div style={{ background: C.charcoal, border: `1px solid ${C.outlineVariant}` }} className="h-64 p-4 rounded-[4px]">
                         {activeTab === "roi" ? (
-                          <AreaChart data={roiData} xDataKey="year" margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                          <AreaChart data={roiData} xDataKey="year" margin={{ top: 10, right: 12, left: 42, bottom: 22 }}>
                             <CartesianGrid />
                             <XAxis tickFormatter={v => Number(v) === 0 ? "Yr 0" : Number(v) % 5 === 0 ? `Yr ${v}` : ""} />
                             <YAxis tickFormatter={v => v >= 100000 ? `₹${(v / 100000).toFixed(0)}L` : v <= -100000 ? `-₹${(Math.abs(v) / 100000).toFixed(0)}L` : `₹${(v / 1000).toFixed(0)}k`} />
                             <ReferenceLine y={0} stroke={C.outlineVariant} />
                             {model.breakEvenFound && <ReferenceLine x={model.breakEvenYr} stroke={C.primary} />}
-                            <Area dataKey="cumulative" stroke={C.secondary} fill={C.secondary} fillOpacity={0.12} strokeWidth={2} />
+                            <Area dataKey="cumulative" stroke={C.secondary} fill={C.secondary} fillOpacity={0.16} strokeWidth={2} />
                             <ChartTooltip dataKeys={["cumulative"]} colors={[C.secondary]} formatter={(v, _k) => [`₹${Math.abs(Number(v)).toLocaleString()}`, Number(v) >= 0 ? "Cumulative ROI" : "Net Investment"]} />
                           </AreaChart>
                         ) : activeTab === "yield" ? (
-                          <ComposedChart data={yieldData} xDataKey="year" margin={{ top: 10, right: -10, left: -20, bottom: 0 }}>
+                          <ComposedChart data={yieldData} xDataKey="year" margin={{ top: 10, right: 8, left: 36, bottom: 22 }}>
                             <CartesianGrid />
                             <XAxis tickFormatter={(v, _i) => Number(v) % 5 === 0 ? v : ""} />
                             <YAxis tickFormatter={v => `${(v / 1000).toFixed(0)}k`} />
@@ -2177,7 +2178,7 @@ const ResultsPage = () => {
                             <Line dataKey="efficiency" stroke={C.primary} strokeWidth={2} dot={false} />
                           </ComposedChart>
                         ) : (
-                          <ComposedChart data={monthlyData} xDataKey="label" margin={{ top: 10, right: -10, left: -20, bottom: 0 }}>
+                          <ComposedChart data={monthlyData} xDataKey="label" margin={{ top: 10, right: 8, left: 36, bottom: 22 }}>
                             <CartesianGrid />
                             <XAxis />
                             <YAxis />
@@ -2350,7 +2351,7 @@ const ResultsPage = () => {
                   {/* Cash Flow Table */}
                   <section style={{ background: C.charcoal, border: `1px solid ${C.outlineVariant}` }} className="p-6 rounded-[4px]">
                     <div className="flex flex-col sm:flex-row justify-between items-baseline gap-2 mb-4">
-                      <h3 className="sp-serif text-[#F0EEE9] text-base font-bold">25-Year Operational Balance Sheet</h3>
+                      <h3 className="sp-serif text-[#17140f] text-base font-bold">25-Year Operational Balance Sheet</h3>
                       <button
                         onClick={() => setShowAllYears(!showAllYears)}
                         style={{ border: `1px solid ${C.outlineVariant}`, background: C.surfaceVariant, color: C.onSurface }}
@@ -2407,13 +2408,13 @@ const ResultsPage = () => {
                   {/* Lead capture CTA card */}
                   <div className="border p-6 sm:p-8 text-center sp-fade-up-4 rounded-[4px]" style={{ background: C.charcoal, borderColor: C.outlineVariant }}>
                     <div className="max-w-xl mx-auto">
-                      <div className="inline-flex items-center gap-2 bg-neutral-800/40 px-3 py-1 rounded-[3px] text-[10px] font-bold uppercase tracking-widest sp-mono text-neutral-400 mb-3">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#2BD4A0]" /> Verified MNRE installers active
+                      <div className="inline-flex items-center gap-2 bg-[#c4ecd6] px-3 py-1 rounded-[3px] text-[10px] font-bold uppercase tracking-widest sp-mono text-[#1e5c3e] mb-3">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#2a9a63]" /> Verified MNRE installers active
                       </div>
-                      <h2 className="sp-serif text-2xl sm:text-3xl mb-2 font-bold leading-tight text-[#F0EEE9]">
+                      <h2 className="sp-serif text-2xl sm:text-3xl mb-2 font-bold leading-tight text-[#17140f]">
                         Ready to install? Get a free quote.
                       </h2>
-                      <p className="text-xs text-neutral-400 mb-5 max-w-md mx-auto leading-relaxed">
+                      <p className="text-xs text-[#6d665a] mb-5 max-w-md mx-auto leading-relaxed">
                         An authorized solar installer in your city will contact you within 24 hours with a custom structural quote and PM Surya Ghar paperwork.
                       </p>
                       <button
@@ -2438,8 +2439,8 @@ const ResultsPage = () => {
 
                   {/* Closing CTA */}
                   <section style={{ background: C.charcoal, border: `1px solid ${C.outlineVariant}` }} className="p-8 text-center flex flex-col items-center rounded-[4px]">
-                    <span className="material-symbols-outlined text-4xl mb-3 text-neutral-400">solar_power</span>
-                    <h2 className="sp-serif text-[#F0EEE9] text-2xl font-bold mb-2">Get 3 Verified Installer Quotes</h2>
+                    <span className="material-symbols-outlined text-4xl mb-3 text-[#e5452b]">solar_power</span>
+                    <h2 className="sp-serif text-[#17140f] text-2xl font-bold mb-2">Get 3 Verified Installer Quotes</h2>
                     <p style={{ color: C.mutedSand }} className="text-xs max-w-2xl mb-6 leading-relaxed">Take the next step in realizing your projected ₹{savings25L}L in lifetime savings. Get competitive installation rates in minutes.</p>
                     <div className="flex flex-wrap justify-center gap-3">
                       <button onClick={() => setLeadFormOpen(true)} style={{ background: C.secondary, color: C.onSecondary }} className="flex items-center gap-2 px-5 py-2 text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer rounded-[3px] font-mono">
@@ -2474,7 +2475,7 @@ const ResultsPage = () => {
                         <div style={{ width: 70, height: 70, borderRadius: "50%", background: `${gradeColor}15`, border: `2px solid ${gradeColor}`, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 12 }}>
                           <span className="sp-serif text-2xl font-bold" style={{ color: gradeColor }}>{gradeLabel}</span>
                         </div>
-                        <h3 className="text-xs font-bold uppercase tracking-wider sp-mono text-[#F0EEE9]">Investment Grade</h3>
+                        <h3 className="text-xs font-bold uppercase tracking-wider sp-mono text-[#17140f]">Investment Grade</h3>
                         <p className="text-[11px] mt-1" style={{ color: gradeColor, fontWeight: 600 }}>{gradeDesc}</p>
                         {model && (
                           <p className="text-[10px] mt-1 text-neutral-500">
@@ -2555,7 +2556,7 @@ const ResultsPage = () => {
                           <span>High Wind Structural Risk Warning: Exceeds threshold for &gt;4 consecutive months.</span>
                         </li>
                       ) : (
-                        <li className="flex items-center gap-2 text-neutral-300">✓ Structural Integrity OK</li>
+                        <li className="flex items-center gap-2 text-[#17140f]">✓ Structural Integrity OK</li>
                       )}
                       {data.windZone === "Zone 5/6" && (
                         <li className="flex items-start gap-2 mt-1" style={{ color: C.primary }}>
@@ -2563,7 +2564,7 @@ const ResultsPage = () => {
                           <span>Needs concrete ballast anchor modeling.</span>
                         </li>
                       )}
-                      <li className="flex items-center gap-2 text-neutral-300">✓ Grid Connection Viable</li>
+                      <li className="flex items-center gap-2 text-[#17140f]">✓ Grid Connection Viable</li>
                     </ul>
                   </div>
 
@@ -2643,7 +2644,7 @@ const ResultsPage = () => {
                       <div key={i} style={{ height: `${h}%`, flex: 1, background: i > 4 ? C.secondary : C.outlineVariant, borderRadius: "4px 4px 0 0" }} />
                     ))}
                   </div>
-                  <div className="absolute inset-0" style={{ backdropFilter: "blur(6px)", background: "linear-gradient(to bottom, transparent 0%, rgba(10,10,10,0.95) 100%)" }} />
+                  <div className="absolute inset-0" style={{ backdropFilter: "blur(6px)", background: "linear-gradient(to bottom, rgba(245,241,232,0.12) 0%, rgba(255,253,248,0.96) 100%)" }} />
                   <div className="absolute bottom-3 left-6 right-6 flex justify-between items-end">
                     <span className="text-xs font-mono" style={{ color: C.mutedSand }}>25-year cashflow projection</span>
                     <span className="text-xs font-bold" style={{ color: C.secondary }}>Locked</span>
@@ -2712,15 +2713,15 @@ const ResultsPage = () => {
 
           {/* Footnote */}
           <div className="mx-auto mt-2 max-w-3xl px-3 text-center text-[10px] leading-4" style={{ color: C.mutedSand }}>
-            SUNPOWER LINK Solar Estimation Engine · Grid loss factor: 14% · Climatology: NASA POWER API satellite profile · RCC flatness tilt structural calibration active
+            SolarScan AI Solar Estimation Engine · Grid loss factor: 14% · Climatology: NASA POWER API satellite profile · RCC flatness tilt structural calibration active
           </div>
         </main>
 
         {/* Footer */}
         <footer style={{ background: C.background, borderTop: `1px solid ${C.outlineVariant}` }} className="mx-auto mt-4 flex w-full max-w-[1180px] flex-col justify-between gap-4 px-4 py-6 md:flex-row md:items-center md:px-8">
           <div className="flex flex-col gap-1.5 max-w-xl text-left">
-            <div className="text-sm font-semibold" style={{ color: C.onSurface }}>SUNPOWER LINK</div>
-            <p className="text-[11px]" style={{ color: C.mutedSand }}>© {new Date().getFullYear()} SUNPOWER LINK. Financial intelligence driven by geospatial AI.</p>
+            <div className="text-sm font-semibold" style={{ color: C.onSurface }}>SolarScan AI</div>
+            <p className="text-[11px]" style={{ color: C.mutedSand }}>© {new Date().getFullYear()} SolarScan AI. Financial intelligence driven by geospatial AI.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button onClick={() => navigate("/map")} style={{ background: C.secondary, color: C.onSecondary }} className="min-h-10 rounded-lg px-4 text-xs font-semibold transition-[filter,transform] duration-150 ease-out hover:brightness-105 active:scale-[0.97] cursor-pointer">
@@ -2836,23 +2837,23 @@ const ResultsPage = () => {
             </div>
 
             {/* Footer CTA */}
-            <div className="px-6 pb-6 space-y-3">
-              {/* DEV-only sandbox pay button — hidden in production (BUG-006 fix) */}
-              {import.meta.env.DEV && (
-                <button onClick={handleSandboxCheckout} disabled={paymentProcessing || paymentSuccess}
-                  className="w-full py-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all duration-150 hover:brightness-110 active:scale-[0.98] disabled:opacity-50 cursor-pointer border-none"
-                  style={{ background: C.primary, color: C.onPrimary, boxShadow: `0 6px 20px ${C.primary}40` }}>
-                  {paymentProcessing ? <><RefreshCw className="w-4 h-4 animate-spin" /> Processing payment...</>
-                    : paymentSuccess ? <><CheckCircle2 className="w-4 h-4" /> Unlocking your report...</>
-                      : `[DEV] Pay ₹${paymentPlan === "pro_monthly" ? "999" : payPerScanPrice} & Unlock Now`}
-                </button>
-              )}
+            <div className="px-6 pb-6 space-y-2.5">
               <button onClick={() => { initiatePayment({ plan: paymentPlan, scanId: data?.analysisId, onSuccess: () => { refreshUnlock(); setCheckoutOpen(false); } }); }}
                 disabled={paymentProcessing || paymentSuccess || isPaymentGatewayLoading}
                 className="w-full py-3.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all duration-150 hover:brightness-110 active:scale-[0.98] disabled:opacity-50 cursor-pointer border-none"
                 style={{ background: C.primary, color: C.onPrimary, boxShadow: `0 6px 20px ${C.primary}40` }}>
                 {isPaymentGatewayLoading ? <><RefreshCw className="w-4 h-4 animate-spin" /> Processing demo payment...</> : `Pay ₹${paymentPlan === "pro_monthly" ? "999" : payPerScanPrice} & Unlock (Demo)`}
               </button>
+              {/* DEV-only sandbox pay button — hidden in production (BUG-006 fix) */}
+              {import.meta.env.DEV && (
+                <button onClick={handleSandboxCheckout} disabled={paymentProcessing || paymentSuccess}
+                  className="w-full py-2 rounded-lg text-[11px] font-mono font-semibold flex items-center justify-center gap-1.5 transition-colors hover:bg-[#f5f1e8] disabled:opacity-50 cursor-pointer"
+                  style={{ background: "transparent", color: C.mutedSand, border: `1px solid ${C.outlineVariant}` }}>
+                  {paymentProcessing ? <><RefreshCw className="w-3.5 h-3.5 animate-spin" /> Processing sandbox...</>
+                    : paymentSuccess ? <><CheckCircle2 className="w-3.5 h-3.5" /> Unlocking report...</>
+                      : `Instant Dev Sandbox Unlock (₹${paymentPlan === "pro_monthly" ? "999" : payPerScanPrice})`}
+                </button>
+              )}
               <div className="flex justify-center items-center gap-3 text-[11px]" style={{ color: C.mutedSand }}>
                 <span className="inline-flex items-center gap-1"><Lock className="w-3 h-3" /> 256-bit SSL</span>
                 <span>·</span>

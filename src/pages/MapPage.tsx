@@ -3016,13 +3016,13 @@ const MapPage = () => {
                   <div className="absolute w-20 h-20 bg-primary/10 rounded-full blur-xl" />
                   <img
                     src="/logo.png"
-                    alt="SUNPOWER LINK logo"
+                    alt="SolarScan AI logo"
                     className="w-16 h-16 object-contain relative z-10"
                   />
                 </div>
 
-                <h2 className="text-xl font-extrabold tracking-tight uppercase text-muted-foreground/80 font-mono text-xs">
-                  SUNPOWER LINK
+                <h2 className="text-xl font-extrabold tracking-tight uppercase text-[#6d665a] font-mono text-xs">
+                  SolarScan AI
                 </h2>
 
                 <ProgressiveFluxLoader

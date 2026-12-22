@@ -139,7 +139,7 @@ export function BarChartComp({
 }
 
 // ─── Grid (reused from bar context) ──────────────────────────────────────────
-export function BarGrid({ stroke = "rgba(255,255,255,0.06)" }: { stroke?: string }) {
+export function BarGrid({ stroke = "rgba(23,20,15,0.10)" }: { stroke?: string }) {
   const { yScale, innerWidth } = useBarChart();
   return <GridRows scale={yScale} width={innerWidth} numTicks={5} stroke={stroke} strokeDasharray="3,4" />;
 }
@@ -147,7 +147,7 @@ export function BarGrid({ stroke = "rgba(255,255,255,0.06)" }: { stroke?: string
 // ─── XAxis ───────────────────────────────────────────────────────────────────
 export function BarXAxis({
   tickFormatter,
-  stroke = "rgba(255,255,255,0.35)",
+  stroke = "#6d665a",
   fontSize = 10,
 }: {
   tickFormatter?: (v: string) => string;
@@ -183,7 +183,7 @@ export function BarXAxis({
 // ─── YAxis ───────────────────────────────────────────────────────────────────
 export function BarYAxis({
   tickFormatter,
-  stroke = "rgba(255,255,255,0.35)",
+  stroke = "#6d665a",
   fontSize = 10,
 }: {
   tickFormatter?: (v: number) => string;
@@ -293,17 +293,17 @@ export function BarChartTooltip({
     >
       <div
         style={{ all: "initial", ...contentStyle }}
-        className="font-mono text-[11px] bg-[#0A0A0A] border border-white/15 rounded-2xl p-3 shadow-2xl text-white"
+        className="font-mono text-[11px] bg-[#fffdf8] border border-[#17140f]/22 rounded-xl p-3 shadow-xl text-[#17140f]"
       >
-        <div className="font-bold text-[#FF6600] mb-1 text-[10px]" style={labelStyle}>{label}</div>
+        <div className="font-bold text-[#e5452b] mb-1 text-[10px]" style={labelStyle}>{label}</div>
         {Object.entries(point)
           .filter(([k]) => k !== xDataKey)
           .map(([k, v]) => {
             const [val, name] = formatter ? formatter(v, k) : [String(v), k];
             return (
               <div key={k} className="flex justify-between gap-2">
-                <span className="text-white/60">{name}</span>
-                <span className="font-bold">{val}</span>
+                <span className="text-[#6d665a]">{name}</span>
+                <span className="font-bold text-[#17140f]">{val}</span>
               </div>
             );
           })}

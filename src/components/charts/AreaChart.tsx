@@ -177,7 +177,7 @@ interface GridProps {
 
 export function Grid({
   horizontal = true,
-  stroke = "rgba(255,255,255,0.06)",
+  stroke = "rgba(23,20,15,0.10)",
   strokeDasharray = "3,4",
   numTicksRows = 5,
 }: GridProps) {
@@ -217,7 +217,7 @@ interface XAxisProps {
 export function XAxis({
   numTicks = 5,
   tickFormatter,
-  stroke = "rgba(255,255,255,0.35)",
+  stroke = "#6d665a",
   fontSize = 10,
 }: XAxisProps) {
   const { xScale, innerHeight, data, xDataKey } = useChart();
@@ -261,7 +261,7 @@ interface YAxisProps {
 
 export function YAxis({
   tickFormatter,
-  stroke = "rgba(255,255,255,0.35)",
+  stroke = "#6d665a",
   fontSize = 10,
   orientation = "left",
 }: YAxisProps) {
@@ -391,7 +391,7 @@ export function Area({
 // ─── ReferenceLine helper ────────────────────────────────────────────────────
 export function ReferenceLine({
   y: yVal,
-  stroke = "rgba(255,255,255,0.3)",
+  stroke = "rgba(23,20,15,0.28)",
   strokeDasharray = "4 4",
   x: xVal,
 }: {
@@ -482,24 +482,24 @@ export function ChartTooltip({
         y1={0}
         x2={tooltip.x}
         y2={innerHeight}
-        stroke="rgba(255,255,255,0.2)"
+        stroke="rgba(23,20,15,0.25)"
         strokeWidth={1}
         strokeDasharray="4 4"
       />
-      <circle cx={tooltip.x} cy={tooltip.y} r={4} fill="#FF6600" stroke="#fff" strokeWidth={1.5} />
+      <circle cx={tooltip.x} cy={tooltip.y} r={4} fill="#e5452b" stroke="#fffdf8" strokeWidth={1.5} />
       {/* tooltip panel rendered as foreignObject */}
       <foreignObject
         x={tooltipX > 200 ? tooltipX - 170 : tooltipX + 12}
         y={tooltipY}
-        width={160}
+        width={165}
         height={120}
         style={{ overflow: "visible" }}
       >
         <div
           style={{ all: "initial" }}
-          className="font-mono text-[11px] bg-[#0A0A0A] border border-white/15 rounded-2xl p-3 shadow-2xl text-white leading-relaxed"
+          className="font-mono text-[11px] bg-[#fffdf8] border border-[#17140f]/22 rounded-xl p-3 shadow-xl text-[#17140f] leading-relaxed"
         >
-          <div className="font-bold text-[#FF6600] mb-2 text-[10px]">{label}</div>
+          <div className="font-bold text-[#e5452b] mb-1.5 text-[10px]">{label}</div>
           {content ? (
             content(point)
           ) : rows ? (

@@ -55,8 +55,8 @@ export function Gauge({
   spacing = 25,
   startAngle = 135,
   endAngle = 405,
-  activeFill = "#FF6600",
-  inactiveFill = "rgba(255,255,255,0.08)",
+  activeFill = "#e5452b",
+  inactiveFill = "rgba(23,20,15,0.11)",
   activeFillOpacity = 1,
   inactiveFillOpacity = 0.4,
   useGradient = false,
@@ -168,7 +168,7 @@ export function Gauge({
               x={cx}
               y={cy - 8}
               textAnchor="middle"
-              fill="white"
+              fill="#17140f"
               fontSize={height * 0.115}
               fontWeight="700"
               fontFamily="monospace"
@@ -179,7 +179,7 @@ export function Gauge({
               x={cx}
               y={cy + height * 0.09}
               textAnchor="middle"
-              fill="rgba(255,255,255,0.45)"
+              fill="#6d665a"
               fontSize={height * 0.05}
               fontFamily="monospace"
             >

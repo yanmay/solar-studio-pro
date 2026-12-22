@@ -2,7 +2,6 @@
 import { Download, X } from "lucide-react";
 import { track } from "@/lib/analytics";
 
-// Browser BeforeInstallPromptEvent typing (not in lib.dom.d.ts)
 interface BIPEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
@@ -16,7 +15,6 @@ const PwaInstallPrompt = () => {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    // Suppress for users who dismissed recently
     const dismissedAt = parseInt(localStorage.getItem(DISMISSED_KEY) || "0", 10);
     const recentlyDismissed = dismissedAt && (Date.now() - dismissedAt) < REPROMPT_DAYS * 86400000;
     if (recentlyDismissed) return;
@@ -24,7 +22,6 @@ const PwaInstallPrompt = () => {
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
       setEvt(e as BIPEvent);
-      // Delay surfacing so it doesn't fire during initial page load
       setTimeout(() => { setOpen(true); track("PWA Install Shown"); }, 6000);
     };
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
@@ -50,41 +47,34 @@ const PwaInstallPrompt = () => {
 
   return (
     <div className="fixed bottom-5 left-4 right-4 sm:left-auto sm:right-6 sm:w-[360px] z-[9999] animate-in fade-in-0 slide-in-from-bottom-4 duration-300">
-      <div className="bg-[#0A0A0A]/95 backdrop-blur-3xl border border-white/15 rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(255,102,0,0.15)] p-4.5 text-white relative overflow-hidden">
-        {/* Top glowing hairline */}
-        <div
-          className="absolute top-0 left-0 right-0 h-px rounded-t-3xl opacity-60 pointer-events-none"
-          style={{ background: "linear-gradient(90deg, transparent, rgba(255,102,0,0.5), transparent)" }}
-          aria-hidden="true"
-        />
-
+      <div className="bg-[#fffdf8] border border-[#17140f]/25 rounded-2xl shadow-2xl p-4 text-[#17140f] relative overflow-hidden">
         <button
           onClick={dismiss}
-          className="absolute top-3 right-3 p-1 rounded-full text-white/40 hover:text-white hover:bg-white/10 transition-colors border-none bg-transparent cursor-pointer"
+          className="absolute top-3 right-3 p-1 rounded-full text-[#6d665a] hover:text-[#17140f] hover:bg-[#f5f1e8] transition-colors border-none bg-transparent cursor-pointer"
           aria-label="Dismiss install prompt"
         >
           <X className="w-4 h-4" />
         </button>
 
         <div className="flex items-start gap-3.5 pr-6">
-          <div className="w-10 h-10 rounded-2xl bg-[#FF6600]/10 border border-[#FF6600]/20 text-[#FF6600] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-[#e5452b]/10 border border-[#e5452b]/25 text-[#e5452b] flex items-center justify-center shrink-0">
             <Download className="w-5 h-5" />
           </div>
           <div className="flex-1 min-w-0">
-          <div className="text-sm font-bold text-white tracking-tight">Install SUNPOWER LINK</div>
-            <div className="text-xs text-white/50 mt-1 leading-normal font-light">
+            <div className="text-sm font-bold text-[#17140f] tracking-tight">Install SolarScan AI</div>
+            <div className="text-xs text-[#6d665a] mt-1 leading-normal">
               Add to home screen — works offline with faster instant GIS spatial scans.
             </div>
             <div className="flex items-center gap-2 mt-4">
               <button
                 onClick={install}
-                className="flex-1 bg-[#FF6600] hover:bg-orange-500 text-black text-xs font-bold font-mono uppercase tracking-wider py-2.5 rounded-xl active:scale-95 transition-all border-none shadow-lg shadow-[#FF6600]/20 cursor-pointer"
+                className="flex-1 bg-[#e5452b] hover:bg-[#c9341c] text-white text-xs font-bold font-mono uppercase tracking-wider py-2.5 rounded-lg active:scale-95 transition-all border-none cursor-pointer"
               >
                 Install App
               </button>
               <button
                 onClick={dismiss}
-                className="text-xs font-mono text-white/40 hover:text-white px-3 py-2 transition-colors cursor-pointer bg-transparent border-none"
+                className="text-xs font-mono text-[#6d665a] hover:text-[#17140f] px-3 py-2 transition-colors cursor-pointer bg-transparent border-none"
               >
                 Not Now
               </button>
@@ -97,4 +87,3 @@ const PwaInstallPrompt = () => {
 };
 
 export default PwaInstallPrompt;
-

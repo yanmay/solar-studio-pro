@@ -17,40 +17,36 @@ interface Props {
 }
 
 const TimeOfUseCard = ({ dailyGenKwh, dailyLoadKwh, lat }: Props) => {
-  const load = dailyLoadKwh ?? dailyGenKwh; // Assume correctly-sized system: load == gen
+  const load = dailyLoadKwh ?? dailyGenKwh;
   const result = useMemo(() => buildTimeOfUse(dailyGenKwh, load, lat ?? 20), [dailyGenKwh, load, lat]);
 
   const chartData = result.curve
-    .filter((_, i) => i % 2 === 0) // Downsample to 30-min for chart readability
+    .filter((_, i) => i % 2 === 0)
     .map((c) => ({
       hour: c.hour,
       label: `${Math.floor(c.hour).toString().padStart(2, "0")}:${(c.hour % 1) * 60 === 30 ? "30" : "00"}`,
-      gen: c.genKwh * 2,    // back to kW (hourly rate) since we kept 30-min buckets
+      gen: c.genKwh * 2,
       load: c.loadKwh * 2,
       self: c.selfKwh * 2,
     }));
 
-  // Find peak self-use window for reference shading
   const peakIdx = chartData.reduce((best, d, i) => (d.self > chartData[best].self ? i : best), 0);
   const peakStart = Math.max(0, peakIdx - 2);
   const peakEnd = Math.min(chartData.length - 1, peakIdx + 2);
 
   return (
-    <div className="bg-[#0A0A0A]/90 backdrop-blur-2xl border border-white/10 rounded-3xl p-6 sm:p-8 mb-8 text-white shadow-2xl hover:border-white/20 transition-all duration-300 relative overflow-hidden" role="region" aria-label="Time-of-use scheduling">
-      {/* Top accent highlight */}
-      <div
-        className="absolute top-0 left-0 right-0 h-px rounded-t-3xl opacity-60 pointer-events-none"
-        style={{ background: "linear-gradient(90deg, transparent, rgba(255,102,0,0.5), transparent)" }}
-        aria-hidden="true"
-      />
-
+    <div
+      className="bg-[#fffdf8] border border-[#17140f]/20 rounded-xl p-6 sm:p-8 mb-8 text-[#17140f] shadow-[0_20px_50px_-28px_rgba(60,30,10,0.22)] transition-all duration-300 relative overflow-hidden"
+      role="region"
+      aria-label="Time-of-use scheduling"
+    >
       <div className="flex items-center gap-2.5 mb-1.5">
-        <div className="w-9 h-9 rounded-2xl bg-[#FF6600]/10 border border-[#FF6600]/20 text-[#FF6600] flex items-center justify-center">
+        <div className="w-9 h-9 rounded-lg bg-[#e5452b]/10 border border-[#e5452b]/25 text-[#e5452b] flex items-center justify-center">
           <Clock className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">When To Use Your Power</h2>
-          <p className="text-xs text-white/50 font-light">
+          <h2 className="text-lg sm:text-xl font-bold text-[#17140f] tracking-tight">When To Use Your Power</h2>
+          <p className="text-xs text-[#6d665a]">
             24-hour load vs generation curve. Shift heavy appliances (AC, EV, Geyser) into peak hours.
           </p>
         </div>
@@ -58,40 +54,40 @@ const TimeOfUseCard = ({ dailyGenKwh, dailyLoadKwh, lat }: Props) => {
 
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-6">
-        <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/20 p-4">
-          <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-emerald-400">
-            <TrendingUp className="w-3.5 h-3.5" /> Self-Use Ratio
+        <div className="rounded-lg bg-[#f5f1e8] border border-[#2a9a63]/30 p-4">
+          <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-[#1e5c3e]">
+            <TrendingUp className="w-3.5 h-3.5 text-[#2a9a63]" /> Self-Use Ratio
           </div>
-          <div className="font-mono text-2xl font-bold text-emerald-400 mt-1">{result.selfConsumptionPct}%</div>
-          <div className="text-[10px] font-mono text-white/40 mt-0.5">Of total solar generation</div>
+          <div className="font-mono text-2xl font-bold text-[#2a9a63] mt-1">{result.selfConsumptionPct}%</div>
+          <div className="text-[10px] font-mono text-[#6d665a] mt-0.5">Of total solar generation</div>
         </div>
 
-        <div className="rounded-2xl bg-sky-500/10 border border-sky-500/20 p-4">
-          <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-sky-400">
-            <ArrowUpFromLine className="w-3.5 h-3.5" /> Grid Export
+        <div className="rounded-lg bg-[#f5f1e8] border border-[#0284c7]/25 p-4">
+          <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-[#0369a1]">
+            <ArrowUpFromLine className="w-3.5 h-3.5 text-[#0284c7]" /> Grid Export
           </div>
-          <div className="font-mono text-2xl font-bold text-sky-400 mt-1">{result.gridExportKwh} kWh</div>
-          <div className="text-[10px] font-mono text-white/40 mt-0.5">Surplus sent to DISCOM / day</div>
+          <div className="font-mono text-2xl font-bold text-[#0369a1] mt-1">{result.gridExportKwh} kWh</div>
+          <div className="text-[10px] font-mono text-[#6d665a] mt-0.5">Surplus sent to DISCOM / day</div>
         </div>
 
-        <div className="rounded-2xl bg-[#FF6600]/10 border border-[#FF6600]/20 p-4">
-          <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-[#FF6600]">
-            <ArrowDownToLine className="w-3.5 h-3.5" /> Grid Import
+        <div className="rounded-lg bg-[#f5f1e8] border border-[#e5452b]/30 p-4">
+          <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-[#c9341c]">
+            <ArrowDownToLine className="w-3.5 h-3.5 text-[#e5452b]" /> Grid Import
           </div>
-          <div className="font-mono text-2xl font-bold text-[#FF6600] mt-1">{result.gridImportKwh} kWh</div>
-          <div className="text-[10px] font-mono text-white/40 mt-0.5">Night/cloudy draw / day</div>
+          <div className="font-mono text-2xl font-bold text-[#e5452b] mt-1">{result.gridImportKwh} kWh</div>
+          <div className="text-[10px] font-mono text-[#6d665a] mt-0.5">Night/cloudy draw / day</div>
         </div>
       </div>
 
       {/* Chart legend */}
       <div className="flex items-center justify-end gap-5 text-xs font-mono mb-2">
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#FF6600]" />
-          <span className="text-white/70">Solar Generation</span>
+          <span className="w-2.5 h-2.5 rounded-full bg-[#e5452b]" />
+          <span className="text-[#4a443b]">Solar Generation</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#38bdf8]" />
-          <span className="text-white/70">House Load</span>
+          <span className="w-2.5 h-2.5 rounded-full bg-[#0284c7]" />
+          <span className="text-[#4a443b]">House Load</span>
         </div>
       </div>
 
@@ -114,21 +110,21 @@ const TimeOfUseCard = ({ dailyGenKwh, dailyLoadKwh, lat }: Props) => {
           />
           <Area
             dataKey="gen"
-            stroke="#FF6600"
-            fill="#FF6600"
-            fillOpacity={0.4}
+            stroke="#e5452b"
+            fill="#e5452b"
+            fillOpacity={0.28}
             strokeWidth={2}
           />
           <Area
             dataKey="load"
-            stroke="#38bdf8"
-            fill="#38bdf8"
-            fillOpacity={0.25}
+            stroke="#0284c7"
+            fill="#0284c7"
+            fillOpacity={0.18}
             strokeWidth={2}
           />
           <ChartTooltip
             dataKeys={["gen", "load"]}
-            colors={["#FF6600", "#38bdf8"]}
+            colors={["#e5452b", "#0284c7"]}
             labelFormatter={(h) => {
               const hr = Math.floor(Number(h));
               const m = Math.round((Number(h) % 1) * 60);
@@ -143,8 +139,8 @@ const TimeOfUseCard = ({ dailyGenKwh, dailyLoadKwh, lat }: Props) => {
       </div>
 
       {/* Recommendation Footer */}
-      <div className="mt-4 pt-4 border-t border-white/10 flex items-center gap-2 text-xs text-emerald-400 font-mono">
-        <Lightbulb className="w-4 h-4 shrink-0 text-emerald-400" />
+      <div className="mt-4 pt-4 border-t border-[#17140f]/12 flex items-center gap-2 text-xs text-[#1e5c3e] font-mono">
+        <Lightbulb className="w-4 h-4 shrink-0 text-[#2a9a63]" />
         <span>
           Optimal window: Run Heavy loads between {chartData[peakStart]?.label} – {chartData[peakEnd]?.label} for maximum self-consumption.
         </span>
@@ -154,4 +150,3 @@ const TimeOfUseCard = ({ dailyGenKwh, dailyLoadKwh, lat }: Props) => {
 };
 
 export default TimeOfUseCard;
-

@@ -175,7 +175,10 @@ if (!redis) {
     set: async (key, value, options) => {
       inMemoryCache.set(key, value);
       if (options && options.ex) {
-        setTimeout(() => inMemoryCache.delete(key), options.ex * 1000);
+        // Clamp to 32-bit signed int max (~24.8 days) so Node never overflows 30-day TTLs to 1ms
+        const ttlMs = Math.min(Number(options.ex) * 1000, 2147483647);
+        const timer = setTimeout(() => inMemoryCache.delete(key), ttlMs);
+        if (typeof timer.unref === 'function') timer.unref();
       }
       return 'OK';
     }

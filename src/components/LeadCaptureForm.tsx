@@ -155,24 +155,24 @@ const LeadCaptureForm = ({ open, onOpenChange, context }: LeadCaptureFormProps) 
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md bg-[#0A0A0A] border border-white/10 rounded-3xl text-white p-6 sm:p-8 backdrop-blur-2xl shadow-2xl">
+      <DialogContent className="max-w-md bg-[#fffdf8] border border-[#17140f]/22 rounded-2xl text-[#17140f] p-6 sm:p-8 shadow-2xl">
         {!submitted ? (
           <>
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2.5 text-lg font-bold text-white">
-                <div className="w-8 h-8 rounded-xl bg-[#FF6600]/10 border border-[#FF6600]/20 text-[#FF6600] flex items-center justify-center">
+              <DialogTitle className="flex items-center gap-2.5 text-lg font-bold text-[#17140f]">
+                <div className="w-8 h-8 rounded-lg bg-[#e5452b]/10 border border-[#e5452b]/25 text-[#e5452b] flex items-center justify-center">
                   <PhoneCall className="w-4 h-4" />
                 </div>
                 <span>Get 3 Verified Installer Quotes</span>
               </DialogTitle>
-              <DialogDescription className="text-xs text-white/50 leading-relaxed font-light mt-1">
+              <DialogDescription className="text-xs text-[#6d665a] leading-relaxed mt-1">
                 We match your layout coordinates with top MNRE-empanelled installers in your area. Get custom quotes in minutes.
               </DialogDescription>
             </DialogHeader>
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 mt-4 text-xs font-mono">
               <div>
-                <label htmlFor="lead-name" className="block text-[10px] font-bold uppercase tracking-wider text-white/40 mb-1.5">
+                <label htmlFor="lead-name" className="block text-[10px] font-bold uppercase tracking-wider text-[#6d665a] mb-1.5">
                   Full Name *
                 </label>
                 <input
@@ -180,19 +180,19 @@ const LeadCaptureForm = ({ open, onOpenChange, context }: LeadCaptureFormProps) 
                   type="text"
                   autoComplete="name"
                   {...register("name")}
-                  className="w-full p-3 rounded-xl bg-white/[0.04] border border-white/10 text-white placeholder:text-white/20 outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all font-mono"
+                  className="w-full p-3 rounded-lg bg-[#f5f1e8] border border-[#17140f]/20 text-[#17140f] placeholder:text-[#8c8374] outline-none focus:border-[#e5452b] transition-all font-mono"
                   placeholder="Your full name"
                 />
-                {errors.name && <p className="text-[10px] text-red-400 mt-1 font-mono">{errors.name.message}</p>}
+                {errors.name && <p className="text-[10px] text-[#c9341c] mt-1 font-mono">{errors.name.message}</p>}
               </div>
 
               <div className="grid grid-cols-2 gap-3.5">
                 <div>
-                  <label htmlFor="lead-phone" className="block text-[10px] font-bold uppercase tracking-wider text-white/40 mb-1.5">
+                  <label htmlFor="lead-phone" className="block text-[10px] font-bold uppercase tracking-wider text-[#6d665a] mb-1.5">
                     WhatsApp Number *
                   </label>
                   <div className="flex">
-                    <span className="px-3 py-3 rounded-l-xl border border-r-0 border-white/10 bg-white/5 text-xs text-white/40 font-mono">+91</span>
+                    <span className="px-3 py-3 rounded-l-lg border border-r-0 border-[#17140f]/20 bg-[#efeae0] text-xs text-[#6d665a] font-mono">+91</span>
                     <input
                       id="lead-phone"
                       type="tel"
@@ -200,15 +200,15 @@ const LeadCaptureForm = ({ open, onOpenChange, context }: LeadCaptureFormProps) 
                       autoComplete="tel"
                       maxLength={10}
                       {...register("phone")}
-                      className="flex-1 p-3 rounded-r-xl border border-white/10 bg-white/[0.04] text-white placeholder:text-white/20 outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all font-mono"
+                      className="flex-1 p-3 rounded-r-lg border border-[#17140f]/20 bg-[#f5f1e8] text-[#17140f] placeholder:text-[#8c8374] outline-none focus:border-[#e5452b] transition-all font-mono"
                       placeholder="98765 43210"
                     />
                   </div>
-                  {errors.phone && <p className="text-[10px] text-red-400 mt-1 font-mono">{errors.phone.message}</p>}
+                  {errors.phone && <p className="text-[10px] text-[#c9341c] mt-1 font-mono">{errors.phone.message}</p>}
                 </div>
 
                 <div>
-                  <label htmlFor="lead-city" className="block text-[10px] font-bold uppercase tracking-wider text-white/40 mb-1.5">
+                  <label htmlFor="lead-city" className="block text-[10px] font-bold uppercase tracking-wider text-[#6d665a] mb-1.5">
                     City *
                   </label>
                   <input
@@ -216,27 +216,27 @@ const LeadCaptureForm = ({ open, onOpenChange, context }: LeadCaptureFormProps) 
                     type="text"
                     autoComplete="address-level2"
                     {...register("city")}
-                    className="w-full p-3 rounded-xl bg-white/[0.04] border border-white/10 text-white placeholder:text-white/20 outline-none focus:border-[#FF6600]/60 focus:ring-2 focus:ring-[#FF6600]/20 transition-all font-mono"
+                    className="w-full p-3 rounded-lg bg-[#f5f1e8] border border-[#17140f]/20 text-[#17140f] placeholder:text-[#8c8374] outline-none focus:border-[#e5452b] transition-all font-mono"
                     placeholder="e.g. Mumbai"
                   />
-                  {errors.city && <p className="text-[10px] text-red-400 mt-1 font-mono">{errors.city.message}</p>}
+                  {errors.city && <p className="text-[10px] text-[#c9341c] mt-1 font-mono">{errors.city.message}</p>}
                 </div>
               </div>
 
               <div>
-                <label htmlFor="preferred-time" className="block text-[10px] font-bold uppercase tracking-wider text-white/40 mb-1.5">
+                <label htmlFor="preferred-time" className="block text-[10px] font-bold uppercase tracking-wider text-[#6d665a] mb-1.5">
                   Preferred Contact Time
                 </label>
                 <select
                   id="preferred-time"
                   {...register("preferredTime")}
-                  className="w-full p-3 rounded-xl bg-neutral-900 border border-white/10 text-white outline-none focus:border-[#FF6600]/60 transition-all font-mono"
+                  className="w-full p-3 rounded-lg bg-[#f5f1e8] border border-[#17140f]/20 text-[#17140f] outline-none focus:border-[#e5452b] transition-all font-mono"
                 >
                   <option value="morning">Morning (9 AM - 12 PM)</option>
                   <option value="afternoon">Afternoon (12 PM - 4 PM)</option>
                   <option value="evening">Evening (4 PM - 8 PM)</option>
                 </select>
-                {errors.preferredTime && <p className="text-[10px] text-red-400 mt-1 font-mono">{errors.preferredTime.message}</p>}
+                {errors.preferredTime && <p className="text-[10px] text-[#c9341c] mt-1 font-mono">{errors.preferredTime.message}</p>}
               </div>
 
               <div className="space-y-2.5 pt-1">
@@ -244,57 +244,57 @@ const LeadCaptureForm = ({ open, onOpenChange, context }: LeadCaptureFormProps) 
                   <input
                     type="checkbox"
                     {...register("ownsProperty")}
-                    className="mt-0.5 w-3.5 h-3.5 accent-[#FF6600] shrink-0 cursor-pointer"
+                    className="mt-0.5 w-3.5 h-3.5 accent-[#e5452b] shrink-0 cursor-pointer"
                   />
-                  <span className="text-[10px] text-white/50 leading-snug font-mono">
+                  <span className="text-[10px] text-[#4a443b] leading-snug font-mono">
                     I verify that I own this property and have authority to install solar panels.
                   </span>
                 </label>
-                {errors.ownsProperty && <p className="text-[10px] text-red-400 font-mono">{errors.ownsProperty.message}</p>}
+                {errors.ownsProperty && <p className="text-[10px] text-[#c9341c] font-mono">{errors.ownsProperty.message}</p>}
 
                 <label className="flex items-start gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
                     {...register("consent")}
-                    className="mt-0.5 w-3.5 h-3.5 accent-[#FF6600] shrink-0 cursor-pointer"
+                    className="mt-0.5 w-3.5 h-3.5 accent-[#e5452b] shrink-0 cursor-pointer"
                   />
-                  <span className="text-[10px] text-white/50 leading-snug font-mono">
+                  <span className="text-[10px] text-[#4a443b] leading-snug font-mono">
                     I consent to share my layout coordinates and contact with 3 verified partners.
                   </span>
                 </label>
-                {errors.consent && <p className="text-[10px] text-red-400 font-mono">{errors.consent.message}</p>}
+                {errors.consent && <p className="text-[10px] text-[#c9341c] font-mono">{errors.consent.message}</p>}
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3.5 px-4 rounded-xl bg-[#FF6600] hover:bg-orange-500 text-black text-xs font-bold font-mono uppercase tracking-wider transition-all cursor-pointer border-none shadow-lg shadow-[#FF6600]/20 flex items-center justify-center gap-2 mt-4 active:scale-95"
+                className="w-full py-3.5 px-4 rounded-lg bg-[#e5452b] hover:bg-[#c9341c] text-white text-xs font-bold font-mono uppercase tracking-wider transition-all cursor-pointer border-none flex items-center justify-center gap-2 mt-4 active:scale-95"
               >
                 {isSubmitting ? (
-                  <><Loader2 className="w-4 h-4 animate-spin text-black" /> Submitting…</>
+                  <><Loader2 className="w-4 h-4 animate-spin text-white" /> Submitting…</>
                 ) : (
                   <>Request Quotes — Free</>
                 )}
               </button>
 
-              <div className="flex items-center gap-2 text-[10px] text-white/40 justify-center font-mono pt-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <div className="flex items-center gap-2 text-[10px] text-[#6d665a] justify-center font-mono pt-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#2a9a63]" />
                 Only MNRE-empanelled partners · Spam-free guarantee
               </div>
             </form>
           </>
         ) : (
           <div className="py-6 text-center space-y-4 font-mono">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-xl bg-[#c4ecd6] text-[#1e5c3e] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-6 h-6" />
             </div>
-            <DialogTitle className="text-lg font-bold text-white">Quotes Requested Successfully</DialogTitle>
-            <DialogDescription className="text-xs text-white/50 leading-relaxed font-mono">
+            <DialogTitle className="text-lg font-bold text-[#17140f]">Quotes Requested Successfully</DialogTitle>
+            <DialogDescription className="text-xs text-[#6d665a] leading-relaxed font-mono">
               Your rooftop model has been dispatched. Up to three matched installers in your area will contact you during your preferred time window.
             </DialogDescription>
             <button
               onClick={() => handleClose(false)}
-              className="mt-4 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-mono uppercase tracking-wider transition-all cursor-pointer border border-white/10"
+              className="mt-4 px-5 py-3 rounded-lg bg-[#f5f1e8] hover:bg-[#efeae0] text-[#17140f] text-xs font-mono uppercase tracking-wider transition-all cursor-pointer border border-[#17140f]/20"
             >
               Back to Analysis
             </button>

@@ -236,7 +236,7 @@ export function PieCenter({
           textAnchor="middle"
           dominantBaseline="middle"
           y={-10}
-          fill="white"
+          fill="#17140f"
           fontSize={innerRadius * 0.38}
           fontWeight="700"
           fontFamily="monospace"
@@ -247,7 +247,7 @@ export function PieCenter({
           textAnchor="middle"
           dominantBaseline="middle"
           y={innerRadius * 0.22}
-          fill="rgba(255,255,255,0.5)"
+          fill="#6d665a"
           fontSize={innerRadius * 0.2}
           fontFamily="monospace"
         >

@@ -410,7 +410,7 @@ const RooftopARViewer = ({
   return (
     <>
       <div
-        className="bg-[#0A0A0A]/90 backdrop-blur-2xl border border-white/10 rounded-3xl p-6 sm:p-8 mb-8 text-white shadow-2xl relative overflow-hidden group hover:border-violet-500/40 transition-all duration-300"
+        className="bg-[#fffdf8] border border-[#17140f]/20 rounded-xl p-6 sm:p-8 mb-8 text-[#17140f] relative overflow-hidden group hover:border-[#e5452b] transition-all duration-300"
         role="region"
         aria-label="AR rooftop preview"
         data-tilt-deg={Math.max(0, Math.min(60, tiltDeg))}
@@ -420,8 +420,8 @@ const RooftopARViewer = ({
         data-panel-footprint-count={panelFootprints.filter((polygon) => polygon.length >= 3).length}
       >
         {analysisStatus !== "complete" && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/70 p-6 text-center" role="status">
-            <p className="max-w-sm text-sm text-white/80">{analysisMessage || "3D obstruction analysis is unavailable. No inferred geometry is shown."}</p>
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#f5f1e8]/92 p-6 text-center" role="status">
+            <p className="max-w-sm text-sm text-[#4a443b]">{analysisMessage || "3D obstruction analysis is unavailable. No inferred geometry is shown."}</p>
           </div>
         )}
         {/* Top ambient hairline */}
@@ -437,15 +437,15 @@ const RooftopARViewer = ({
               <Box className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-base font-bold text-white tracking-tight">Interactive 3D Rooftop Simulation</h3>
-              <p className="text-xs text-white/50 font-light mt-0.5 leading-relaxed">
+              <h3 className="text-base font-bold text-[#17140f] tracking-tight">Interactive 3D Rooftop Simulation</h3>
+              <p className="text-xs text-[#6d665a] mt-0.5 leading-relaxed">
                 3D array preview of your {installedKw} kWp ({panelCount} panels) geometry{arSupported ? " — WebXR AR available on this device" : ""}.
               </p>
             </div>
           </div>
           <button
             onClick={() => { setOpen(true); track("3D Preview Opened"); }}
-            className="shrink-0 bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:brightness-110 text-white text-xs font-bold uppercase tracking-wider px-5 py-3 rounded-xl active:scale-95 transition-all flex items-center gap-2 border-none shadow-lg shadow-violet-500/20 cursor-pointer"
+            className="shrink-0 bg-[#17140f] hover:bg-[#e5452b] text-white text-xs font-bold font-mono uppercase tracking-wider px-5 py-3 rounded-lg active:scale-95 transition-all flex items-center gap-2 border-none cursor-pointer"
           >
             <Maximize2 className="w-4 h-4" /> Open 3D Preview
           </button>
@@ -453,15 +453,15 @@ const RooftopARViewer = ({
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-3xl p-0 overflow-hidden h-[85vh] sm:h-[600px] bg-[#0A0A0A] border border-white/15 rounded-3xl text-white backdrop-blur-3xl shadow-2xl">
-          <DialogHeader className="px-6 pt-5 pb-3 border-b border-white/10">
-            <DialogTitle className="flex items-center gap-2.5 text-lg font-bold text-white">
+        <DialogContent className="max-w-3xl p-0 overflow-hidden h-[85vh] sm:h-[600px] bg-[#fffdf8] border border-[#17140f]/22 rounded-2xl text-[#17140f] shadow-2xl">
+          <DialogHeader className="px-6 pt-5 pb-3 border-b border-[#17140f]/14">
+            <DialogTitle className="flex items-center gap-2.5 text-lg font-bold text-[#17140f]">
               <div className="w-8 h-8 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-400 flex items-center justify-center">
                 <Box className="w-4 h-4" />
               </div>
               <span>3D Spatial Rooftop Simulation</span>
             </DialogTitle>
-            <DialogDescription className="text-xs font-mono text-white/40">
+            <DialogDescription className="text-xs font-mono text-[#6d665a]">
               Drag to rotate · pinch / scroll to zoom · {Math.max(0, Math.min(60, tiltDeg))}° tilt · {orientation}
             </DialogDescription>
           </DialogHeader>

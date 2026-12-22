@@ -121,7 +121,7 @@ export function ComposedChartComp({
 
 // ─── CartesianGrid ─────────────────────────────────────────────────────────────
 export function CartesianGrid({
-  stroke = "rgba(255,255,255,0.06)",
+  stroke = "rgba(23,20,15,0.10)",
   strokeDasharray = "3 3",
 }: {
   stroke?: string;
@@ -142,7 +142,7 @@ export function CartesianGrid({
 
 // ─── XAxis ────────────────────────────────────────────────────────────────────
 export function ComposedXAxis({
-  stroke = "rgba(255,255,255,0.35)",
+  stroke = "#6d665a",
   fontSize = 10,
   tickFormatter,
 }: {
@@ -181,7 +181,7 @@ export function ComposedXAxis({
 
 // ─── YAxis ────────────────────────────────────────────────────────────────────
 export function ComposedYAxis({
-  stroke = "rgba(255,255,255,0.35)",
+  stroke = "#6d665a",
   fontSize = 10,
   tickFormatter,
 }: {
@@ -337,17 +337,17 @@ export function ComposedTooltip({
     >
       <div
         style={{ all: "initial", ...contentStyle }}
-        className="font-mono text-[11px] bg-[#0A0A0A] border border-white/15 rounded-2xl p-3 shadow-2xl text-white"
+        className="font-mono text-[11px] bg-[#fffdf8] border border-[#17140f]/22 rounded-xl p-3 shadow-xl text-[#17140f]"
       >
-        <div className="font-bold text-[#FF6600] mb-2 text-[10px]">
+        <div className="font-bold text-[#e5452b] mb-1.5 text-[10px]">
           {String(point[xDataKey])}
         </div>
         {Object.entries(point)
           .filter(([k]) => k !== xDataKey)
           .map(([k, v]) => (
             <div key={k} className="flex justify-between gap-2 text-[10px]">
-              <span className="text-white/50">{k}</span>
-              <span className="font-bold text-white">{String(v)}</span>
+              <span className="text-[#6d665a]">{k}</span>
+              <span className="font-bold text-[#17140f]">{String(v)}</span>
             </div>
           ))}
       </div>
