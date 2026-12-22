@@ -1,4 +1,4 @@
-﻿import { ExternalLink, Star, MapPin, ShieldCheck } from "lucide-react";
+import { ExternalLink, Star, MapPin, ShieldCheck } from "lucide-react";
 import { track } from "@/lib/analytics";
 
 const PARTNERS: {

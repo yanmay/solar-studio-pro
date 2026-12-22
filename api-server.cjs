@@ -634,7 +634,10 @@ function rankInstallersByWeight(installers) {
 async function verifyWhiteLabelDomain(domain) {
   if (typeof domain !== 'string' || !domain.trim()) return false;
   try {
-    const records = await require('dns').promises.resolveCname(domain.trim());
+    const records = await Promise.race([
+      require('dns').promises.resolveCname(domain.trim()),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('dns-timeout')), 2000).unref()),
+    ]);
     return records.some((r) => String(r).toLowerCase() === WHITE_LABEL_CNAME_TARGET);
   } catch {
     return false;
@@ -871,6 +874,18 @@ async function handleRequest(req, res, next) {
     const body = await parseBody(req);
     const verified = await verifyWhiteLabelDomain(body.domain);
     return sendJSON(res, { verified, cnameTarget: WHITE_LABEL_CNAME_TARGET }, 200);
+  }
+
+  // ROOFTOP OBSTRUCTION ANALYSIS (local dev fallback matching production 503 graceful fallback)
+  if (pathname === '/api/rooftop-analysis') {
+    if (req.method !== 'POST') return sendJSON(res, { error: 'Method not allowed' }, 405);
+    return sendJSON(res, {
+      status: 'unavailable',
+      provider: null,
+      obstructions: [],
+      assumptions: ['Local geometry setback active (0.5m perimeter buffer)'],
+      message: 'Vision obstruction model running in local setback mode'
+    }, 200);
   }
 
   // SUBSCRIPTION: provider-agnostic activate / cancel

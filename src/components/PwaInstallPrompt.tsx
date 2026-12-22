@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
 import { track } from "@/lib/analytics";
 

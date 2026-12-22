@@ -1766,20 +1766,22 @@ const MapPage = () => {
 
           <Google3DView
             center={
-              selectedCoords ||
-              (polygons.length > 0
+              polygons.length > 0
                 ? calcCentroid(polygons.flatMap((p) => p.vertices))
                 : verticesRef.current.length > 0
                   ? calcCentroid(verticesRef.current)
-                  : mapRef.current
-                    ? { lat: mapRef.current.getCenter().lat, lng: mapRef.current.getCenter().lng }
-                    : null)
+                  : selectedCoords ||
+                    (mapRef.current
+                      ? { lat: mapRef.current.getCenter().lat, lng: mapRef.current.getCenter().lng }
+                      : null)
             }
             zoom={zoom > 3 ? zoom : 19}
-            roofVertices={
+            roofVertices={Math.max(
+              3,
               polygons.reduce((total, polygon) => total + polygon.vertices.length, 0) ||
-              verticesRef.current.length
-            }
+                verticesRef.current.length ||
+                4
+            )}
             roofPolygons={
               polygons.length > 0
                 ? polygons.map((p) => p.vertices)
@@ -1791,6 +1793,9 @@ const MapPage = () => {
             panelTiltDeg={tiltDeg}
             boundarySetbackM={setbackM}
             maintenanceWalkways={walkways}
+            panelType={panelType}
+            panelAlignment={alignment}
+            panelOrientation={orientation}
             className={viewMode === "3d" ? "absolute inset-0 z-[3]" : "hidden"}
             autoRotate={false}
             onHeadingChange={handleHeadingChange}

@@ -31,6 +31,9 @@ type Google3DViewProps = {
   panelTiltDeg?: number;
   boundarySetbackM?: number;
   maintenanceWalkways?: boolean;
+  panelType?: "compact" | "premium";
+  panelAlignment?: "roof" | "south";
+  panelOrientation?: "portrait" | "landscape" | "auto";
   className?: string;
   autoRotate?: boolean;
   onHeadingChange?: (heading: number, isAuto?: boolean) => void;
@@ -101,6 +104,9 @@ export default function Google3DView({
   panelTiltDeg = 15,
   boundarySetbackM = 0.5,
   maintenanceWalkways = false,
+  panelType = "compact",
+  panelAlignment = "roof",
+  panelOrientation = "portrait",
   className = "",
   autoRotate: initialAutoRotate,
   onHeadingChange,
@@ -214,8 +220,8 @@ export default function Google3DView({
       headers: { "Content-Type": "application/json" },
       signal: controller.signal,
       body: JSON.stringify({
-        zoom,
-        roofVertices,
+        zoom: Math.min(21, Math.max(3, Number(zoom) || 19)),
+        roofVertices: Math.min(100, Math.max(3, Number(roofVertices) || 4)),
         viewportWidth: window.innerWidth,
         viewportHeight: window.innerHeight,
         devicePixelRatio: window.devicePixelRatio || 1,
@@ -460,10 +466,10 @@ export default function Google3DView({
         const refLng = allPts.reduce((sum, p) => sum + p.lng, 0) / allPts.length;
 
         const targetZoom = hasRoof
-          ? Math.max(18.0, Math.min(18.8, zoom))
-          : 15.65;
+          ? Math.max(18.6, Math.min(19.3, zoom + 0.35))
+          : 15.85;
         const initialPitch = hasRoof
-          ? Math.max(48, Math.min(54, tilt || 50))
+          ? Math.max(46, Math.min(53, tilt || 49))
           : Math.max(56, Math.min(68, tilt || 60));
 
         const mlMap = new maplibregl.Map({
@@ -488,6 +494,9 @@ export default function Google3DView({
             panelTiltDeg,
             boundarySetbackM,
             maintenanceWalkways,
+            panelType,
+            alignment: panelAlignment,
+            orientation: panelOrientation,
           });
           setMapReady(true);
         });
@@ -527,6 +536,9 @@ export default function Google3DView({
     panelTiltDeg,
     boundarySetbackM,
     maintenanceWalkways,
+    panelType,
+    panelAlignment,
+    panelOrientation,
     JSON.stringify(roofPolygons),
     JSON.stringify(exclusionZones),
     center?.lat,
@@ -599,8 +611,8 @@ export default function Google3DView({
               type="button"
               onClick={() => setCityMode(id)}
               className={`h-7 px-2.5 font-mono text-[10px] uppercase tracking-[0.08em] transition cursor-pointer ${cityMode === id
-                  ? "bg-[#e5452b] text-white font-bold"
-                  : "text-[#6d665a] hover:text-[#17140f]"
+                ? "bg-[#e5452b] text-white font-bold"
+                : "text-[#6d665a] hover:text-[#17140f]"
                 }`}
             >
               {label}

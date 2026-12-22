@@ -16,10 +16,32 @@ export interface OsmBuildingResult {
 }
 
 const OVERPASS_ENDPOINTS = [
-  "https://overpass-api.de/api/interpreter",
   "https://overpass.kumi.systems/api/interpreter",
-  "https://overpass.openstreetmap.ru/api/interpreter",
+  "https://overpass-api.de/api/interpreter",
 ];
+
+async function fetchOverpassWithTimeout(
+  endpoint: string,
+  query: string,
+  timeoutMs: number,
+  outerSignal?: AbortSignal
+): Promise<Response> {
+  const ctrl = new AbortController();
+  const onOuterAbort = () => ctrl.abort();
+  outerSignal?.addEventListener("abort", onOuterAbort, { once: true });
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: `data=${encodeURIComponent(query)}`,
+      signal: ctrl.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+    outerSignal?.removeEventListener("abort", onOuterAbort);
+  }
+}
 
 /** Ray-casting point-in-polygon */
 function pointInPoly(pt: OsmBuildingPoint, poly: OsmBuildingPoint[]): boolean {
@@ -73,12 +95,7 @@ export async function detectBuildingAt(
   let lastErr: Error | null = null;
   for (const endpoint of OVERPASS_ENDPOINTS) {
     try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: `data=${encodeURIComponent(query)}`,
-        signal,
-      });
+      const res = await fetchOverpassWithTimeout(endpoint, query, 4500, signal);
       if (!res.ok) {
         lastErr = new Error(`Overpass ${endpoint} HTTP ${res.status}`);
         continue;
@@ -116,7 +133,7 @@ export async function detectBuildingAt(
       };
     } catch (err) {
       lastErr = err as Error;
-      if ((err as Error).name === "AbortError") throw err;
+      if (signal?.aborted) throw err;
       continue;
     }
   }
@@ -144,12 +161,7 @@ export async function nearbyBuildings(
   `.trim();
   for (const endpoint of OVERPASS_ENDPOINTS) {
     try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: `data=${encodeURIComponent(query)}`,
-        signal,
-      });
+      const res = await fetchOverpassWithTimeout(endpoint, query, 4000, signal);
       if (!res.ok) continue;
       const data = await res.json();
       const out: { areaM2: number; levels?: number; distanceM: number }[] = [];
@@ -193,12 +205,7 @@ export async function nearbyOsmBuildings(
   `.trim();
   for (const endpoint of OVERPASS_ENDPOINTS) {
     try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: `data=${encodeURIComponent(query)}`,
-        signal,
-      });
+      const res = await fetchOverpassWithTimeout(endpoint, query, 4000, signal);
       if (!res.ok) continue;
       const data = await res.json();
       const out: OsmBuildingResult[] = [];
