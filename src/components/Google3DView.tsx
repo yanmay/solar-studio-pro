@@ -90,8 +90,32 @@ async function loadGoogleMaps3D(): Promise<any> {
   if ((window as any).google?.maps?.importLibrary) {
     return (window as any).google.maps.importLibrary("maps3d");
   }
-  // Seamlessly use the local Three.js 3D Digital Twin engine.
-  // This completely eliminates Google Maps BillingNotEnabledMapError popups and alpha watermarks.
+  const envKey = (import.meta as any).env?.VITE_GOOGLE_MAPS_TILE_KEY;
+  const hasRealGoogleKey =
+    typeof envKey === "string" &&
+    envKey.trim().length > 20 &&
+    !envKey.includes("your_google_maps");
+  if (hasRealGoogleKey && typeof document !== "undefined") {
+    await new Promise<void>((resolve, reject) => {
+      const existing = document.querySelector('script[data-gmp-3d="1"]');
+      if (existing) {
+        existing.addEventListener("load", () => resolve(), { once: true });
+        existing.addEventListener("error", () => reject(new Error("GMP 3D script error")), { once: true });
+        return;
+      }
+      const s = document.createElement("script");
+      s.src = `https://maps.googleapis.com/maps/api/js?v=beta&key=${encodeURIComponent(envKey.trim())}&libraries=maps3d`;
+      s.async = true;
+      s.dataset.gmp3d = "1";
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error("GMP 3D script failed"));
+      document.head.appendChild(s);
+    });
+    if ((window as any).google?.maps?.importLibrary) {
+      return (window as any).google.maps.importLibrary("maps3d");
+    }
+  }
+  // When no paid Google Maps 3D key is configured, seamlessly use the OGC 3D Tiles 1.1 + Semantic 2D-to-3D Three.js engine.
   return Promise.reject(new Error("Google Maps runtime unavailable; using 3D engine"));
 }
 

@@ -20,6 +20,11 @@ import type { CustomLayerInterface, Map as MapLibreMap } from "maplibre-gl";
 import * as THREE from "three";
 import { computePanelLayout } from "@/lib/panel-layout";
 import type { City3DRenderMode } from "@/lib/ogc-city-3d-style";
+import {
+  decontaminateAndSharpenRoofAtlas,
+  estimateRoofParallaxPixelShift,
+  extract3DRooftopStructures,
+} from "@/lib/ogc-semantic-roof-classifier";
 
 export interface PhotorealBuildingSpec {
   /** Closed CCW exterior ring [lng, lat][] at final rendered position */
@@ -133,6 +138,34 @@ function createSkyReflectionEnvTexture(): THREE.CanvasTexture {
  * High-frequency architectural terrace concrete / waterproofing micro-detail bump & grain map.
  * Eliminates Zoom-19 satellite pixel blur when inspecting roofs up close!
  */
+function createGroundMicroTerrainTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext("2d");
+  if (ctx) {
+    ctx.fillStyle = "#808080";
+    ctx.fillRect(0, 0, 256, 256);
+    let s = 9001;
+    const rand = () => {
+      s = (s * 16807) % 2147483647;
+      return (s - 1) / 2147483646;
+    };
+    for (let i = 0; i < 5500; i++) {
+      const x = Math.floor(rand() * 256);
+      const y = Math.floor(rand() * 256);
+      const v = Math.floor(96 + rand() * 64);
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(x, y, 2, 2);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(80, 80);
+  return tex;
+}
+
 function createRoofMicroDetailBumpTexture(): THREE.CanvasTexture {
   const c = document.createElement("canvas");
   c.width = 256;
@@ -299,6 +332,10 @@ function createArchitecturalFacadeTexture(variant: number, isHeatmap: boolean): 
         { wall: "#d9c2ab", pilaster: "#ccb299", slab: "#b6997f", reveal: "#967b63", winTop: "#232d37", winBot: "#3d4c5c", frame: "#ecdcc9" },
         // 3: Contemporary curtain-wall glass & aluminum spandrel tower
         { wall: "#8ea0b2", pilaster: "#7a8d9f", slab: "#647688", reveal: "#4f6070", winTop: "#16293d", winBot: "#385b7a", frame: "#c5d1dd" },
+        // 4: Heritage red/terracotta masonry brick residential/commercial block (matching Google 3D city variety!)
+        { wall: "#a85c4a", pilaster: "#934c3c", slab: "#c7bba9", reveal: "#6e3629", winTop: "#1c2630", winBot: "#324252", frame: "#dfd5c7" },
+        // 5: Dark charcoal architectural steel & bronze glass office tower
+        { wall: "#485058", pilaster: "#394047", slab: "#2e343a", reveal: "#22272c", winTop: "#172533", winBot: "#2f475e", frame: "#7b848e" },
       ];
       const st = styles[variant % styles.length];
 
@@ -325,7 +362,7 @@ function createArchitecturalFacadeTexture(variant: number, isHeatmap: boolean): 
       ctx.fillStyle = ao;
       ctx.fillRect(0, 24, 256, 16);
 
-      const isCurtainWall = variant % 4 === 3;
+      const isCurtainWall = variant % 6 === 3 || variant % 6 === 5;
       const bays = isCurtainWall
         ? [
             [18, 36, 98, 192],
@@ -428,6 +465,11 @@ export function createOgcPhotoreal3DLayer(
   const minTileX = centerTileX - half;
   const minTileY = centerTileY - half;
 
+  const rawAtlasCanvas = document.createElement("canvas");
+  rawAtlasCanvas.width = ATLAS_GRID * TILE_PX;
+  rawAtlasCanvas.height = ATLAS_GRID * TILE_PX;
+  const rawAtlasCtx = rawAtlasCanvas.getContext("2d");
+
   const atlasCanvas = document.createElement("canvas");
   atlasCanvas.width = ATLAS_GRID * TILE_PX;
   atlasCanvas.height = ATLAS_GRID * TILE_PX;
@@ -435,6 +477,10 @@ export function createOgcPhotoreal3DLayer(
   if (atlasCtx) {
     atlasCtx.fillStyle = "#948d83";
     atlasCtx.fillRect(0, 0, atlasCanvas.width, atlasCanvas.height);
+  }
+  if (rawAtlasCtx) {
+    rawAtlasCtx.fillStyle = "#948d83";
+    rawAtlasCtx.fillRect(0, 0, rawAtlasCanvas.width, rawAtlasCanvas.height);
   }
 
   const satelliteAtlasTex = new THREE.CanvasTexture(atlasCanvas);
@@ -444,10 +490,13 @@ export function createOgcPhotoreal3DLayer(
   satelliteAtlasTex.anisotropy = 8;
 
   let disposed = false;
-
   let atlasLoadedCount = 0;
+  let cachedBuildings: PhotorealBuildingSpec[] = [];
+  let cachedTrace: PhotorealSolarTrace | undefined;
+  let cachedMode: City3DRenderMode = "satellite-city";
+  let cachedTrees: PhotorealTreeSpec[] = [];
 
-  // Stream all 49 Zoom-19 satellite tiles into the GPU roof & vegetation-detection atlas!
+  // Stream all 49 Zoom-19 satellite tiles into rawAtlasCanvas -> decontaminate roof green/sand bleed & rebuild 3D rooftop structures!
   for (let dy = 0; dy < ATLAS_GRID; dy++) {
     for (let dx = 0; dx < ATLAS_GRID; dx++) {
       const tx = minTileX + dx;
@@ -455,14 +504,20 @@ export function createOgcPhotoreal3DLayer(
       const img = new Image();
       img.crossOrigin = "anonymous";
       img.onload = () => {
-        if (disposed || !atlasCtx) return;
+        if (disposed || !atlasCtx || !rawAtlasCtx) return;
         const ox = dx * TILE_PX;
         const oy = dy * TILE_PX;
+        rawAtlasCtx.drawImage(img, ox, oy, TILE_PX, TILE_PX);
         atlasCtx.drawImage(img, ox, oy, TILE_PX, TILE_PX);
         satelliteAtlasTex.needsUpdate = true;
         atlasLoadedCount++;
-        if (atlasLoadedCount === 25 || atlasLoadedCount === ATLAS_GRID * ATLAS_GRID) {
-          rebuildDetectedCanopyTrees();
+        if (atlasLoadedCount === 20 || atlasLoadedCount === 36 || atlasLoadedCount === ATLAS_GRID * ATLAS_GRID) {
+          if (cachedBuildings.length > 0) {
+            lastBuildKey = "";
+            updateScene(cachedBuildings, cachedTrace, cachedMode, cachedTrees);
+          } else {
+            rebuildDetectedCanopyTrees();
+          }
         }
         mlMap.triggerRepaint();
       };
@@ -505,13 +560,13 @@ export function createOgcPhotoreal3DLayer(
 
   let latestBuildingXZPolys: [number, number][][] = [];
 
-  // Shared high-res textures & materials
+  // Shared high-res textures & materials (6 architectural facade styles including heritage red-brick & charcoal steel-glass)
   const pvTex = createMonocrystallinePVTexture();
-  const facadeTexturesNormal = [0, 1, 2, 3].map((v) => createArchitecturalFacadeTexture(v, false));
+  const facadeTexturesNormal = [0, 1, 2, 3, 4, 5].map((v) => createArchitecturalFacadeTexture(v, false));
   const facadeTexturesHeatmap = [0, 1, 2].map((v) => createArchitecturalFacadeTexture(v, true));
 
   const facadeMaterialsNormal = facadeTexturesNormal.map((map, idx) =>
-    idx === 3
+    idx === 3 || idx === 5
       ? new THREE.MeshPhongMaterial({
           map,
           envMap: skyEnvTex,
@@ -583,6 +638,48 @@ export function createOgcPhotoreal3DLayer(
     specular: 0x5c7288,
     side: THREE.DoubleSide,
   });
+  const coolingShroudMat = new THREE.MeshPhongMaterial({
+    color: 0xb6604e, // weathered industrial oxide/terracotta cooling-tower fan cowling (matching Google 3D rooftop ref!)
+    shininess: 22,
+    specular: 0x6e4238,
+    side: THREE.DoubleSide,
+  });
+  const fanInteriorMat = new THREE.MeshLambertMaterial({
+    color: 0x1a1e24,
+    side: THREE.DoubleSide,
+  });
+  const fanBladeMat = new THREE.MeshPhongMaterial({
+    color: 0xd0d6dc,
+    shininess: 70,
+    side: THREE.DoubleSide,
+  });
+  const chillerBodyMat = new THREE.MeshPhongMaterial({
+    color: 0xc9cdd1, // weathered galvanized HVAC casing (blends naturally into photogrammetric concrete roofs instead of bright white plastic!)
+    shininess: 24,
+    side: THREE.DoubleSide,
+  });
+  const ductMetalMat = new THREE.MeshPhongMaterial({
+    color: 0xbcc3ca,
+    shininess: 80,
+    specular: 0xeef4fa,
+    side: THREE.DoubleSide,
+  });
+  const pergolaSteelMat = new THREE.MeshPhongMaterial({
+    color: 0x525a63,
+    shininess: 48,
+    side: THREE.DoubleSide,
+  });
+  const louverDarkMat = new THREE.MeshLambertMaterial({
+    color: 0x353b42,
+    side: THREE.DoubleSide,
+  });
+
+  /** Convert Three.js local meters [x, z] directly to pixel [px, py] in our 7×7 Zoom-19 atlas */
+  const localXZToAtlasPx = (x: number, z: number): [number, number] => {
+    const mx = mercOrigin.x + x * meterScale;
+    const my = mercOrigin.y + z * meterScale;
+    return [(mx * ZOOM_19_TILES - minTileX) * TILE_PX, (my * ZOOM_19_TILES - minTileY) * TILE_PX];
+  };
 
   // Realistic sky-reflective tempered glass PV module material (warm sky reflection + deep monocrystalline cells!)
   const pvGlassMat = new THREE.MeshPhongMaterial({
@@ -709,37 +806,62 @@ export function createOgcPhotoreal3DLayer(
         const seed = ((px * 73856093) ^ (py * 19349663)) >>> 0;
         const jx = tx + (((seed % 7) - 3) * 0.45);
         const jz = tz + ((((seed >> 3) % 7) - 3) * 0.45);
-        const heightM = 7.2 + (seed % 5) * 1.35;
-        const mainR = 2.4 + (seed % 4) * 0.52;
-        const trunkH = heightM * 0.34;
-        const crownY = trunkH + mainR * 0.7;
+        const heightM = 7.4 + (seed % 5) * 1.45;
+        const mainR = 2.6 + (seed % 4) * 0.55;
+        const trunkH = heightM * 0.28;
+        const crownY = trunkH + mainR * 0.66;
 
         const treeGrp = new THREE.Group();
         treeGrp.position.set(jx, 0, jz);
 
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.32, trunkH, 7), treeTrunkMat);
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.3, trunkH, 7), treeTrunkMat);
         trunk.position.y = trunkH * 0.5;
         treeGrp.add(trunk);
 
-        const mat = treeFoliageMats[seed % treeFoliageMats.length];
-        const mainCrown = new THREE.Mesh(new THREE.DodecahedronGeometry(mainR, 1), mat);
-        mainCrown.position.set(0, crownY, 0);
-        mainCrown.scale.set(1.06, 0.88, 1.06);
-        treeGrp.add(mainCrown);
+        const mat1 = treeFoliageMats[seed % treeFoliageMats.length];
+        const mat2 = treeFoliageMats[(seed + 1) % treeFoliageMats.length];
+        const mat3 = treeFoliageMats[(seed + 2) % treeFoliageMats.length];
 
-        const lobe1 = new THREE.Mesh(new THREE.DodecahedronGeometry(mainR * 0.7, 1), mat);
-        lobe1.position.set(mainR * 0.46, crownY - mainR * 0.14, mainR * 0.24);
-        treeGrp.add(lobe1);
+        // Multi-species irregular 5-lobe crown (eliminates round "lollipop" spheres!)
+        const isColumnar = seed % 5 === 0;
+        if (isColumnar) {
+          const col1 = new THREE.Mesh(new THREE.IcosahedronGeometry(mainR * 0.72, 1), mat1);
+          col1.position.set(0, crownY + mainR * 0.2, 0);
+          col1.scale.set(0.75, 1.45, 0.75);
+          treeGrp.add(col1);
+          const col2 = new THREE.Mesh(new THREE.IcosahedronGeometry(mainR * 0.62, 1), mat2);
+          col2.position.set(0.3, crownY - mainR * 0.35, -0.2);
+          col2.scale.set(0.85, 1.1, 0.85);
+          treeGrp.add(col2);
+        } else {
+          const lobes: Array<[number, number, number, number, number, THREE.Material]> = [
+            [0, crownY, 0, mainR * 0.95, 0.78, mat1],
+            [mainR * 0.54, crownY - mainR * 0.16, mainR * 0.28, mainR * 0.74, 0.75, mat2],
+            [-mainR * 0.5, crownY + mainR * 0.14, -mainR * 0.32, mainR * 0.7, 0.82, mat3],
+            [mainR * 0.22, crownY + mainR * 0.34, -mainR * 0.42, mainR * 0.62, 0.74, mat1],
+            [-mainR * 0.34, crownY - mainR * 0.24, mainR * 0.46, mainR * 0.65, 0.72, mat2],
+          ];
+          for (const [lx, ly, lz, lr, sy, lmat] of lobes) {
+            const lm = new THREE.Mesh(new THREE.IcosahedronGeometry(lr, 1), lmat);
+            lm.position.set(lx, ly, lz);
+            lm.scale.set(1.08, sy, 1.04);
+            lm.rotation.set((seed % 6) * 0.4, ((seed >> 2) % 6) * 0.5, 0);
+            treeGrp.add(lm);
+          }
+        }
 
-        const lobe2 = new THREE.Mesh(new THREE.DodecahedronGeometry(mainR * 0.66, 1), mat);
-        lobe2.position.set(-mainR * 0.42, crownY + mainR * 0.16, -mainR * 0.28);
-        treeGrp.add(lobe2);
-
-        // Ground contact shadow beneath tree canopy
-        const tShadow = new THREE.Mesh(new THREE.CircleGeometry(mainR * 1.05, 10), castShadowMat);
+        const tShadow = new THREE.Mesh(new THREE.CircleGeometry(mainR * 1.15, 10), castShadowMat);
         tShadow.rotation.x = -Math.PI / 2;
-        tShadow.position.set(0.6, 0.06, 0.5);
+        tShadow.position.set(0.7, 0.06, 0.55);
         treeGrp.add(tShadow);
+
+        // Low 3D ground shrub / lawn berm mound around tree trunk base so ground vegetation has genuine 3D relief!
+        if (seed % 2 === 0) {
+          const shrub = new THREE.Mesh(new THREE.IcosahedronGeometry(mainR * 0.52, 1), mat2);
+          shrub.position.set((seed % 3) - 1, 0.32, ((seed >> 2) % 3) - 1);
+          shrub.scale.set(1.35, 0.38, 1.25);
+          treeGrp.add(shrub);
+        }
 
         detectedCanopyGroup.add(treeGrp);
         spawned++;
@@ -754,17 +876,38 @@ export function createOgcPhotoreal3DLayer(
     trees: PhotorealTreeSpec[] = []
   ) => {
     if (disposed) return;
+    cachedBuildings = buildings;
+    cachedTrace = trace;
+    cachedMode = mode;
+    cachedTrees = trees;
 
     const traceSig = trace
       ? `${trace.sections.length}:${trace.panelTiltDeg}:${trace.boundarySetbackM}:${trace.maintenanceWalkways}:${trace.panelType}:${trace.alignment}:${trace.orientation}:${JSON.stringify(trace.sections[0]?.[0] ?? null)}`
       : "no-trace";
-    const key = `${buildings.length}:${trees.length}:${buildings[0]?.topH ?? 0}:${mode}:${traceSig}`;
+    const atlasStage = atlasLoadedCount >= 49 ? 3 : atlasLoadedCount >= 36 ? 2 : atlasLoadedCount >= 20 ? 1 : 0;
+    const key = `${buildings.length}:${trees.length}:${buildings[0]?.topH ?? 0}:${mode}:${atlasStage}:${traceSig}`;
     if (key === lastBuildKey) return;
     lastBuildKey = key;
 
     clearGroupGeometries(buildingsGroup);
     clearGroupGeometries(solarGroup);
     clearGroupGeometries(foliageGroup);
+
+    // Copy pristine raw satellite imagery into atlasCtx before running per-roof semantic decontamination!
+    let rawImgData: ImageData | null = null;
+    if (rawAtlasCtx && atlasCtx && atlasLoadedCount >= 16) {
+      atlasCtx.drawImage(rawAtlasCanvas, 0, 0);
+      try {
+        rawImgData = rawAtlasCtx.getImageData(0, 0, rawAtlasCanvas.width, rawAtlasCanvas.height);
+      } catch {
+        rawImgData = null;
+      }
+    }
+
+    // Precompute user solar keep-out polygons in local (X, Z) meters so 3D rooftop chillers/penthouses NEVER collide with user panels!
+    const solarKeepoutPolysXZ: [number, number][][] = (trace?.sections ?? [])
+      .filter((s) => s && s.length >= 3)
+      .map((s) => s.map((pt) => lngLatToLocalXZ(pt.lng, pt.lat)));
 
     const isHeatmap = mode === "solar-heatmap";
     const isVector = mode === "architectural";
@@ -846,8 +989,10 @@ export function createOgcPhotoreal3DLayer(
     });
 
     const hostHeights: number[] = [];
-    const waterTankMeshes: THREE.Mesh[] = [];
+    const mechanicalGroups: THREE.Group[] = [];
+    const roofPolysForDecontamination: Array<{ polyPx: [number, number][]; seed: number }> = [];
     latestBuildingXZPolys = [];
+    const atlasPxW = ATLAS_GRID * TILE_PX;
 
     for (const b of buildings) {
       const ring = b.ring;
@@ -869,7 +1014,37 @@ export function createOgcPhotoreal3DLayer(
       if (b.isHost) hostHeights.push(tH);
       latestBuildingXZPolys.push(xzPts);
 
-      const styleIdx = b.topH >= 38 && !isHeatmap ? 3 : b.seed % facadeMats.length;
+      // Estimate per-building off-nadir satellite roof parallax shift [dxPx, dyPx] so roof UVs lock onto
+      // the real concrete roof and NEVER pull adjacent green trees or street shadows onto the roof!
+      const [uvShiftDxPx, uvShiftDyPx] =
+        rawImgData && !isHeatmap && !isVector
+          ? estimateRoofParallaxPixelShift({
+              imgData: rawImgData,
+              xzPoly: xzPts,
+              buildingHeightM: tH,
+              localXZToAtlasPx,
+            })
+          : [0, 0];
+
+      const shiftedRoofPolyPx: [number, number][] = xzPts.map(([vx, vz]) => {
+        const [px, py] = localXZToAtlasPx(vx, vz);
+        return [px + uvShiftDxPx, py + uvShiftDyPx];
+      });
+      roofPolysForDecontamination.push({ polyPx: shiftedRoofPolyPx, seed: b.seed });
+
+      const lngLatToShiftedRoofUV = (lng: number, lat: number): [number, number] => {
+        const [u0, v0] = lngLatToAtlasUV(lng, lat);
+        const u = Math.max(0.001, Math.min(0.999, u0 + uvShiftDxPx / atlasPxW));
+        const v = Math.max(0.001, Math.min(0.999, v0 - uvShiftDyPx / atlasPxW));
+        return [u, v];
+      };
+
+      const styleIdx =
+        !isHeatmap && b.topH >= 42
+          ? b.seed % 2 === 0
+            ? 3
+            : 5
+          : b.seed % facadeMats.length;
       const bucket = wallBuckets[styleIdx % wallBuckets.length];
       const storyRepeats = Math.max(1, Math.round((tH - bH) / 3.3));
 
@@ -940,52 +1115,177 @@ export function createOgcPhotoreal3DLayer(
         }
       }
 
-      // 1b. Realistic 3D Rooftop Superstructures (stairwell/elevator mumty tower + overhead water tank) on flat non-host roofs!
+      // 1b. Detailed 2D-Imagery-Driven 3D Rooftop Mechanical & Architectural Superstructures!
+      //     (Elevator/stair penthouses with louver vents & doors, cylindrical cooling-tower fan banks with radial blades,
+      //      white packaged HVAC chillers, galvanized ductwork conduits, and open steel maintenance pergolas!)
       const spanX = maxX - minX;
       const spanZ = maxZ - minZ;
-      if (!b.isHost && (!b.holes || b.holes.length === 0) && spanX >= 14 && spanZ >= 14 && tH >= 9) {
-        const candX = minX + spanX * (0.32 + ((b.seed % 4) * 0.08));
-        const candZ = minZ + spanZ * (0.32 + (((b.seed >> 3) % 4) * 0.08));
-        const allCornersInside =
-          pointInXZPoly(candX - 2.0, candZ - 1.8, xzPts) &&
-          pointInXZPoly(candX + 2.0, candZ - 1.8, xzPts) &&
-          pointInXZPoly(candX + 2.0, candZ + 1.8, xzPts) &&
-          pointInXZPoly(candX - 2.0, candZ + 1.8, xzPts);
-        if (allCornersInside) {
-          const mumtyW = 3.2;
-          const mumtyD = 2.8;
-          const mumtyH = 2.7;
-          pushBox(superPos, superNorm, candX, tH, candZ, mumtyW, mumtyH, mumtyD);
+      let polyArea2 = 0;
+      for (let ai = 0; ai < n; ai++) {
+        const aj = (ai + 1) % n;
+        polyArea2 += xzPts[ai][0] * xzPts[aj][1] - xzPts[aj][0] * xzPts[ai][1];
+      }
+      const roofAreaM2 = Math.abs(polyArea2) * 0.5;
 
-          // Cast directional roof shadow from the stairwell penthouse (clamped so it never spills outside the roof!)
-          const sOffX = shDxPerM * mumtyH;
-          const sOffZ = shDzPerM * mumtyH;
+      if ((!b.holes || b.holes.length === 0) && !b.suppressParapet && roofAreaM2 >= 105 && tH >= 8 && mechanicalGroups.length < 135) {
+        const mechFeatures = extract3DRooftopStructures({
+          xzPoly: xzPts,
+          buildingHeightM: tH,
+          areaM2: roofAreaM2,
+          seed: b.seed,
+          isHost: b.isHost,
+          solarKeepoutPolysXZ: b.isHost ? solarKeepoutPolysXZ : [],
+          imgData: rawImgData,
+          localXZToShiftedAtlasPx: (lx, lz) => {
+            const [px, py] = localXZToAtlasPx(lx, lz);
+            return [px + uvShiftDxPx, py + uvShiftDyPx];
+          },
+        });
+
+        for (const mf of mechFeatures) {
+          const mg = new THREE.Group();
+          mg.position.set(mf.x, tH, mf.z);
+          mg.rotation.y = mf.yawRad;
+
+          if (mf.kind === "penthouse") {
+            const phMat = isHeatmap
+              ? parapetMatHeatmap
+              : new THREE.MeshLambertMaterial({ color: mf.wallColorHex, side: THREE.DoubleSide });
+            const body = new THREE.Mesh(new THREE.BoxGeometry(mf.wM, mf.hM, mf.dM), phMat);
+            body.position.y = mf.hM * 0.5;
+            mg.add(body);
+
+            // Overhanging concrete slab cap + dark weathered tar top
+            const cap = new THREE.Mesh(
+              new THREE.BoxGeometry(mf.wM + 0.24, 0.14, mf.dM + 0.24),
+              isHeatmap ? parapetMatHeatmap : copingMat
+            );
+            cap.position.y = mf.hM + 0.07;
+            mg.add(cap);
+
+            // Recessed steel access door + intake louver vent grille
+            if (!isHeatmap) {
+              const door = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.95, 0.08), louverDarkMat);
+              door.position.set(-mf.wM * 0.22, 0.98, mf.dM * 0.5 + 0.02);
+              mg.add(door);
+
+              const louver = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.82, 0.08), louverDarkMat);
+              louver.position.set(mf.wM * 0.2, mf.hM * 0.62, mf.dM * 0.5 + 0.02);
+              mg.add(louver);
+
+              // Cylindrical rooftop water tank or exhaust stack on apartment penthouses
+              if (roofAreaM2 < 650 && b.seed % 2 === 0) {
+                const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 1.28, 14), waterTankMat);
+                tank.position.set(mf.wM * 0.22, mf.hM + 0.78, -mf.dM * 0.18);
+                mg.add(tank);
+              }
+            }
+          } else if (mf.kind === "cooling_fan_bank") {
+            // Industrial cooling-tower deck with cylindrical terracotta/steel fan cowlings + radial fan blades (matching ref image 4!)
+            const fanCount = mf.wM > 5.0 ? 2 : 1;
+            const deck = new THREE.Mesh(
+              new THREE.BoxGeometry(mf.wM, 0.72, mf.dM),
+              isHeatmap ? parapetMatHeatmap : superstructureWallMat
+            );
+            deck.position.y = 0.36;
+            mg.add(deck);
+
+            for (let fi = 0; fi < fanCount; fi++) {
+              const fx = fanCount === 1 ? 0 : (fi === 0 ? -mf.wM * 0.25 : mf.wM * 0.25);
+              const shroudR = Math.min(mf.dM * 0.42, 1.42);
+              // Outer cylindrical fan shroud ring
+              const shroud = new THREE.Mesh(
+                new THREE.CylinderGeometry(shroudR, shroudR * 1.04, 0.78, 20, 1, true),
+                isHeatmap ? parapetMatHeatmap : coolingShroudMat
+              );
+              shroud.position.set(fx, 1.08, 0);
+              mg.add(shroud);
+
+              // Dark recessed fan well disc
+              const well = new THREE.Mesh(new THREE.CircleGeometry(shroudR * 0.96, 18), fanInteriorMat);
+              well.rotation.x = -Math.PI / 2;
+              well.position.set(fx, 1.28, 0);
+              mg.add(well);
+
+              // Center rotor hub + 4 radial aluminum fan blades!
+              if (!isHeatmap) {
+                const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.18, 12), fanBladeMat);
+                hub.position.set(fx, 1.33, 0);
+                mg.add(hub);
+                for (let bi = 0; bi < 4; bi++) {
+                  const blade = new THREE.Mesh(new THREE.BoxGeometry(shroudR * 1.72, 0.04, 0.22), fanBladeMat);
+                  blade.position.set(fx, 1.34, 0);
+                  blade.rotation.y = (bi * Math.PI) / 4;
+                  mg.add(blade);
+                }
+              }
+            }
+          } else if (mf.kind === "hvac_chiller") {
+            // Packaged white rooftop HVAC chiller skid with dual dark top condenser fan grilles
+            const body = new THREE.Mesh(
+              new THREE.BoxGeometry(mf.wM, mf.hM, mf.dM),
+              isHeatmap ? parapetMatHeatmap : chillerBodyMat
+            );
+            body.position.y = mf.hM * 0.5 + 0.12;
+            mg.add(body);
+
+            if (!isHeatmap) {
+              for (const sx of [-mf.wM * 0.24, mf.wM * 0.24]) {
+                const fanGrille = new THREE.Mesh(new THREE.CircleGeometry(Math.min(0.42, mf.dM * 0.32), 14), fanInteriorMat);
+                fanGrille.rotation.x = -Math.PI / 2;
+                fanGrille.position.set(sx, mf.hM + 0.13, 0);
+                mg.add(fanGrille);
+              }
+            }
+          } else if (mf.kind === "duct_run") {
+            // Raised galvanized HVAC ductwork conduit on steel support cradles
+            const duct = new THREE.Mesh(
+              new THREE.BoxGeometry(mf.wM, 0.52, mf.dM),
+              isHeatmap ? parapetMatHeatmap : ductMetalMat
+            );
+            duct.position.y = 0.86;
+            mg.add(duct);
+          } else if (mf.kind === "steel_pergola") {
+            // Open architectural steel trellis / maintenance gantry frame (matching reference image 3!)
+            const pMat = isHeatmap ? parapetMatHeatmap : pergolaSteelMat;
+            const postPositions: [number, number][] = [
+              [-mf.wM * 0.46, -mf.dM * 0.46],
+              [mf.wM * 0.46, -mf.dM * 0.46],
+              [mf.wM * 0.46, mf.dM * 0.46],
+              [-mf.wM * 0.46, mf.dM * 0.46],
+            ];
+            for (const [pxp, pzp] of postPositions) {
+              const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, mf.hM, 0.14), pMat);
+              post.position.set(pxp, mf.hM * 0.5, pzp);
+              mg.add(post);
+            }
+            // Perimeter I-beams + 5 cross rafters
+            for (const zSide of [-mf.dM * 0.46, mf.dM * 0.46]) {
+              const beam = new THREE.Mesh(new THREE.BoxGeometry(mf.wM, 0.16, 0.12), pMat);
+              beam.position.set(0, mf.hM, zSide);
+              mg.add(beam);
+            }
+            for (let ri = -2; ri <= 2; ri++) {
+              const rafter = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, mf.dM), pMat);
+              rafter.position.set((ri * mf.wM) / 5, mf.hM + 0.06, 0);
+              mg.add(rafter);
+            }
+          }
+
+          // Directional roof contact shadow beneath every mechanical unit (strictly inside roof polygon!)
+          const sOffX = shDxPerM * Math.min(2.2, mf.hM * 0.65);
+          const sOffZ = shDzPerM * Math.min(2.2, mf.hM * 0.65);
           if (
             !isHeatmap &&
-            pointInXZPoly(candX + mumtyW * 0.5 + sOffX, candZ + mumtyD * 0.5 + sOffZ, xzPts) &&
-            pointInXZPoly(candX - mumtyW * 0.5 + sOffX, candZ + mumtyD * 0.5 + sOffZ, xzPts)
+            pointInXZPoly(mf.x + sOffX, mf.z + sOffZ, xzPts)
           ) {
-            pushQuad(
-              roofShadowPos,
-              roofShadowNorm,
-              null,
-              [candX - mumtyW * 0.5, tH + 0.03, candZ - mumtyD * 0.5],
-              [candX + mumtyW * 0.5, tH + 0.03, candZ - mumtyD * 0.5],
-              [candX + mumtyW * 0.5 + sOffX, tH + 0.03, candZ + mumtyD * 0.5 + sOffZ],
-              [candX - mumtyW * 0.5 + sOffX, tH + 0.03, candZ + mumtyD * 0.5 + sOffZ],
-              0,
-              1,
-              0
-            );
+            const mShadow = new THREE.Mesh(new THREE.PlaneGeometry(mf.wM * 1.05, mf.dM * 1.05), castShadowMat);
+            mShadow.rotation.x = -Math.PI / 2;
+            mShadow.position.set(sOffX * 0.45, 0.03, sOffZ * 0.45);
+            mg.add(mShadow);
           }
 
-          // Cylindrical dark HDPE water tank atop apartment stairwell towers
-          if (b.seed % 3 !== 0 && waterTankMeshes.length < 75) {
-            const tankGeo = new THREE.CylinderGeometry(0.72, 0.72, 1.35, 12);
-            const tank = new THREE.Mesh(tankGeo, waterTankMat);
-            tank.position.set(candX + 0.45, tH + mumtyH + 0.67, candZ - 0.35);
-            waterTankMeshes.push(tank);
-          }
+          mechanicalGroups.push(mg);
         }
       }
 
@@ -1077,14 +1377,14 @@ export function createOgcPhotoreal3DLayer(
           isHeatmap && holeContours.length === 0 && n <= 5 && pointInXZPoly(cxM, czM, xzPts) && spanX > 8 && spanZ > 8;
 
         if (canSubdivideCenter) {
-          const [cu, cv] = lngLatToAtlasUV(cLng, cLat);
+          const [cu, cv] = lngLatToShiftedRoofUV(cLng, cLat);
           const cCol = computeVertexFlux(cxM, czM, true);
           for (let i = 0; i < n; i++) {
             const j = (i + 1) % n;
             const [x0, z0] = xzPts[i];
             const [x1, z1] = xzPts[j];
-            const [u0, v0] = lngLatToAtlasUV(ring[i][0], ring[i][1]);
-            const [u1, v1] = lngLatToAtlasUV(ring[j][0], ring[j][1]);
+            const [u0, v0] = lngLatToShiftedRoofUV(ring[i][0], ring[i][1]);
+            const [u1, v1] = lngLatToShiftedRoofUV(ring[j][0], ring[j][1]);
             const col0 = computeVertexFlux(x0, z0, false);
             const col1 = computeVertexFlux(x1, z1, false);
             const mx = (x0 + cxM) * 0.5;
@@ -1118,7 +1418,7 @@ export function createOgcPhotoreal3DLayer(
               if (!ptXZ || !ptLL) continue;
               roofPos.push(ptXZ[0], tH, ptXZ[1]);
               roofNorm.push(0, 1, 0);
-              const [u, v] = lngLatToAtlasUV(ptLL[0], ptLL[1]);
+              const [u, v] = lngLatToShiftedRoofUV(ptLL[0], ptLL[1]);
               roofUV.push(u, v);
               if (isHeatmap) {
                 const col = computeVertexFlux(ptXZ[0], ptXZ[1], false);
@@ -1179,8 +1479,17 @@ export function createOgcPhotoreal3DLayer(
       buildingsGroup.add(new THREE.Mesh(shGeo, castShadowMat));
     }
 
-    for (const tm of waterTankMeshes) {
-      buildingsGroup.add(tm);
+    // De-contaminate & super-resolve all mapped roof regions in the GPU satellite atlas (100% zero green trees or brown sand on roofs!)
+    if (atlasCtx && atlasLoadedCount >= 16 && !isHeatmap && !isVector && roofPolysForDecontamination.length > 0) {
+      decontaminateAndSharpenRoofAtlas({
+        ctx: atlasCtx,
+        buildingRoofPolysAtlasPx: roofPolysForDecontamination,
+      });
+      satelliteAtlasTex.needsUpdate = true;
+    }
+
+    for (const mg of mechanicalGroups) {
+      buildingsGroup.add(mg);
     }
 
     // 2. Mount Exact 2D-Matched Photorealistic 3D Solar Panels + Projected Sun Cast Shadows + Aluminum Rails!
