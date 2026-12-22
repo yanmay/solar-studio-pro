@@ -681,12 +681,30 @@ export function attachOgcStructuredCityEngine(
             pointInGeoRing(cx, cy, uRing) ||
             ring.some(([rlng, rlat]) => pointInGeoRing(rlng, rlat, uRing));
 
-          // 14m proximity check catches tall 8-12 story roofs shifted in 2D satellite imagery relative to OSM ground footprints
-          const dxM = (cx - uc.lng) * 111320 * cosLat;
-          const dyM = (cy - uc.lat) * 110540;
-          const distCenterM = Math.hypot(dxM, dyM);
-          const buildingRadiusM = 0.5 * Math.hypot(spanXM, spanYM);
-          const nearParallaxHost = distCenterM <= Math.min(36, buildingRadiusM + 13);
+          // Bounding-box + 18m proximity check catches both small homes AND large 80-150m commercial/campus buildings
+          // shifted by off-nadir satellite roof parallax so no misaligned beige box ever covers the user's host building!
+          let bMinLng = Infinity, bMaxLng = -Infinity, bMinLat = Infinity, bMaxLat = -Infinity;
+          for (let ri = 0; ri < ring.length - 1; ri++) {
+            const [rlng, rlat] = ring[ri];
+            if (rlng < bMinLng) bMinLng = rlng;
+            if (rlng > bMaxLng) bMaxLng = rlng;
+            if (rlat < bMinLat) bMinLat = rlat;
+            if (rlat > bMaxLat) bMaxLat = rlat;
+          }
+          const padLng = 18 / (111320 * cosLat);
+          const padLat = 18 / 110540;
+          const nearParallaxHost =
+            (uc.lng >= bMinLng - padLng &&
+              uc.lng <= bMaxLng + padLng &&
+              uc.lat >= bMinLat - padLat &&
+              uc.lat <= bMaxLat + padLat) ||
+            secPts.some(
+              (pt) =>
+                pt.lng >= bMinLng - padLng &&
+                pt.lng <= bMaxLng + padLng &&
+                pt.lat >= bMinLat - padLat &&
+                pt.lat <= bMaxLat + padLat
+            );
 
           if (anyOverlap || nearParallaxHost) {
             isUserHostBuilding = true;
