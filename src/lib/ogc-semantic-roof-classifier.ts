@@ -257,12 +257,12 @@ export function decontaminateAndSharpenRoofAtlas(params: {
         const r = d[i], g = d[i + 1], b = d[i + 2];
         const cls = classifySatellitePixel(r, g, b);
 
-        // Crisp architectural roof membrane seams every 12px (~3.6m bay grid) + subtle drainage weathering
+        // Organic concrete micro-weathering + subtle drainage mottling (no harsh axis-aligned pixel-grid!)
         const hash = (((x * 374761393) ^ (y * 668265263) ^ seed) >>> 0) % 100;
-        const grain = ((hash % 15) - 7) * 1.1;
-        const isMajorSeam = (x - minX) % 12 === 0 || (y - minY) % 12 === 0;
+        const grain = ((hash % 15) - 7) * 1.05;
+        const mottle = Math.sin((x + seed) * 0.14) * Math.cos((y - seed) * 0.13) * 4.5;
         const isPerimeterFlashing = inside && minDistToPolyEdge(x, y, polyPx) < 2.6;
-        const seamDelta = isPerimeterFlashing ? -16 : isMajorSeam ? -10 : 0;
+        const seamDelta = isPerimeterFlashing ? -12 : mottle;
 
         if (cls === "vegetation_canopy" || cls === "deep_shadow" || cls === "bare_soil") {
           // 100% replace green trees, black shadows, and brown sand with crisp weathered concrete/membrane!
@@ -272,9 +272,9 @@ export function decontaminateAndSharpenRoofAtlas(params: {
         } else {
           // Keep real roof structural brightness variation from satellite photo while stripping muddy brown/green tint!
           const pLum = Math.max(76, Math.min(232, 0.299 * r + 0.587 * g + 0.114 * b));
-          const nr = pLum * 0.62 + cleanR * 0.26 + r * 0.12 + grain * 0.7 + seamDelta * 0.85;
-          const ng = pLum * 0.62 + cleanG * 0.26 + g * 0.12 + grain * 0.7 + seamDelta * 0.85;
-          const nb = pLum * 0.62 + cleanB * 0.26 + b * 0.12 + grain * 0.7 + seamDelta * 0.85;
+          const nr = pLum * 0.62 + cleanR * 0.26 + r * 0.12 + grain * 0.65 + seamDelta * 0.7;
+          const ng = pLum * 0.62 + cleanG * 0.26 + g * 0.12 + grain * 0.65 + seamDelta * 0.7;
+          const nb = pLum * 0.62 + cleanB * 0.26 + b * 0.12 + grain * 0.65 + seamDelta * 0.7;
           d[i] = Math.max(60, Math.min(240, Math.round(nr)));
           d[i + 1] = Math.max(60, Math.min(240, Math.round(ng)));
           d[i + 2] = Math.max(60, Math.min(240, Math.round(nb)));
@@ -336,14 +336,14 @@ export function extract3DRooftopStructures(params: {
 
   const hitsSolarOrOutside = (cx: number, cz: number, radiusM: number): boolean => {
     if (!pointInPoly2D(cx, cz, xzPoly)) return true;
-    if (minDistToPolyEdge(cx, cz, xzPoly) < radiusM + 1.1) return true;
+    if (minDistToPolyEdge(cx, cz, xzPoly) < radiusM + 2.0) return true;
     for (const kp of solarKeepoutPolysXZ) {
-      if (pointInPoly2D(cx, cz, kp) || minDistToPolyEdge(cx, cz, kp) < radiusM + 1.9) {
+      if (pointInPoly2D(cx, cz, kp) || minDistToPolyEdge(cx, cz, kp) < radiusM + 2.0) {
         return true;
       }
     }
     for (const existing of out) {
-      const minSep = Math.max(existing.wM, existing.dM) * 0.55 + radiusM + 1.2;
+      const minSep = Math.max(existing.wM, existing.dM) * 0.58 + radiusM + 1.4;
       if (Math.hypot(existing.x - cx, existing.z - cz) < minSep) return true;
     }
     return false;

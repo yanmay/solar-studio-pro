@@ -260,12 +260,12 @@ export function buildOgcCity3DStyle(mode: City3DRenderMode): StyleSpecification 
       },
     },
     sky: {
-      "sky-color": "#bdd6ee",
-      "sky-horizon-blend": 0.45,
-      "horizon-color": "#eff4f9",
-      "horizon-fog-blend": 0.5,
-      "fog-color": "#e9eff6",
-      "fog-ground-blend": 0.35,
+      "sky-color": "#b4d0eb",
+      "sky-horizon-blend": 0.58,
+      "horizon-color": "#e8eff6",
+      "horizon-fog-blend": 0.72,
+      "fog-color": "#e4ecf4",
+      "fog-ground-blend": 0.55,
     },
     light: {
       anchor: "map",

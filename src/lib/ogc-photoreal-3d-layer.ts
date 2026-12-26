@@ -138,31 +138,111 @@ function createSkyReflectionEnvTexture(): THREE.CanvasTexture {
  * High-frequency architectural terrace concrete / waterproofing micro-detail bump & grain map.
  * Eliminates Zoom-19 satellite pixel blur when inspecting roofs up close!
  */
-function createGroundMicroTerrainTexture(): THREE.CanvasTexture {
+function createWeatheredConcreteTexture(baseHex = "#9f9990"): THREE.CanvasTexture {
   const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 256;
+  c.width = 128;
+  c.height = 128;
   const ctx = c.getContext("2d");
   if (ctx) {
-    ctx.fillStyle = "#808080";
-    ctx.fillRect(0, 0, 256, 256);
-    let s = 9001;
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 128, 128);
+    // Subtle vertical rain-drip streaks & base grime for realistic photogrammetric concrete
+    const grad = ctx.createLinearGradient(0, 0, 0, 128);
+    grad.addColorStop(0.0, "rgba(255,252,245,0.10)");
+    grad.addColorStop(0.25, "rgba(0,0,0,0.03)");
+    grad.addColorStop(0.82, "rgba(20,18,15,0.08)");
+    grad.addColorStop(1.0, "rgba(18,16,13,0.28)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 128);
+    let s = 4177;
     const rand = () => {
       s = (s * 16807) % 2147483647;
       return (s - 1) / 2147483646;
     };
-    for (let i = 0; i < 5500; i++) {
-      const x = Math.floor(rand() * 256);
-      const y = Math.floor(rand() * 256);
-      const v = Math.floor(96 + rand() * 64);
-      ctx.fillStyle = `rgb(${v},${v},${v})`;
-      ctx.fillRect(x, y, 2, 2);
+    for (let i = 0; i < 900; i++) {
+      const x = Math.floor(rand() * 128);
+      const y = Math.floor(rand() * 128);
+      const dark = rand() > 0.5;
+      ctx.fillStyle = dark ? "rgba(25,22,18,0.09)" : "rgba(240,236,228,0.08)";
+      ctx.fillRect(x, y, 2, rand() > 0.85 ? 8 : 2);
+    }
+    for (let sx = 8; sx < 128; sx += 18) {
+      ctx.fillStyle = "rgba(35,32,28,0.08)";
+      ctx.fillRect(sx, 0, 2, 22 + ((sx * 13) % 36));
     }
   }
   const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(80, 80);
+  return tex;
+}
+
+function createHvacLouverTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext("2d");
+  if (ctx) {
+    ctx.fillStyle = "#b4b9be";
+    ctx.fillRect(0, 0, 128, 128);
+    // Panel seam & bolted frame
+    ctx.strokeStyle = "#7a8086";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(4, 4, 120, 120);
+    ctx.beginPath();
+    ctx.moveTo(64, 4);
+    ctx.lineTo(64, 124);
+    ctx.stroke();
+    // Recessed horizontal louver slats
+    for (let y = 18; y < 112; y += 7) {
+      ctx.fillStyle = "#4d5359";
+      ctx.fillRect(14, y, 40, 3);
+      ctx.fillRect(74, y, 40, 3);
+      ctx.fillStyle = "#d2d7dc";
+      ctx.fillRect(14, y + 3, 40, 1);
+      ctx.fillRect(74, y + 3, 40, 1);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createLeafyFoliageTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext("2d");
+  if (ctx) {
+    ctx.fillStyle = "#365f2d";
+    ctx.fillRect(0, 0, 128, 128);
+    let s = 7717;
+    const rand = () => {
+      s = (s * 16807) % 2147483647;
+      return (s - 1) / 2147483646;
+    };
+    const tones = ["#22421c", "#2d5524", "#3d6e31", "#4e803b", "#5c8c42", "#1c3618"];
+    for (let i = 0; i < 650; i++) {
+      ctx.fillStyle = tones[Math.floor(rand() * tones.length)];
+      ctx.beginPath();
+      ctx.ellipse(
+        rand() * 128,
+        rand() * 128,
+        2.5 + rand() * 5.0,
+        2.0 + rand() * 4.0,
+        rand() * Math.PI,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
   return tex;
 }
 
@@ -527,6 +607,8 @@ export function createOgcPhotoreal3DLayer(
 
   const camera = new THREE.Camera();
   const scene = new THREE.Scene();
+  // Subtle daylight aerial perspective haze so outer neighborhood buildings blend smoothly into the horizon
+  scene.fog = new THREE.FogExp2(0xe4ecf4, 0.00135);
   let renderer: THREE.WebGLRenderer | null = null;
 
   // Sky reflection environment map for realistic PV glass & curtain-wall reflections
@@ -616,12 +698,19 @@ export function createOgcPhotoreal3DLayer(
     side: THREE.DoubleSide,
   });
 
+  const weatheredConcreteTex = createWeatheredConcreteTexture("#a8a196");
+  const penthouseConcreteTex = createWeatheredConcreteTexture("#8f8980");
+  const hvacLouverTex = createHvacLouverTexture();
+  const leafyFoliageTex = createLeafyFoliageTexture();
+
   const parapetMatNormal = new THREE.MeshLambertMaterial({
-    color: 0xdcd3c5,
+    map: weatheredConcreteTex,
+    color: 0xe6dfd4,
     side: THREE.DoubleSide,
   });
   const parapetCopingMatNormal = new THREE.MeshLambertMaterial({
-    color: 0xebe4d8,
+    map: weatheredConcreteTex,
+    color: 0xf0eae0,
     side: THREE.DoubleSide,
   });
   const parapetMatHeatmap = new THREE.MeshLambertMaterial({
@@ -629,7 +718,8 @@ export function createOgcPhotoreal3DLayer(
     side: THREE.DoubleSide,
   });
   const superstructureWallMat = new THREE.MeshLambertMaterial({
-    color: 0xd6cdc0,
+    map: penthouseConcreteTex,
+    color: 0xd9d1c5,
     side: THREE.DoubleSide,
   });
   const waterTankMat = new THREE.MeshPhongMaterial({
@@ -639,7 +729,8 @@ export function createOgcPhotoreal3DLayer(
     side: THREE.DoubleSide,
   });
   const coolingShroudMat = new THREE.MeshPhongMaterial({
-    color: 0xb6604e, // weathered industrial oxide/terracotta cooling-tower fan cowling (matching Google 3D rooftop ref!)
+    map: weatheredConcreteTex,
+    color: 0xb6604e, // weathered industrial oxide/terracotta cooling-tower fan cowling
     shininess: 22,
     specular: 0x6e4238,
     side: THREE.DoubleSide,
@@ -654,9 +745,17 @@ export function createOgcPhotoreal3DLayer(
     side: THREE.DoubleSide,
   });
   const chillerBodyMat = new THREE.MeshPhongMaterial({
-    color: 0xc9cdd1, // weathered galvanized HVAC casing (blends naturally into photogrammetric concrete roofs instead of bright white plastic!)
-    shininess: 24,
+    map: hvacLouverTex,
+    color: 0xe2e5e8, // louvered sheet-metal HVAC casing (no flat toy plastic look!)
+    shininess: 28,
     side: THREE.DoubleSide,
+  });
+  const castShadowMat = new THREE.MeshBasicMaterial({
+    color: 0x0a0d12,
+    transparent: true,
+    opacity: 0.30,
+    side: THREE.DoubleSide,
+    depthWrite: false,
   });
   const ductMetalMat = new THREE.MeshPhongMaterial({
     color: 0xbcc3ca,
@@ -707,21 +806,15 @@ export function createOgcPhotoreal3DLayer(
     shininess: 50,
     side: THREE.DoubleSide,
   });
-  const castShadowMat = new THREE.MeshBasicMaterial({
-    color: 0x0d1118,
-    transparent: true,
-    opacity: 0.34,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
 
   const treeTrunkMat = new THREE.MeshLambertMaterial({
     color: 0x594433,
     side: THREE.DoubleSide,
   });
-  const treeFoliageMats = [0x2d5e28, 0x386e30, 0x244d20, 0x437a38].map(
+  const treeFoliageMats = [0x9cb88f, 0xb2cfa2, 0x8aa87e, 0xc0d9ad].map(
     (col) =>
       new THREE.MeshLambertMaterial({
+        map: leafyFoliageTex,
         color: col,
         side: THREE.DoubleSide,
       })
@@ -1092,6 +1185,29 @@ export function createOgcPhotoreal3DLayer(
           // Lighter concrete coping stone cap
           pushQuad(copingPos, copingNorm, null, [x0, pTop, z0], [x1, pTop, z1], [ix1, pTop, iz1], [ix0, pTop, iz0], 0, 1, 0);
 
+          // Ground-level ambient occlusion shadow apron & directional sun shadow strip on street so buildings look firmly grounded!
+          if (!isHeatmap && bH === 0) {
+            const aoW = 1.65;
+            const sunFacingWall = nx * sunDir.x + nz * sunDir.z;
+            const shReach = sunFacingWall < -0.05 ? Math.min(11.0, tH * 0.28) : aoW;
+            const ox0 = x0 + nx * shReach;
+            const oz0 = z0 + nz * shReach;
+            const ox1 = x1 + nx * shReach;
+            const oz1 = z1 + nz * shReach;
+            pushQuad(
+              roofShadowPos,
+              roofShadowNorm,
+              null,
+              [x0, 0.04, z0],
+              [x1, 0.04, z1],
+              [ox1, 0.04, oz1],
+              [ox0, 0.04, oz0],
+              0,
+              1,
+              0
+            );
+          }
+
           // Directional sun cast-shadow strip inside the roof deck from sun-facing parapet walls!
           const sunFacing = nx * sunDir.x + nz * sunDir.z;
           if (sunFacing > 0.08 && !isHeatmap) {
@@ -1150,7 +1266,7 @@ export function createOgcPhotoreal3DLayer(
           if (mf.kind === "penthouse") {
             const phMat = isHeatmap
               ? parapetMatHeatmap
-              : new THREE.MeshLambertMaterial({ color: mf.wallColorHex, side: THREE.DoubleSide });
+              : superstructureWallMat;
             const body = new THREE.Mesh(new THREE.BoxGeometry(mf.wM, mf.hM, mf.dM), phMat);
             body.position.y = mf.hM * 0.5;
             mg.add(body);
@@ -1685,6 +1801,10 @@ export function createOgcPhotoreal3DLayer(
       pvTex.dispose();
       facadeTexturesNormal.forEach((t) => t.dispose());
       facadeTexturesHeatmap.forEach((t) => t.dispose());
+      weatheredConcreteTex.dispose();
+      penthouseConcreteTex.dispose();
+      hvacLouverTex.dispose();
+      leafyFoliageTex.dispose();
     },
   };
 }
